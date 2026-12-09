@@ -1,1 +1,157 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b2b">
+<title>WORTHINGTON AUTOS | Vehicle Marketplace</title>
+<meta name="description" content="WORTHINGTON AUTOS — cars, motorcycles, trucks and commercial vehicles. Account required.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<style>
+:root{--navy:#101b2b;--navy2:#18283d;--gold:#e8b85b;--ink:#172235;--muted:#687386;--line:#e5e9ef;--bg:#f4f6f9;--white:#fff;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.auth-shell{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr;background:var(--navy)}
+.auth-brand{padding:clamp(28px,6vw,76px);display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:linear-gradient(145deg,#101b2b,#213b58)}
+.brand-mark{font-weight:900;letter-spacing:.13em;font-size:14px;color:var(--gold)}.brand-mark span{display:block;color:#fff;font-size:25px;letter-spacing:.07em;margin-top:8px}
+.auth-hero{max-width:620px}.auth-hero h1{font-size:clamp(38px,5vw,66px);line-height:1.04;margin:0 0 20px}.auth-hero p{color:#c7d1df;font-size:17px;line-height:1.7;max-width:500px}.auth-tags{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}.auth-tags span{border:1px solid #ffffff35;border-radius:30px;padding:9px 13px;font-size:12px;color:#e8edf4}
+.auth-panel{background:#fff;display:flex;align-items:center;justify-content:center;padding:30px}.auth-card{width:min(100%,430px)}.auth-card h2{font-size:29px;margin:0 0 8px}.sub{color:var(--muted);margin:0 0 25px;line-height:1.5}.tabs{display:flex;background:#f0f2f5;padding:5px;border-radius:12px;margin-bottom:22px}.tabs button{flex:1;border:0;background:transparent;border-radius:9px;padding:11px;color:#647084;font-weight:700}.tabs button.active{background:#fff;color:var(--ink);box-shadow:0 1px 5px #15243a15}
+.field{margin:15px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}.field input{width:100%;padding:14px 13px;border:1px solid #d9dfe8;border-radius:10px;outline:none}.field input:focus{border-color:#526e91;box-shadow:0 0 0 3px #526e911a}.primary{width:100%;border:0;border-radius:10px;padding:14px 18px;background:var(--navy);color:#fff;font-weight:800;margin-top:9px}.primary:disabled{opacity:.6;cursor:wait}.message{font-size:13px;line-height:1.5;margin-top:14px;padding:11px 12px;border-radius:9px;display:none}.message.show{display:block}.message.error{background:#fff1f0;color:var(--red)}.message.ok{background:#edf8f0;color:#176b35}.fine{font-size:12px;color:#7b8492;line-height:1.55;margin-top:20px}
+.topbar{background:var(--navy);color:#fff;padding:15px clamp(16px,4vw,52px);display:flex;align-items:center;gap:24px;position:sticky;top:0;z-index:5}.logo{font-weight:900;letter-spacing:.08em;white-space:nowrap}.logo b{color:var(--gold)}.search{flex:1;display:flex;max-width:680px}.search input{width:100%;border:0;border-radius:8px 0 0 8px;padding:12px 14px;outline:none}.search button{border:0;background:var(--gold);padding:0 18px;border-radius:0 8px 8px 0;font-weight:800}.user-area{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:13px}.logout{border:1px solid #ffffff55;background:transparent;color:#fff;border-radius:8px;padding:9px 12px}
+main{max-width:1280px;margin:auto;padding:26px 22px 60px}.welcome{background:linear-gradient(115deg,#172a43,#294b6e);color:#fff;border-radius:17px;padding:36px;display:flex;align-items:center;justify-content:space-between;gap:25px}.welcome h1{font-size:clamp(28px,4vw,43px);margin:0 0 9px}.welcome p{margin:0;color:#d3deeb;line-height:1.6}.welcome .eyebrow{color:var(--gold);font-size:11px;letter-spacing:.18em;font-weight:900;margin-bottom:12px}.welcome-art{font-size:74px;opacity:.9}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:30px 0 16px}.section-head h2{margin:0;font-size:23px}.section-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.category{border:1px solid var(--line);background:#fff;border-radius:13px;padding:19px;text-align:left;transition:.15s}.category:hover,.category.active{border-color:#b58a3e;box-shadow:0 5px 18px #17223512}.category .emoji{font-size:29px}.category strong{display:block;margin-top:10px}.category small{color:var(--muted)}
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:18px 0}.toolbar select{padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:#fff}.count{color:var(--muted);font-size:13px;margin-left:auto}
+.vehicles{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.vehicle{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.vehicle .photo{height:180px;background:linear-gradient(135deg,#dbe2eb,#aab8c9);display:flex;align-items:center;justify-content:center;font-size:60px}.vehicle-body{padding:17px}.vehicle h3{margin:0 0 7px;font-size:17px}.vehicle .meta{color:var(--muted);font-size:12px}.vehicle .price{font-weight:900;font-size:20px;margin:13px 0 5px}.vehicle .tag{display:inline-block;background:#f1f4f7;color:#566276;border-radius:20px;padding:5px 9px;font-size:11px}.vehicle button{border:1px solid #ccd4df;background:#fff;border-radius:8px;padding:9px 12px;margin-top:12px;font-weight:700}
+.notice{margin-top:24px;background:#fff8e8;border:1px solid #f0dfb7;border-radius:12px;padding:15px;color:#74551b;font-size:13px;line-height:1.5}
+footer{padding:24px;text-align:center;color:#7c8796;font-size:12px}
+@media(max-width:850px){.auth-shell{grid-template-columns:1fr}.auth-brand{min-height:290px;padding:28px}.auth-hero h1{font-size:38px}.auth-brand footer{display:none}.categories{grid-template-columns:repeat(2,1fr)}.vehicles{grid-template-columns:repeat(2,1fr)}.topbar{flex-wrap:wrap;gap:12px}.search{order:3;max-width:none;flex-basis:100%}.user-area{font-size:12px}}
+@media(max-width:560px){.auth-brand{min-height:235px}.auth-hero p{font-size:14px}.auth-tags{margin-top:18px}.auth-panel{padding:26px 20px;align-items:flex-start}.auth-card{margin:15px auto}.welcome{padding:25px}.welcome-art{display:none}.categories{gap:9px}.category{padding:14px}.vehicles{grid-template-columns:1fr}.vehicle .photo{height:165px}.count{width:100%;margin-left:0}.user-area #userEmail{max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+</style>
+</head>
+<body>
+<section id="authScreen" class="auth-shell">
+  <div class="auth-brand">
+    <div class="brand-mark">WORTHINGTON <span>AUTOS</span></div>
+    <div class="auth-hero">
+      <h1>Your next journey starts here.</h1>
+      <p>Explore cars, motorcycles, trucks and commercial vehicles in one dedicated vehicle marketplace.</p>
+      <div class="auth-tags"><span>Cars</span><span>Motorcycles</span><span>Trucks</span><span>Commercial vehicles</span></div>
+    </div>
+    <div style="color:#9eafc2;font-size:12px">A focused marketplace by WORTHINGTON AUTOS.</div>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-card">
+      <h2 id="authTitle">Welcome back</h2>
+      <p class="sub" id="authSubtitle">Log in to your account to continue to the marketplace.</p>
+      <div class="tabs"><button id="loginTab" class="active" type="button">Log in</button><button id="signupTab" type="button">Create account</button></div>
+      <form id="authForm">
+        <div class="field hidden" id="nameField"><label for="fullName">Full name</label><input id="fullName" autocomplete="name" placeholder="Your full name"></div>
+        <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+        <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></div>
+        <button class="primary" id="submitBtn" type="submit">Log in securely</button>
+      </form>
+      <div id="authMessage" class="message" role="status" aria-live="polite"></div>
+      <p class="fine">An account is required before any marketplace content is shown. New accounts must verify their email address. Keep your password private.</p>
+    </div>
+  </div>
+</section>
+<div id="marketplace" class="hidden">
+  <header class="topbar">
+    <div class="logo">WORTHINGTON <b>AUTOS</b></div>
+    <form class="search" id="searchForm"><input id="searchInput" placeholder="Search vehicles..." aria-label="Search vehicles"><button type="submit">Search</button></form>
+    <div class="user-area"><span id="userEmail"></span><button class="logout" id="logoutBtn" type="button">Log out</button></div>
+  </header>
+  <main>
+    <section class="welcome"><div><div class="eyebrow">WELCOME TO WORTHINGTON AUTOS</div><h1>Find the right vehicle for your next move.</h1><p>Browse our vehicle categories and explore the marketplace.</p></div><div class="welcome-art" aria-hidden="true">🚘</div></section>
+    <div class="section-head"><div><h2>Shop by category</h2><p>Choose the type of vehicle you are looking for.</p></div></div>
+    <section class="categories" id="categories">
+      <button class="category active" data-category="All" type="button"><span class="emoji">🚗</span><strong>All vehicles</strong><small>Browse everything</small></button>
+      <button class="category" data-category="Cars" type="button"><span class="emoji">🚙</span><strong>Cars</strong><small>Passenger vehicles</small></button>
+      <button class="category" data-category="Motorcycles" type="button"><span class="emoji">🏍️</span><strong>Motorcycles</strong><small>Bikes and scooters</small></button>
+      <button class="category" data-category="Trucks" type="button"><span class="emoji">🚚</span><strong>Trucks</strong><small>Heavy-duty vehicles</small></button>
+      <button class="category" data-category="Commercial vehicles" type="button"><span class="emoji">🚐</span><strong>Commercial vehicles</strong><small>Business transport</small></button>
+    </section>
+    <div class="section-head"><div><h2>Featured vehicles</h2><p>Example display cards — replace with verified seller inventory before accepting enquiries.</p></div></div>
+    <div class="toolbar"><select id="sortSelect" aria-label="Sort vehicles"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select><span class="count" id="vehicleCount"></span></div>
+    <section class="vehicles" id="vehicleGrid"></section>
+    <div class="notice"><strong>Marketplace preview:</strong> Vehicle cards currently contain sample information for layout testing, not confirmed offers. Payment and crypto checkout are not enabled. Verify vehicle ownership, condition, documentation and seller details before any real-world purchase.</div>
+  </main>
+  <footer>© <span id="year"></span> WORTHINGTON AUTOS. All rights reserved.</footer>
+</div>
+<script>
+(() => {
+  const SUPABASE_URL = 'https://yqvsgqshnigflqypwtqb.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GPIn3QptoUAvKfEw0Sg-9A_6pcDwfQ2';
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+  });
+  const $ = id => document.getElementById(id);
+  let mode = 'login', activeCategory = 'All', searchTerm = '';
+  const vehicles = [
+    {name:'Executive Sedan',category:'Cars',year:2022,price:28500,emoji:'🚘',detail:'Automatic · Petrol · Sample listing'},
+    {name:'Family SUV',category:'Cars',year:2023,price:36900,emoji:'🚙',detail:'Automatic · 7 seats · Sample listing'},
+    {name:'Urban Motorcycle',category:'Motorcycles',year:2022,price:4200,emoji:'🏍️',detail:'Manual · Sample listing'},
+    {name:'Heavy-Duty Truck',category:'Trucks',year:2021,price:78500,emoji:'🚛',detail:'Diesel · Sample listing'},
+    {name:'Commercial Van',category:'Commercial vehicles',year:2023,price:31900,emoji:'🚐',detail:'Cargo · Sample listing'},
+    {name:'Utility Pickup',category:'Trucks',year:2022,price:44800,emoji:'🛻',detail:'4×4 · Sample listing'}
+  ];
+  function message(text,type='ok'){const el=$('authMessage');el.textContent=text;el.className='message show '+type}
+  function setMode(next){
+    mode=next; $('authMessage').className='message'; $('loginTab').classList.toggle('active',mode==='login'); $('signupTab').classList.toggle('active',mode==='signup');
+    $('nameField').classList.toggle('hidden',mode!=='signup'); $('fullName').required=mode==='signup';
+    $('authTitle').textContent=mode==='login'?'Welcome back':'Create your account';
+    $('authSubtitle').textContent=mode==='login'?'Log in to your account to continue to the marketplace.':'Create an account to access WORTHINGTON AUTOS.';
+    $('submitBtn').textContent=mode==='login'?'Log in securely':'Create account';
+    $('password').autocomplete=mode==='login'?'current-password':'new-password';
+  }
+  $('loginTab').addEventListener('click',()=>setMode('login'));
+  $('signupTab').addEventListener('click',()=>setMode('signup'));
+  $('authForm').addEventListener('submit',async e=>{
+    e.preventDefault(); const btn=$('submitBtn'); btn.disabled=true;
+    try{
+      const email=$('email').value.trim(), password=$('password').value;
+      if(mode==='signup'){
+        const fullName=$('fullName').value.trim();
+        if(!fullName) throw new Error('Enter your full name.');
+        const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:window.location.origin}});
+        if(error) throw error;
+        if(data.session){showMarketplace(data.session.user);return;}
+        message('Account created. Check your email and confirm your address before logging in.','ok');
+      }else{
+        const {data,error}=await client.auth.signInWithPassword({email,password});
+        if(error) throw error;
+        if(!data.user.email_confirmed_at){await client.auth.signOut();throw new Error('Please confirm your email address before continuing.');}
+        showMarketplace(data.user);
+      }
+    }catch(err){message(err.message||'Something went wrong. Please try again.','error');}
+    finally{btn.disabled=false;}
+  });
+  function showMarketplace(user){
+    if(!user || !user.email_confirmed_at){$('authScreen').classList.remove('hidden');$('marketplace').classList.add('hidden');return;}
+    $('authScreen').classList.add('hidden');$('marketplace').classList.remove('hidden');
+    $('userEmail').textContent=user.email||'Signed in'; renderVehicles();
+  }
+  $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();$('marketplace').classList.add('hidden');$('authScreen').classList.remove('hidden');$('email').value='';$('password').value='';setMode('login');});
+  $('searchForm').addEventListener('submit',e=>{e.preventDefault();searchTerm=$('searchInput').value.trim().toLowerCase();renderVehicles();});
+  $('categories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;activeCategory=b.dataset.category;document.querySelectorAll('.category').forEach(x=>x.classList.toggle('active',x===b));renderVehicles();});
+  $('sortSelect').addEventListener('change',renderVehicles);
+  function renderVehicles(){
+    let list=vehicles.filter(v=>(activeCategory==='All'||v.category===activeCategory)&&(!searchTerm||(v.name+' '+v.category+' '+v.detail).toLowerCase().includes(searchTerm)));
+    if($('sortSelect').value==='low')list.sort((a,b)=>a.price-b.price);if($('sortSelect').value==='high')list.sort((a,b)=>b.price-a.price);
+    $('vehicleCount').textContent=list.length+' sample vehicles';
+    $('vehicleGrid').innerHTML=list.length?list.map(v=>'<article class="vehicle"><div class="photo" aria-hidden="true">'+v.emoji+'</div><div class="vehicle-body"><span class="tag">'+v.category+'</span><h3>'+v.name+'</h3><div class="meta">'+v.year+' · '+v.detail+'</div><div class="price">$'+v.price.toLocaleString('en-US')+'</div><div class="meta">Sample price · Not an active offer</div></div></article>').join(''):'<p>No vehicles match your search.</p>';
+  }
+  $('year').textContent=new Date().getFullYear();
+  client.auth.onAuthStateChange((_event,session)=>{
+    if(session?.user?.email_confirmed_at) showMarketplace(session.user);
+    else { $('marketplace').classList.add('hidden'); $('authScreen').classList.remove('hidden'); }
+  });
+  client.auth.getSession().then(({data})=>{
+    const user=data.session?.user;
+    if(user?.email_confirmed_at)showMarketplace(user);
+    else {$('marketplace').classList.add('hidden');$('authScreen').classList.remove('hidden');}
+  });
+})();
+</script>
+</body>
+</html>
