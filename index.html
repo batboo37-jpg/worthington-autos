@@ -71,10 +71,10 @@ footer{padding:24px;text-align:center;color:#7c8796;font-size:12px}
       <button class="category" data-category="Trucks" type="button"><span class="emoji">🚚</span><strong>Trucks</strong><small>Heavy-duty vehicles</small></button>
       <button class="category" data-category="Commercial vehicles" type="button"><span class="emoji">🚐</span><strong>Commercial vehicles</strong><small>Business transport</small></button>
     </section>
-    <div class="section-head"><div><h2>Featured vehicles</h2><p>Example display cards — replace with verified seller inventory before accepting enquiries.</p></div></div>
-    <div class="toolbar"><select id="sortSelect" aria-label="Sort vehicles"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select><span class="count" id="vehicleCount"></span></div>
+    <div class="section-head"><div><h2>Available vehicles</h2><p>Current listings published by WORTHINGTON AUTOS.</p></div></div>
+    <div class="toolbar"><select id="sortSelect" aria-label="Sort vehicles"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select><button class="logout" id="refreshBtn" type="button" style="background:#fff;color:var(--navy);border-color:#ccd4df">Refresh listings</button><span class="count" id="vehicleCount"></span></div>
     <section class="vehicles" id="vehicleGrid"></section>
-    <div class="notice"><strong>Marketplace preview:</strong> Vehicle cards currently contain sample information for layout testing, not confirmed offers. Payment and crypto checkout are not enabled. Verify vehicle ownership, condition, documentation and seller details before any real-world purchase.</div>
+    <div class="notice"><strong>Buying safely:</strong> Listings shown here are loaded from the WORTHINGTON AUTOS inventory. Payment and checkout are not enabled on this site yet. Always verify a vehicle’s ownership, condition and documentation before making a purchase.</div>
   </main>
   <footer>© <span id="year"></span> WORTHINGTON AUTOS. All rights reserved.</footer>
 </div>
@@ -128,6 +128,7 @@ footer{padding:24px;text-align:center;color:#7c8796;font-size:12px}
   $('searchForm').addEventListener('submit',e=>{e.preventDefault();searchTerm=$('searchInput').value.trim().toLowerCase();renderVehicles();});
   $('categories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;activeCategory=b.dataset.category;document.querySelectorAll('.category').forEach(x=>x.classList.toggle('active',x===b));renderVehicles();});
   $('sortSelect').addEventListener('change',renderVehicles);
+  $('refreshBtn').addEventListener('click',async()=>{const btn=$('refreshBtn');btn.disabled=true;btn.textContent='Refreshing…';try{await loadVehicles();}finally{btn.disabled=false;btn.textContent='Refresh listings';}});
   function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
   async function loadVehicles(){
     $('vehicleGrid').innerHTML='<p>Loading available vehicles…</p>';
