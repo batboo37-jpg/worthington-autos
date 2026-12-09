@@ -87,14 +87,7 @@ footer{padding:24px;text-align:center;color:#7c8796;font-size:12px}
   });
   const $ = id => document.getElementById(id);
   let mode = 'login', activeCategory = 'All', searchTerm = '';
-  const vehicles = [
-    {name:'Executive Sedan',category:'Cars',year:2022,price:28500,emoji:'🚘',detail:'Automatic · Petrol · Sample listing'},
-    {name:'Family SUV',category:'Cars',year:2023,price:36900,emoji:'🚙',detail:'Automatic · 7 seats · Sample listing'},
-    {name:'Urban Motorcycle',category:'Motorcycles',year:2022,price:4200,emoji:'🏍️',detail:'Manual · Sample listing'},
-    {name:'Heavy-Duty Truck',category:'Trucks',year:2021,price:78500,emoji:'🚛',detail:'Diesel · Sample listing'},
-    {name:'Commercial Van',category:'Commercial vehicles',year:2023,price:31900,emoji:'🚐',detail:'Cargo · Sample listing'},
-    {name:'Utility Pickup',category:'Trucks',year:2022,price:44800,emoji:'🛻',detail:'4×4 · Sample listing'}
-  ];
+  let vehicles = [];
   function message(text,type='ok'){const el=$('authMessage');el.textContent=text;el.className='message show '+type}
   function setMode(next){
     mode=next; $('authMessage').className='message'; $('loginTab').classList.toggle('active',mode==='login'); $('signupTab').classList.toggle('active',mode==='signup');
@@ -129,17 +122,24 @@ footer{padding:24px;text-align:center;color:#7c8796;font-size:12px}
   function showMarketplace(user){
     if(!user || !user.email_confirmed_at){$('authScreen').classList.remove('hidden');$('marketplace').classList.add('hidden');return;}
     $('authScreen').classList.add('hidden');$('marketplace').classList.remove('hidden');
-    $('userEmail').textContent=user.email||'Signed in'; renderVehicles();
+    $('userEmail').textContent=user.email||'Signed in'; loadVehicles();
   }
   $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();$('marketplace').classList.add('hidden');$('authScreen').classList.remove('hidden');$('email').value='';$('password').value='';setMode('login');});
   $('searchForm').addEventListener('submit',e=>{e.preventDefault();searchTerm=$('searchInput').value.trim().toLowerCase();renderVehicles();});
   $('categories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;activeCategory=b.dataset.category;document.querySelectorAll('.category').forEach(x=>x.classList.toggle('active',x===b));renderVehicles();});
   $('sortSelect').addEventListener('change',renderVehicles);
+  function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+  async function loadVehicles(){
+    $('vehicleGrid').innerHTML='<p>Loading available vehicles…</p>';
+    const {data,error}=await client.from('vehicles').select('id,title,category,make,model,year,price,currency,description,image_url,status').eq('status','available').order('created_at',{ascending:false});
+    if(error){$('vehicleGrid').innerHTML='<p>We could not load the vehicle inventory. Please refresh and try again.</p>';return;}
+    vehicles=data||[];renderVehicles();
+  }
   function renderVehicles(){
-    let list=vehicles.filter(v=>(activeCategory==='All'||v.category===activeCategory)&&(!searchTerm||(v.name+' '+v.category+' '+v.detail).toLowerCase().includes(searchTerm)));
-    if($('sortSelect').value==='low')list.sort((a,b)=>a.price-b.price);if($('sortSelect').value==='high')list.sort((a,b)=>b.price-a.price);
-    $('vehicleCount').textContent=list.length+' sample vehicles';
-    $('vehicleGrid').innerHTML=list.length?list.map(v=>'<article class="vehicle"><div class="photo" aria-hidden="true">'+v.emoji+'</div><div class="vehicle-body"><span class="tag">'+v.category+'</span><h3>'+v.name+'</h3><div class="meta">'+v.year+' · '+v.detail+'</div><div class="price">$'+v.price.toLocaleString('en-US')+'</div><div class="meta">Sample price · Not an active offer</div></div></article>').join(''):'<p>No vehicles match your search.</p>';
+    let list=vehicles.filter(v=>(activeCategory==='All'||v.category===activeCategory)&&(!searchTerm||[v.title,v.make,v.model,v.category,v.description].join(' ').toLowerCase().includes(searchTerm)));
+    if($('sortSelect').value==='low')list.sort((a,b)=>Number(a.price)-Number(b.price));if($('sortSelect').value==='high')list.sort((a,b)=>Number(b.price)-Number(a.price));
+    $('vehicleCount').textContent=list.length+' available vehicles';
+    $('vehicleGrid').innerHTML=list.length?list.map(v=>'<article class="vehicle"><div class="photo" aria-hidden="true">'+(v.image_url?'<img src="'+escapeHTML(v.image_url)+'" alt="" style="width:100%;height:100%;object-fit:cover">':'🚘')+'</div><div class="vehicle-body"><span class="tag">'+escapeHTML(v.category)+'</span><h3>'+escapeHTML(v.title)+'</h3><div class="meta">'+escapeHTML([v.year,v.make,v.model].filter(Boolean).join(' · '))+'</div><div class="price">'+escapeHTML(v.currency)+' '+Number(v.price).toLocaleString('en-US')+'</div><div class="meta">'+escapeHTML(v.description||'Contact WORTHINGTON AUTOS for details.')+'</div></div></article>').join(''):'<p>No available vehicles yet. Please check back soon.</p>';
   }
   $('year').textContent=new Date().getFullYear();
   client.auth.onAuthStateChange((_event,session)=>{
