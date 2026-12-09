@@ -22,7 +22,7 @@ main{max-width:1280px;margin:auto;padding:26px 22px 60px}.welcome{background:lin
 .categories{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.category{border:1px solid var(--line);background:#fff;border-radius:13px;padding:19px;text-align:left;transition:.15s}.category:hover,.category.active{border-color:#b58a3e;box-shadow:0 5px 18px #17223512}.category .emoji{font-size:29px}.category strong{display:block;margin-top:10px}.category small{color:var(--muted)}
 .toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:18px 0}.toolbar select{padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:#fff}.count{color:var(--muted);font-size:13px;margin-left:auto}
 .vehicles{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.vehicle{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.vehicle .photo{height:180px;background:linear-gradient(135deg,#dbe2eb,#aab8c9);display:flex;align-items:center;justify-content:center;font-size:60px}.vehicle-body{padding:17px}.vehicle h3{margin:0 0 7px;font-size:17px}.vehicle .meta{color:var(--muted);font-size:12px}.vehicle .price{font-weight:900;font-size:20px;margin:13px 0 5px}.vehicle .tag{display:inline-block;background:#f1f4f7;color:#566276;border-radius:20px;padding:5px 9px;font-size:11px}.vehicle button{border:1px solid #ccd4df;background:#fff;border-radius:8px;padding:9px 12px;margin-top:12px;font-weight:700}
-.notice{margin-top:24px;background:#fff8e8;border:1px solid #f0dfb7;border-radius:12px;padding:15px;color:#74551b;font-size:13px;line-height:1.5}
+.seller-panel{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}.seller-panel h2{margin:0 0 6px}.seller-panel p{color:var(--muted);font-size:13px}.seller-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.seller-form label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}.seller-form input,.seller-form select,.seller-form textarea{width:100%;padding:11px;border:1px solid #d9dfe8;border-radius:8px;background:#fff}.seller-form textarea{min-height:86px;resize:vertical}.seller-form .wide{grid-column:1/-1}.seller-form button{border:0;border-radius:9px;padding:12px 16px;background:var(--navy);color:#fff;font-weight:800}.seller-status{font-size:13px;margin-top:10px}.seller-status.error{color:var(--red)}.seller-status.ok{color:#176b35}@media(max-width:560px){.seller-form{grid-template-columns:1fr}.seller-form .wide{grid-column:auto}}.notice{margin-top:24px;background:#fff8e8;border:1px solid #f0dfb7;border-radius:12px;padding:15px;color:#74551b;font-size:13px;line-height:1.5}
 footer{padding:24px;text-align:center;color:#7c8796;font-size:12px}
 @media(max-width:850px){.auth-shell{grid-template-columns:1fr}.auth-brand{min-height:290px;padding:28px}.auth-hero h1{font-size:38px}.auth-brand footer{display:none}.categories{grid-template-columns:repeat(2,1fr)}.vehicles{grid-template-columns:repeat(2,1fr)}.topbar{flex-wrap:wrap;gap:12px}.search{order:3;max-width:none;flex-basis:100%}.user-area{font-size:12px}}
 @media(max-width:560px){.auth-brand{min-height:235px}.auth-hero p{font-size:14px}.auth-tags{margin-top:18px}.auth-panel{padding:26px 20px;align-items:flex-start}.auth-card{margin:15px auto}.welcome{padding:25px}.welcome-art{display:none}.categories{gap:9px}.category{padding:14px}.vehicles{grid-template-columns:1fr}.vehicle .photo{height:165px}.count{width:100%;margin-left:0}.user-area #userEmail{max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
@@ -70,6 +70,22 @@ footer{padding:24px;text-align:center;color:#7c8796;font-size:12px}
       <button class="category" data-category="Motorcycles" type="button"><span class="emoji">🏍️</span><strong>Motorcycles</strong><small>Bikes and scooters</small></button>
       <button class="category" data-category="Trucks" type="button"><span class="emoji">🚚</span><strong>Trucks</strong><small>Heavy-duty vehicles</small></button>
       <button class="category" data-category="Commercial vehicles" type="button"><span class="emoji">🚐</span><strong>Commercial vehicles</strong><small>Business transport</small></button>
+    </section>
+    <section id="sellerPanel" class="seller-panel hidden">
+      <h2>Seller dashboard</h2>
+      <p>Add a vehicle to your WORTHINGTON AUTOS inventory. Only your seller account can publish listings.</p>
+      <form id="sellerForm" class="seller-form">
+        <div><label for="vehicleTitle">Listing title *</label><input id="vehicleTitle" maxlength="120" required placeholder="e.g. 2022 Toyota Camry"></div>
+        <div><label for="vehicleCategory">Category *</label><select id="vehicleCategory" required><option value="Cars">Cars</option><option value="Motorcycles">Motorcycles</option><option value="Trucks">Trucks</option><option value="Commercial vehicles">Commercial vehicles</option></select></div>
+        <div><label for="vehicleMake">Make</label><input id="vehicleMake" maxlength="80" placeholder="Toyota"></div>
+        <div><label for="vehicleModel">Model</label><input id="vehicleModel" maxlength="80" placeholder="Camry"></div>
+        <div><label for="vehicleYear">Year</label><input id="vehicleYear" type="number" min="1886" max="2100" placeholder="2022"></div>
+        <div><label for="vehiclePrice">Price *</label><input id="vehiclePrice" type="number" min="0" step="0.01" required placeholder="25000"></div>
+        <div><label for="vehicleCurrency">Currency</label><select id="vehicleCurrency"><option value="USD">USD</option><option value="NGN">NGN</option><option value="GBP">GBP</option><option value="EUR">EUR</option></select></div>
+        <div><label for="vehicleImage">Image URL</label><input id="vehicleImage" type="url" maxlength="1000" placeholder="https://..."></div>
+        <div class="wide"><label for="vehicleDescription">Description</label><textarea id="vehicleDescription" maxlength="3000" placeholder="Condition, mileage, features and other important details"></textarea></div>
+        <div class="wide"><button type="submit" id="publishVehicleBtn">Publish vehicle listing</button><div id="sellerStatus" class="seller-status" role="status" aria-live="polite"></div></div>
+      </form>
     </section>
     <div class="section-head"><div><h2>Available vehicles</h2><p>Current listings published by WORTHINGTON AUTOS.</p></div></div>
     <div class="toolbar"><select id="sortSelect" aria-label="Sort vehicles"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select><button class="logout" id="refreshBtn" type="button" style="background:#fff;color:var(--navy);border-color:#ccd4df">Refresh listings</button><span class="count" id="vehicleCount"></span></div>
@@ -122,7 +138,9 @@ footer{padding:24px;text-align:center;color:#7c8796;font-size:12px}
   function showMarketplace(user){
     if(!user || !user.email_confirmed_at){$('authScreen').classList.remove('hidden');$('marketplace').classList.add('hidden');return;}
     $('authScreen').classList.add('hidden');$('marketplace').classList.remove('hidden');
-    $('userEmail').textContent=user.email||'Signed in'; loadVehicles();
+    $('userEmail').textContent=user.email||'Signed in';
+    $('sellerPanel').classList.toggle('hidden',user.app_metadata?.role!=='seller');
+    loadVehicles();
   }
   $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();$('marketplace').classList.add('hidden');$('authScreen').classList.remove('hidden');$('email').value='';$('password').value='';setMode('login');});
   $('searchForm').addEventListener('submit',e=>{e.preventDefault();searchTerm=$('searchInput').value.trim().toLowerCase();renderVehicles();});
@@ -130,6 +148,35 @@ footer{padding:24px;text-align:center;color:#7c8796;font-size:12px}
   $('sortSelect').addEventListener('change',renderVehicles);
   $('refreshBtn').addEventListener('click',async()=>{const btn=$('refreshBtn');btn.disabled=true;btn.textContent='Refreshing…';try{await loadVehicles();}finally{btn.disabled=false;btn.textContent='Refresh listings';}});
   function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+  $('sellerForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const btn=$('publishVehicleBtn'), status=$('sellerStatus');
+    btn.disabled=true;btn.textContent='Publishing…';status.textContent='';status.className='seller-status';
+    const yearValue=$('vehicleYear').value.trim();
+    const record={
+      title:$('vehicleTitle').value.trim(),
+      category:$('vehicleCategory').value,
+      make:$('vehicleMake').value.trim()||null,
+      model:$('vehicleModel').value.trim()||null,
+      year:yearValue?Number(yearValue):null,
+      price:Number($('vehiclePrice').value),
+      currency:$('vehicleCurrency').value,
+      description:$('vehicleDescription').value.trim()||null,
+      image_url:$('vehicleImage').value.trim()||null,
+      status:'available'
+    };
+    try{
+      const {error}=await client.from('vehicles').insert(record);
+      if(error)throw error;
+      status.textContent='Vehicle published successfully.';
+      status.className='seller-status ok';
+      $('sellerForm').reset();
+      await loadVehicles();
+    }catch(err){
+      status.textContent=err.message||'Could not publish this listing. Please try again.';
+      status.className='seller-status error';
+    }finally{btn.disabled=false;btn.textContent='Publish vehicle listing';}
+  });
   async function loadVehicles(){
     $('vehicleGrid').innerHTML='<p>Loading available vehicles…</p>';
     const {data,error}=await client.from('vehicles').select('id,title,category,make,model,year,price,currency,description,image_url,status').eq('status','available').order('created_at',{ascending:false});
