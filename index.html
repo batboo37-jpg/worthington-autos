@@ -221,7 +221,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     finally{btn.disabled=false}
   }
   $('accountBtn').addEventListener('click',handleAccountAction);
-  $('supportBtn').addEventListener('click',openSupport);$('sellerSupportBtn').addEventListener('click',openSupport);$('supportRefreshBtn').addEventListener('click',loadSupportMessages);$('contactSupportBtn').addEventListener('click',openSupport);
+  $('supportBtn').addEventListener('click',openSupport);$('sellerSupportBtn').addEventListener('click',openSupport);$('supportRefreshBtn').addEventListener('click',()=>loadSupportMessages());$('contactSupportBtn').addEventListener('click',openSupport);
   $('accountHeroBtn').addEventListener('click',()=>user?handleAccountAction():openAuth('login'));
   $('browseBtn').addEventListener('click',()=>$('listingTitle').scrollIntoView({behavior:'smooth',block:'start'}));
   $('loginTab').addEventListener('click',()=>setAuthMode('login'));$('signupTab').addEventListener('click',()=>setAuthMode('signup'));
@@ -325,16 +325,86 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     }catch(err){status.textContent=err.message||'Could not save listing.';status.className='status error'}
     finally{btn.disabled=false}
   });
-  async function openSupport(){if(!user){openAuth('login');authMessage('Please log in to contact customer service.','error');return}await loadSupportMessages();open('supportBackdrop')}
-  async function loadSupportMessages(){
-    const seller=user?.app_metadata?.role==='seller';$('supportTitle').textContent=seller?'Customer service inbox':'Contact customer service';$('supportContent').innerHTML='<p class="muted">Loading messages…</p>';
-    const {data,error}=await db.from('support_messages').select('id,user_id,sender_role,message,created_at').order('created_at',{ascending:true}).limit(250);
-    if(error){$('supportContent').innerHTML='<p class="message show error">Could not load support messages: '+esc(error.message)+'</p>';return}
-    const messages=(data||[]).filter(m=>seller||m.user_id===user.id);
-    if(seller){const groups={};messages.forEach(m=>(groups[m.user_id]??=[]).push(m));const ids=Object.keys(groups);$('supportContent').innerHTML=ids.length?ids.map(id=>'<section class="seller-panel"><h3>Customer conversation · '+esc(id.slice(0,8))+'</h3><div style="max-height:230px;overflow:auto">'+groups[id].map(m=>'<div class="cart-line"><div><strong>'+esc(m.sender_role==='seller'?'WORTHINGTON AUTOS':'Customer')+'</strong><small>'+esc(m.message)+'</small><small>'+new Date(m.created_at).toLocaleString()+'</small></div></div>').join('')+'</div><form data-reply-user="'+esc(id)+'" class="field"><label>Reply to this customer</label><textarea name="reply" required maxlength="4000"></textarea><button class="btn primary" style="margin-top:8px">Send reply</button></form></section>').join(''):'<p class="muted">No customer service messages yet.</p>';
-    }else{$('supportContent').innerHTML='<div style="max-height:360px;overflow:auto">'+messages.map(m=>'<div class="cart-line"><div><strong>'+esc(m.sender_role==='seller'?'WORTHINGTON AUTOS':'You')+'</strong><small>'+esc(m.message)+'</small><small>'+new Date(m.created_at).toLocaleString()+'</small></div></div>').join('')+'</div><form id="customerSupportForm" class="field"><label>Send a message</label><textarea id="customerSupportText" required maxlength="4000" placeholder="How can we help?"></textarea><button class="btn primary" style="margin-top:8px">Send message</button></form>'}
+  let supportRefreshBusy=false,supportSending=false;
+  function supportHistoryMarkup(messages,seller){
+    return (messages||[]).map(m=>'<div class="cart-line"><div><strong>'+esc(m.sender_role==='seller'?'WORTHINGTON AUTOS':(seller?'Customer':'You'))+'</strong><small>'+esc(m.message)+'</small><small>'+new Date(m.created_at).toLocaleString()+'</small></div></div>').join('')||'<p class="muted">No messages yet. Send a message to start the conversation.</p>';
   }
-  $('supportContent').addEventListener('submit',async e=>{const customer=e.target.id==='customerSupportForm',reply=e.target.matches('[data-reply-user]');if(!customer&&!reply)return;e.preventDefault();const text=customer?$('customerSupportText').value.trim():e.target.elements.reply.value.trim();const target=customer?user.id:e.target.dataset.replyUser;if(!text)return;const {error}=await db.from('support_messages').insert({user_id:target,sender_role:customer?'customer':'seller',message:text});if(error){alert('Message could not be sent: '+error.message);return}await loadSupportMessages()});
+  function supportScrollUpdate(el,html,forceBottom){
+    if(!el)return;
+    const wasNearBottom=el.scrollHeight-el.scrollTop-el.clientHeight<70;
+    const oldTop=el.scrollTop;
+    el.innerHTML=html;
+    if(forceBottom||wasNearBottom)el.scrollTop=el.scrollHeight;else el.scrollTop=Math.min(oldTop,el.scrollHeight-el.clientHeight);
+  }
+  async function openSupport(){
+    if(!user){openAuth('login');authMessage('Please log in to contact customer service.','error');return}
+    open('supportBackdrop');
+    await loadSupportMessages({initial:true});
+  }
+  async function loadSupportMessages(options={}){
+    const initial=!!options.initial;
+    const seller=user?.app_metadata?.role==='seller';
+    const content=$('supportContent'),role=seller?'seller':'customer';
+    if(!user||supportRefreshBusy||supportSending)return;
+    if(!initial&&(!$('supportBackdrop').classList.contains('open')||document.hidden))return;
+    supportRefreshBusy=true;
+    const refresh=$('supportRefreshBtn');if(refresh)refresh.disabled=true;
+    try{
+      const {data,error}=await db.from('support_messages').select('id,user_id,sender_role,message,created_at').order('created_at',{ascending:true}).limit(250);
+      if(error)throw error;
+      const messages=(data||[]).filter(m=>seller||m.user_id===user.id);
+      const rebuild=initial||content.dataset.supportRole!==role;
+      if(rebuild){
+        content.dataset.supportRole=role;
+        if(seller){
+          const ids=[...new Set(messages.map(m=>m.user_id))];
+          content.innerHTML=ids.map(id=>'<section class="seller-panel" data-support-thread="'+esc(id)+'"><h3>Customer conversation · '+esc(id.slice(0,8))+'</h3><div data-support-history="'+esc(id)+'" style="max-height:230px;overflow:auto"></div><form data-reply-user="'+esc(id)+'" class="field"><label>Reply to this customer</label><textarea name="reply" required maxlength="4000" placeholder="Write your reply…"></textarea><button class="btn primary" style="margin-top:8px">Send reply</button></form></section>').join('')||'<p class="muted">No customer service messages yet.</p>';
+        }else{
+          content.innerHTML='<div id="supportMessageHistory" style="max-height:360px;overflow:auto"></div><form id="customerSupportForm" class="field"><label>Send a message</label><textarea id="customerSupportText" required maxlength="4000" placeholder="How can we help?"></textarea><button class="btn primary" style="margin-top:8px">Send message</button></form>';
+        }
+      }
+      if(seller){
+        const groups={};messages.forEach(m=>(groups[m.user_id]??=[]).push(m));
+        if(!Object.keys(groups).length&&!content.querySelector('[data-support-history]'))content.innerHTML='<p class="muted">No customer service messages yet.</p>';
+        for(const [id,items] of Object.entries(groups)){
+          let history=content.querySelector('[data-support-history="'+CSS.escape(id)+'"]');
+          if(!history){
+            const section=document.createElement('section');section.className='seller-panel';section.dataset.supportThread=id;
+            section.innerHTML='<h3>Customer conversation · '+esc(id.slice(0,8))+'</h3><div data-support-history="'+esc(id)+'" style="max-height:230px;overflow:auto"></div><form data-reply-user="'+esc(id)+'" class="field"><label>Reply to this customer</label><textarea name="reply" required maxlength="4000" placeholder="Write your reply…"></textarea><button class="btn primary" style="margin-top:8px">Send reply</button></form>';
+            content.appendChild(section);history=section.querySelector('[data-support-history]');
+          }
+          supportScrollUpdate(history,supportHistoryMarkup(items,true),initial);
+        }
+      }else{
+        const history=$('supportMessageHistory');
+        supportScrollUpdate(history,supportHistoryMarkup(messages,false),initial);
+      }
+      const status=content.querySelector('[data-support-status]');if(status)status.remove();
+    }catch(err){
+      let status=content.querySelector('[data-support-status]');
+      if(!status){status=document.createElement('p');status.dataset.supportStatus='true';status.className='message show error';content.prepend(status)}
+      status.textContent='Could not refresh messages: '+(err.message||'Please try again.');
+    }finally{
+      supportRefreshBusy=false;if(refresh)refresh.disabled=false;
+    }
+  }
+  $('supportContent').addEventListener('submit',async e=>{
+    const customer=e.target.id==='customerSupportForm',reply=e.target.matches('[data-reply-user]');
+    if(!customer&&!reply)return;
+    e.preventDefault();
+    const form=e.target,field=customer?$('customerSupportText'):form.elements.reply;
+    const message=field.value.trim(),target=customer?user.id:form.dataset.replyUser;
+    if(!message||supportSending)return;
+    const btn=form.querySelector('button[type="submit"],button:not([type])');
+    supportSending=true;if(btn)btn.disabled=true;
+    try{
+      const {error}=await db.from('support_messages').insert({user_id:target,sender_role:customer?'customer':'seller',message});
+      if(error)throw error;
+      field.value='';
+      await loadSupportMessages({initial:false});
+    }catch(err){alert('Message could not be sent: '+(err.message||'Please try again.'))}
+    finally{supportSending=false;if(btn)btn.disabled=false}
+  });
   const orderStages=[['pending_deposit','Pending review'],['approved','Approved'],['confirmed','Approved'],['processing','Preparing order'],['shipped','On the way'],['dispatched','On the way'],['delivered','Delivered'],['cancelled','Cancelled']];
   function statusLabel(status){return orderStages.find(x=>x[0]===status)?.[1]||status}
   function progressMarkup(status){const current=orderStages.findIndex(x=>x[0]===status);return '<div class="order-progress">'+orderStages.slice(0,5).map((x,i)=>'<span class="'+(current>=i?'done':'')+'">'+x[1]+'</span>').join('')+'</div>'}
@@ -351,7 +421,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     target.innerHTML=data?.length?data.map(o=>'<article class="order-card"><h3>Order #'+esc(o.id.slice(0,8).toUpperCase())+'</h3><p class="muted">'+new Date(o.created_at).toLocaleString()+'</p><span class="order-status">'+esc(statusLabel(o.status))+'</span>'+progressMarkup(o.status)+'<p>'+fmt(o.subtotal,o.currency)+'</p><p class="muted">'+(o.items||[]).map(it=>esc(it.title)+' × '+esc(it.quantity)).join('<br>')+'</p>'+(o.tracking_number?'<p><strong>Tracking reference:</strong> '+esc(o.tracking_number)+'</p>':'')+(o.estimated_delivery?'<p><strong>Estimated delivery:</strong> '+esc(o.estimated_delivery)+'</p>':'')+(o.seller_note?'<p><strong>Seller update:</strong> '+esc(o.seller_note)+'</p>':'')+(o.status==='delivered'?'<p class="muted">You can now leave a review on the vehicle listing.</p>':'')+'</article>').join(''):'<p class="muted">You have not submitted any order requests yet.</p>';
   }
   $('year').textContent=new Date().getFullYear();
-  setInterval(()=>{if(user&&$('supportBackdrop').classList.contains('open'))loadSupportMessages();if(user?.app_metadata?.role==='seller')loadSellerOrders();else if(user&&!$('trackOrders').classList.contains('hidden'))loadCustomerOrders()},10000);
+  setInterval(()=>{if(user&&$('supportBackdrop').classList.contains('open')&&!document.hidden)loadSupportMessages();if(user?.app_metadata?.role==='seller')loadSellerOrders();else if(user&&!$('trackOrders').classList.contains('hidden'))loadCustomerOrders()},15000);
   db.auth.onAuthStateChange((event,session)=>{
     user=session?.user||null;
     if(event==='PASSWORD_RECOVERY'){openAuth('login');$('authTitle').textContent='Choose a new password';$('authForm').classList.add('hidden');$('forgotPasswordBtn').classList.add('hidden');$('recoveryForm').classList.remove('hidden')}
