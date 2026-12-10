@@ -167,7 +167,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
   }
   async function renderVehicleReviews(p){
     const box=$('vehicleReviews');if(!box)return;
-    const {data,error}=await db.from('vehicle_reviews').select('id,rating,review,created_at').eq('vehicle_id',p.id).order('created_at',{ascending:false}).limit(100);
+    const {data,error}=await db.from('vehicle_reviews').select('id,user_id,rating,review,created_at').eq('vehicle_id',p.id).order('created_at',{ascending:false}).limit(100);
     if(error){box.textContent='Reviews are temporarily unavailable.';return}
     const reviews=data||[];const avg=reviews.length?reviews.reduce((n,r)=>n+r.rating,0)/reviews.length:0;
     box.innerHTML='<p><strong>'+(reviews.length?avg.toFixed(1)+' / 5':'No reviews yet')+'</strong> <span class="stars">'+(reviews.length?'★'.repeat(Math.round(avg))+'☆'.repeat(5-Math.round(avg)):'☆☆☆☆☆')+'</span> <span class="muted">('+reviews.length+' customer reviews)</span></p>'+(reviews.length?reviews.map(r=>'<div class="review-card"><span class="stars">'+'★'.repeat(r.rating)+'☆'.repeat(5-r.rating)+'</span><p>'+esc(r.review)+'</p><small class="muted">'+new Date(r.created_at).toLocaleDateString()+'</small></div>').join(''):'<p class="muted">Be the first verified customer to review this vehicle after delivery.</p>');
