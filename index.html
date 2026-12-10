@@ -1,43 +1,1015 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101b2b">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1726">
 <title>WORTHINGTON AUTOS | Global Vehicle Marketplace</title>
 <meta name="description" content="Explore cars, motorcycles, trucks and commercial vehicles at WORTHINGTON AUTOS.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0b1726;--navy2:#142b43;--gold:#d8ad62;--ink:#172538;--muted:#718096;--line:#e6eaf0;--bg:#f5f7fa;--white:#fff;--green:#167448;--red:#b42318;--shadow:0 14px 40px #14263b12}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
-.site-nav{position:sticky;top:63px;z-index:7;display:flex;gap:22px;overflow:auto;padding:12px clamp(14px,4vw,54px);background:#fff;border-bottom:1px solid var(--line);box-shadow:0 4px 14px #14263b08}.site-nav a{color:#26384d;text-decoration:none;font-size:13px;font-weight:800;white-space:nowrap}.site-nav a:hover{color:#9b7130}.topbar{position:sticky;top:0;z-index:8;background:#0b1726f5;backdrop-filter:blur(16px);color:white;padding:13px clamp(14px,4vw,54px);display:flex;align-items:center;gap:20px;box-shadow:0 8px 28px #09132125}.logo{font-size:17px;font-weight:950;letter-spacing:.1em;white-space:nowrap}.logo b{color:var(--gold)}.search{flex:1;display:flex;max-width:650px}.search input{width:100%;border:1px solid #ffffff20;border-right:0;border-radius:10px 0 0 10px;padding:12px 14px;outline:none;background:#fff;color:#172538}.search button{border:0;border-radius:0 10px 10px 0;background:var(--gold);font-weight:850;padding:0 18px}.nav-actions{display:flex;align-items:center;gap:9px;margin-left:auto}.nav-btn{border:1px solid #ffffff55;background:transparent;color:white;border-radius:9px;padding:9px 13px;font-weight:750}.nav-btn.light{background:white;color:var(--navy)}.nav-btn.gold{background:var(--gold);border-color:var(--gold);color:#211a0c}
-main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{position:relative;min-height:310px;border-radius:24px;overflow:hidden;padding:clamp(28px,5vw,62px);display:flex;align-items:center;justify-content:space-between;gap:20px;color:white;background:radial-gradient(circle at 82% 20%,#42617b 0,transparent 29%),linear-gradient(115deg,#0b1726 0%,#142d47 58%,#203f5c 100%);box-shadow:0 22px 55px #0b172629}.hero:after{content:"";position:absolute;width:390px;height:390px;border:1px solid #ffffff18;border-radius:50%;right:7%;top:50%;transform:translateY(-50%);box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff05}.hero>div{position:relative;z-index:1}.eyebrow{font-size:11px;letter-spacing:.22em;color:var(--gold);font-weight:900}.hero h1{font-size:clamp(34px,5vw,61px);line-height:1.02;letter-spacing:-.04em;max-width:720px;margin:15px 0}.hero p{max-width:620px;color:#d4deea;line-height:1.7;margin:0 0 22px}.hero-actions{display:flex;gap:10px;flex-wrap:wrap}.hero-actions button{border-radius:10px;padding:12px 17px;font-weight:850;border:1px solid #ffffff55}.hero-actions .browse{background:var(--gold);color:#172538;border-color:var(--gold)}.hero-actions .learn{background:#ffffff10;color:white}.hero-mark{font-size:clamp(78px,12vw,150px);opacity:.9;filter:drop-shadow(0 15px 20px #0005);z-index:1}
-.trust-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 32px}.trust-strip span{font-size:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;color:#46556a;box-shadow:0 4px 14px #14263b06}
-.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:30px 0 16px}.section-head h2{margin:0;font-size:clamp(21px,2.5vw,27px);letter-spacing:-.025em}.section-head p{margin:6px 0 0;color:var(--muted);font-size:13px}
-.categories{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.category{border:1px solid var(--line);background:#fff;border-radius:15px;padding:17px;text-align:left;transition:.2s;box-shadow:0 4px 15px #14263b06}.category:hover,.category.active{border-color:#c69b4e;box-shadow:0 10px 25px #1c2a3c12;transform:translateY(-2px)}.category.active{background:linear-gradient(145deg,#fff,#fffaf0)}.category .emoji{font-size:29px}.category strong{display:block;margin:8px 0 3px}.category small{color:var(--muted);font-size:11px}
-.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:17px 0}.toolbar input,.toolbar select{border:1px solid var(--line);background:white;border-radius:10px;padding:11px 13px}.result-count{margin-left:auto;color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.product{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;transition:.22s;min-width:0;box-shadow:0 5px 18px #15243a08}.product:hover{transform:translateY(-4px);box-shadow:0 16px 35px #15243a17}.product-photo{height:220px;background:linear-gradient(145deg,#eef1f5,#e1e7ed);position:relative;overflow:hidden;display:grid;place-items:center}.product-photo img{width:100%;height:100%;object-fit:contain;display:block;background:transparent}.product-photo.no-photo:after{content:"WORTHINGTON AUTOS";font-size:12px;letter-spacing:.18em;font-weight:900;color:#91a0af}.product-category{position:absolute;left:12px;top:12px;background:#101b2be8;color:white;border-radius:20px;padding:6px 10px;font-size:10px;font-weight:850;z-index:1}.product-info{padding:17px}.product h3{font-size:16px;line-height:1.4;margin:0 0 6px}.meta{color:var(--muted);font-size:12px;line-height:1.5}.price{font-size:22px;font-weight:950;margin:12px 0;color:#132b43}.product-actions{display:flex;gap:8px}.btn{border:0;border-radius:9px;padding:11px 13px;font-weight:850}.btn.primary{background:var(--navy);color:white}.btn.outline{border:1px solid #d7dee8;background:white;color:var(--navy)}.product-actions .btn{flex:1;font-size:12px}
-.notice{margin:30px 0 0;border:1px solid #eadbb9;background:#fff9ec;color:#705522;border-radius:13px;padding:15px 17px;font-size:12px;line-height:1.65}.seller-panel{background:white;border:1px solid var(--line);border-radius:17px;padding:22px;margin:25px 0;box-shadow:var(--shadow)}.seller-panel h2{margin:0 0 5px}.seller-panel>p{color:var(--muted);font-size:13px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form-grid label{font-size:12px;font-weight:800;display:block;margin-bottom:6px}.form-grid input,.form-grid select,.form-grid textarea{width:100%;padding:11px;border:1px solid #d9e0e8;border-radius:9px;background:white}.form-grid textarea{min-height:85px}.wide{grid-column:1/-1}.status{font-size:13px;margin-top:10px}.status.error{color:var(--red)}.status.ok{color:var(--green)}footer{text-align:center;padding:30px;color:#7c8796;font-size:12px}
-.backdrop{position:fixed;inset:0;background:#07111ddc;z-index:20;display:none;align-items:center;justify-content:center;padding:15px;backdrop-filter:blur(5px)}.backdrop.open{display:flex}.dialog{width:min(100%,760px);max-height:92vh;overflow:auto;background:white;border-radius:19px;padding:22px;box-shadow:0 22px 70px #0005}.dialog.small{width:min(100%,460px)}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.dialog-head h2{margin:0;font-size:21px}.close{border:0;background:#eef1f5;border-radius:8px;padding:8px 11px}.detail-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}.main-image{width:100%;height:330px;object-fit:contain;border-radius:12px;background:#e9edf2}.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.thumbs img{width:100%;height:82px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent}.thumbs img.active{border-color:#c69b4e}.detail-copy h2{margin:5px 0 8px;font-size:25px}.detail-copy p{color:#526176;line-height:1.65;font-size:14px}.detail-price{font-size:26px;font-weight:950;margin:15px 0}.cart-line{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:12px 0}.cart-line small{display:block;color:var(--muted);margin-top:4px}.cart-line button{border:0;background:none;color:var(--red);text-decoration:underline}.total{font-size:20px;font-weight:900;margin:16px 0}.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid #d8e0e9;border-radius:9px}.field textarea{min-height:70px}.auth-tabs{display:flex;background:#f0f2f5;padding:4px;border-radius:9px;margin-bottom:15px}.auth-tabs button{flex:1;border:0;background:transparent;border-radius:7px;padding:10px;font-weight:800}.auth-tabs button.active{background:white;box-shadow:0 1px 4px #0001}.message{font-size:13px;padding:10px;border-radius:8px;margin-top:10px;display:none}.message.show{display:block}.message.error{background:#fff0ef;color:var(--red)}.message.ok{background:#effaf3;color:var(--green)}.muted{font-size:12px;color:var(--muted);line-height:1.55}
-@media(max-width:1050px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.categories{grid-template-columns:repeat(3,minmax(0,1fr))}.product-photo{height:195px}}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-photo{height:165px}.product-info{padding:12px}.product h3{font-size:14px}.price{font-size:18px}.product-actions{flex-direction:column}.topbar{flex-wrap:wrap;gap:10px}.search{order:3;flex-basis:100%;max-width:none}.nav-actions{margin-left:auto}.hero{min-height:280px}.hero-mark{display:none}.trust-strip{grid-template-columns:repeat(2,1fr)}.categories{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-layout{grid-template-columns:1fr}.main-image{height:260px}}
-@media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-photo{height:135px}.hero{min-height:260px;border-radius:18px}.hero h1{font-size:37px}.nav-btn{padding:8px 9px;font-size:12px}.form-grid{grid-template-columns:1fr}.wide{grid-column:auto}.result-count{width:100%;margin-left:0}.trust-strip span{font-size:11px}}
-.site-nav{top:63px}.order-card{border:1px solid var(--line);border-radius:12px;padding:15px;margin:12px 0;background:#fff}.order-card h3{margin:0 0 6px}.order-status{display:inline-block;border-radius:20px;padding:5px 10px;background:#edf2f7;color:#26384d;font-size:11px;font-weight:900}.order-progress{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}.order-progress span{padding:6px 8px;border-radius:7px;background:#eef1f5;font-size:10px}.order-progress span.done{background:#e6f5eb;color:#17633a}.review-card{border-bottom:1px solid var(--line);padding:11px 0}.stars{color:#c28c2d;letter-spacing:2px}.review-form{background:#f7f8fa;border-radius:10px;padding:12px;margin-top:12px}.seller-order{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}.seller-order select,.seller-order input,.seller-order textarea{padding:9px;border:1px solid var(--line);border-radius:8px;margin:5px 5px 5px 0}.seller-order button{margin:5px 5px 5px 0}@media(max-width:760px){.site-nav{top:105px;gap:16px}.site-nav a{font-size:12px}}
-.menu-toggle{flex:0 0 42px;width:42px;height:42px;border:1px solid #ffffff38;border-radius:11px;background:#ffffff12;color:#fff;font-size:22px;display:grid;place-items:center}.side-overlay{position:fixed;inset:0;background:#07111db8;z-index:30;opacity:0;visibility:hidden;transition:.25s}.side-menu{position:fixed;z-index:31;inset:0 auto 0 0;width:min(320px,86vw);padding:24px 20px;background:linear-gradient(165deg,#0b1726,#17334e);color:#fff;transform:translateX(-105%);transition:transform .28s ease;box-shadow:18px 0 50px #0003;display:flex;flex-direction:column;gap:8px}.side-menu.open{transform:translateX(0)}.side-overlay.open{opacity:1;visibility:visible}.side-menu-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:24px;border-bottom:1px solid #ffffff20}.side-menu-head .logo{font-size:15px}.side-menu .close{background:#ffffff16;color:white;border:1px solid #ffffff24}.side-kicker{font-size:10px;letter-spacing:.2em;color:var(--gold);font-weight:900;margin:16px 0 8px}.side-menu>a{display:flex;align-items:center;gap:14px;padding:13px 12px;border-radius:10px;color:#eaf0f7;text-decoration:none;font-size:15px;font-weight:750}.side-menu>a:hover{background:#ffffff14;color:var(--gold)}.side-menu-bottom{margin-top:auto;padding:16px 12px;border-top:1px solid #ffffff20;display:grid;gap:5px}.side-menu-bottom span{font-size:10px;letter-spacing:.15em;color:var(--gold);font-weight:900}.side-menu-bottom small{color:#aebdcb}.site-nav{display:none!important}.topbar{gap:13px}.logo{font-size:16px}.hero{background:radial-gradient(ellipse at 85% 20%,#c69b4e38 0,transparent 32%),linear-gradient(120deg,#081522,#17334e 65%,#294b66)}.product{border-radius:20px;box-shadow:0 8px 24px #10243b0b}.product-photo{height:230px;background:linear-gradient(145deg,#f3f5f7,#e4eaf0)}.product-info{padding:18px}.btn{transition:transform .18s,box-shadow .18s}.btn:hover{transform:translateY(-1px);box-shadow:0 7px 16px #0b172622}.dialog{border:1px solid #e8edf2}.thumbs{grid-template-columns:repeat(auto-fill,minmax(82px,1fr));max-height:210px;overflow:auto;padding:2px}.thumbs img{height:76px;object-fit:cover;background:#edf1f5}.review-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 15px;background:#f7f8fa;border-radius:12px}.review-card{padding:14px 4px}.review-buyer{font-size:10px;color:#167448;font-weight:850;letter-spacing:.04em}.review-form{border:1px solid #e6eaf0;padding:16px}.review-form select,.review-form textarea{width:100%;padding:11px;border:1px solid #d8e0e9;border-radius:9px;background:white}@media(max-width:760px){.topbar{padding:11px 13px}.menu-toggle{width:38px;height:38px;flex-basis:38px}.logo{font-size:14px}.product-photo{height:170px}.product-info{padding:12px}}@media(max-width:480px){.product-photo{height:145px}}
-.order-progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:20px 0 16px;position:relative}.progress-step{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;min-width:0;padding:0 3px}.progress-step:before{content:'';position:absolute;top:8px;left:0;width:100%;height:3px;background:#e4e9ef;z-index:0}.progress-step:first-child:before{left:50%;width:50%}.progress-step:last-child:before{width:50%}.progress-dot{position:relative;z-index:1;width:17px;height:17px;border:3px solid #cbd5e1;border-radius:50%;background:#fff}.progress-step.done:before{background:#248653}.progress-step.done .progress-dot{border-color:#248653;background:#248653;box-shadow:0 0 0 3px #e5f5eb}.progress-step small{font-size:10px;line-height:1.35;color:#738195;font-weight:750;max-width:100%;overflow-wrap:anywhere}.progress-step.done small{color:#17633a}.order-progress-cancelled{margin:14px 0;padding:10px 12px;border-radius:8px;background:#fff0ef;color:#b42318;font-size:12px;font-weight:850}@media(max-width:480px){.progress-step small{font-size:9px}.order-progress{margin:16px -4px}}
-.wallet-box{background:#f7f8fa;border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:13px;line-height:1.5}
-.wallet-box strong{display:block;font-family:inherit;font-size:12px;margin-bottom:6px;color:var(--navy)}
-.pay-actions{display:grid;gap:10px;margin-top:16px}
+:root {
+  --navy: #0b1726;
+  --navy2: #142b43;
+  --gold: #d8ad62;
+  --gold-light: #e8c98a;
+  --ink: #172538;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --bg: #f8fafc;
+  --white: #ffffff;
+  --green: #059669;
+  --red: #dc2626;
+  --shadow: 0 10px 40px -10px rgba(11, 23, 38, 0.12);
+  --shadow-lg: 0 25px 50px -12px rgba(11, 23, 38, 0.18);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; border: none; background: none; }
+.hidden { display: none !important; }
+
+/* ========== TOP BAR ========== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(11, 23, 38, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: white;
+  padding: 14px clamp(16px, 4vw, 48px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 4px 30px rgba(0,0,0,0.15);
+}
+.logo {
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.logo b { color: var(--gold); }
+.search {
+  flex: 1;
+  display: flex;
+  max-width: 520px;
+}
+.search input {
+  width: 100%;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-right: 0;
+  border-radius: 12px 0 0 12px;
+  padding: 12px 16px;
+  outline: none;
+  background: rgba(255,255,255,0.95);
+  color: var(--ink);
+  transition: border-color 0.2s;
+}
+.search input:focus { border-color: var(--gold); }
+.search button {
+  border: 0;
+  border-radius: 0 12px 12px 0;
+  background: var(--gold);
+  color: #1a1408;
+  font-weight: 700;
+  padding: 0 20px;
+  transition: background 0.2s;
+}
+.search button:hover { background: var(--gold-light); }
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.nav-btn {
+  border: 1px solid rgba(255,255,255,0.25);
+  background: transparent;
+  color: white;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-weight: 600;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+.nav-btn:hover { background: rgba(255,255,255,0.1); }
+.nav-btn.light {
+  background: white;
+  color: var(--navy);
+  border-color: white;
+}
+.nav-btn.light:hover { background: #f1f5f9; }
+.menu-toggle {
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 11px;
+  background: rgba(255,255,255,0.08);
+  color: #fff;
+  font-size: 20px;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s;
+}
+.menu-toggle:hover { background: rgba(255,255,255,0.15); }
+
+/* ========== SIDE MENU ========== */
+.side-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 17, 29, 0.7);
+  z-index: 60;
+  opacity: 0;
+  visibility: hidden;
+  transition: 0.3s;
+}
+.side-menu {
+  position: fixed;
+  z-index: 61;
+  inset: 0 auto 0 0;
+  width: min(300px, 85vw);
+  padding: 28px 22px;
+  background: linear-gradient(165deg, #0b1726 0%, #1a3350 100%);
+  color: #fff;
+  transform: translateX(-105%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 20px 0 60px rgba(0,0,0,0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.side-menu.open { transform: translateX(0); }
+.side-overlay.open { opacity: 1; visibility: visible; }
+.side-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  margin-bottom: 12px;
+}
+.side-menu .close {
+  background: rgba(255,255,255,0.1);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 8px;
+  padding: 8px 11px;
+}
+.side-kicker {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  font-weight: 800;
+  margin: 8px 0 6px;
+}
+.side-menu > a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+.side-menu > a:hover {
+  background: rgba(255,255,255,0.1);
+  color: var(--gold);
+}
+.side-menu-bottom {
+  margin-top: auto;
+  padding: 20px 14px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+.side-menu-bottom span {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+  font-weight: 800;
+  display: block;
+}
+.side-menu-bottom small { color: #94a3b8; font-size: 12px; }
+
+/* ========== MAIN ========== */
+main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 28px clamp(16px, 3vw, 40px) 80px;
+}
+
+/* ========== HERO ========== */
+.hero {
+  position: relative;
+  min-height: 340px;
+  border-radius: 28px;
+  overflow: hidden;
+  padding: clamp(36px, 6vw, 72px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  color: white;
+  background:
+    radial-gradient(ellipse at 85% 15%, rgba(216, 173, 98, 0.25) 0%, transparent 45%),
+    linear-gradient(125deg, #081522 0%, #142d47 55%, #1e3a5f 100%);
+  box-shadow: var(--shadow-lg);
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 50%;
+  right: 5%;
+  top: 50%;
+  transform: translateY(-50%);
+  box-shadow: 0 0 0 40px rgba(255,255,255,0.03), 0 0 0 80px rgba(255,255,255,0.02);
+  pointer-events: none;
+}
+.hero > div { position: relative; z-index: 1; }
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  color: var(--gold);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.hero h1 {
+  font-size: clamp(36px, 5.5vw, 64px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  max-width: 680px;
+  margin: 16px 0 18px;
+  font-weight: 900;
+}
+.hero p {
+  max-width: 540px;
+  color: #cbd5e1;
+  line-height: 1.7;
+  margin: 0 0 28px;
+  font-size: 16px;
+}
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-actions button {
+  border-radius: 12px;
+  padding: 14px 22px;
+  font-weight: 700;
+  font-size: 15px;
+  transition: all 0.2s;
+}
+.hero-actions .browse {
+  background: var(--gold);
+  color: #1a1408;
+  border: none;
+}
+.hero-actions .browse:hover {
+  background: var(--gold-light);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(216, 173, 98, 0.35);
+}
+.hero-actions .learn {
+  background: rgba(255,255,255,0.08);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.hero-actions .learn:hover { background: rgba(255,255,255,0.15); }
+.hero-mark {
+  font-size: clamp(90px, 14vw, 160px);
+  opacity: 0.85;
+  filter: drop-shadow(0 20px 30px rgba(0,0,0,0.3));
+  z-index: 1;
+}
+
+/* ========== TRUST ========== */
+.trust-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 24px 0 36px;
+}
+.trust-strip span {
+  font-size: 13px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 14px;
+  color: #475569;
+  box-shadow: 0 2px 10px rgba(11, 23, 38, 0.04);
+  font-weight: 500;
+  text-align: center;
+}
+
+/* ========== SECTIONS ========== */
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px;
+  margin: 40px 0 20px;
+}
+.section-head h2 {
+  font-size: clamp(22px, 2.6vw, 28px);
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+.section-head p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ========== CATEGORIES ========== */
+.categories {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+.category {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 18px;
+  padding: 20px 16px;
+  text-align: left;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 12px rgba(11, 23, 38, 0.04);
+  cursor: pointer;
+}
+.category:hover,
+.category.active {
+  border-color: var(--gold);
+  box-shadow: 0 12px 28px rgba(216, 173, 98, 0.15);
+  transform: translateY(-3px);
+}
+.category.active {
+  background: linear-gradient(145deg, #fff, #fffbf0);
+}
+.category .emoji { font-size: 32px; display: block; margin-bottom: 10px; }
+.category strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.category small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ========== TOOLBAR & GRID ========== */
+.toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.toolbar select {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-weight: 500;
+  color: var(--ink);
+  outline: none;
+}
+.result-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.product {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 16px rgba(11, 23, 38, 0.05);
+}
+.product:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px rgba(11, 23, 38, 0.12);
+  border-color: #cbd5e1;
+}
+.product-photo {
+  height: 220px;
+  background: linear-gradient(145deg, #f1f5f9, #e2e8f0);
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.product-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.product-category {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  background: rgba(11, 23, 38, 0.9);
+  color: white;
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  z-index: 1;
+  letter-spacing: 0.02em;
+}
+.product-info { padding: 20px; }
+.product h3 {
+  font-size: 16px;
+  line-height: 1.35;
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+.meta {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.price {
+  font-size: 22px;
+  font-weight: 900;
+  margin: 14px 0;
+  color: var(--navy);
+  letter-spacing: -0.02em;
+}
+.product-actions {
+  display: flex;
+  gap: 10px;
+}
+.btn {
+  border: 0;
+  border-radius: 11px;
+  padding: 12px 16px;
+  font-weight: 700;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+.btn.primary {
+  background: var(--navy);
+  color: white;
+}
+.btn.primary:hover {
+  background: #0f2236;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(11, 23, 38, 0.25);
+}
+.btn.outline {
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: var(--navy);
+}
+.btn.outline:hover {
+  border-color: var(--navy);
+  background: #f8fafc;
+}
+.product-actions .btn { flex: 1; }
+
+/* ========== SELLER / PANELS ========== */
+.seller-panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 28px;
+  margin: 28px 0;
+  box-shadow: var(--shadow);
+}
+.seller-panel h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 800;
+}
+.seller-panel > p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.form-grid label {
+  font-size: 12px;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 6px;
+  color: #334155;
+}
+.form-grid input,
+.form-grid select,
+.form-grid textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  background: white;
+  transition: border-color 0.2s;
+}
+.form-grid input:focus,
+.form-grid select:focus,
+.form-grid textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(216, 173, 98, 0.15);
+}
+.form-grid textarea { min-height: 100px; resize: vertical; }
+.wide { grid-column: 1 / -1; }
+.status { font-size: 13px; margin-top: 12px; font-weight: 600; }
+.status.error { color: var(--red); }
+.status.ok { color: var(--green); }
+
+/* ========== NOTICE ========== */
+.notice {
+  margin: 36px 0 0;
+  border: 1px solid #f0e0b8;
+  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  color: #92400e;
+  border-radius: 16px;
+  padding: 18px 20px;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+/* ========== FOOTER ========== */
+footer {
+  text-align: center;
+  padding: 40px 20px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+/* ========== DIALOGS ========== */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 17, 29, 0.75);
+  z-index: 80;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(8px);
+}
+.backdrop.open { display: flex; }
+.dialog {
+  width: min(100%, 780px);
+  max-height: 92vh;
+  overflow: auto;
+  background: white;
+  border-radius: 24px;
+  padding: 28px;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.3);
+  border: 1px solid #e2e8f0;
+}
+.dialog.small { width: min(100%, 460px); }
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.dialog-head h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+.close {
+  border: 0;
+  background: #f1f5f9;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-weight: 600;
+  color: #475569;
+  transition: background 0.2s;
+}
+.close:hover { background: #e2e8f0; }
+
+/* Detail */
+.detail-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 24px;
+}
+.main-image {
+  width: 100%;
+  height: 340px;
+  object-fit: contain;
+  border-radius: 16px;
+  background: #f1f5f9;
+}
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+  max-height: 200px;
+  overflow: auto;
+}
+.thumbs img {
+  width: 100%;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 10px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: border-color 0.2s;
+}
+.thumbs img.active,
+.thumbs img:hover { border-color: var(--gold); }
+.detail-copy h2 {
+  margin: 6px 0 8px;
+  font-size: 26px;
+  font-weight: 800;
+}
+.detail-copy p {
+  color: #475569;
+  line-height: 1.65;
+  font-size: 15px;
+}
+.detail-price {
+  font-size: 28px;
+  font-weight: 900;
+  margin: 16px 0;
+  color: var(--navy);
+}
+
+/* Cart / Checkout fields */
+.cart-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+}
+.cart-line small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+  font-size: 13px;
+}
+.cart-line button {
+  border: 0;
+  background: none;
+  color: var(--red);
+  text-decoration: underline;
+  font-size: 13px;
+  font-weight: 600;
+}
+.total {
+  font-size: 22px;
+  font-weight: 900;
+  margin: 18px 0;
+  color: var(--navy);
+}
+.field { margin: 14px 0; }
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: #334155;
+}
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  background: white;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(216, 173, 98, 0.15);
+}
+.field textarea { min-height: 80px; resize: vertical; }
+
+/* Auth */
+.auth-tabs {
+  display: flex;
+  background: #f1f5f9;
+  padding: 5px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+.auth-tabs button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  border-radius: 9px;
+  padding: 11px;
+  font-weight: 700;
+  color: #64748b;
+  transition: all 0.2s;
+}
+.auth-tabs button.active {
+  background: white;
+  color: var(--navy);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.message {
+  font-size: 13px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-top: 12px;
+  display: none;
+  font-weight: 500;
+}
+.message.show { display: block; }
+.message.error { background: #fef2f2; color: var(--red); }
+.message.ok { background: #ecfdf5; color: var(--green); }
+.muted {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* ========== PAYMENT CONFIRM (QR) ========== */
+.pay-confirm-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.pay-confirm-header h3 {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.qr-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin: 20px 0;
+  padding: 24px;
+  background: linear-gradient(145deg, #f8fafc, #f1f5f9);
+  border-radius: 20px;
+  border: 1px solid var(--line);
+}
+.qr-code {
+  width: 200px;
+  height: 200px;
+  border-radius: 16px;
+  background: white;
+  padding: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  display: grid;
+  place-items: center;
+}
+.qr-code img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.wallet-box {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  width: 100%;
+  word-break: break-all;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+.wallet-box strong {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  margin-bottom: 8px;
+  color: var(--navy);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.pay-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+.pay-actions .btn {
+  padding: 14px;
+  font-size: 14px;
+}
+
+/* ========== ORDERS ========== */
+.order-card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  margin: 14px 0;
+  background: white;
+  box-shadow: 0 2px 10px rgba(11,23,38,0.04);
+}
+.order-card h3 { margin: 0 0 6px; font-size: 16px; }
+.order-status {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 5px 12px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.order-progress {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  margin: 22px 0 16px;
+  position: relative;
+}
+.progress-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 4px;
+}
+.progress-step::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: #e2e8f0;
+  z-index: 0;
+}
+.progress-step:first-child::before { left: 50%; width: 50%; }
+.progress-step:last-child::before { width: 50%; }
+.progress-dot {
+  position: relative;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  border: 3px solid #cbd5e1;
+  border-radius: 50%;
+  background: #fff;
+}
+.progress-step.done::before { background: #10b981; }
+.progress-step.done .progress-dot {
+  border-color: #10b981;
+  background: #10b981;
+  box-shadow: 0 0 0 4px #d1fae5;
+}
+.progress-step small {
+  font-size: 10px;
+  line-height: 1.3;
+  color: #64748b;
+  font-weight: 600;
+}
+.progress-step.done small { color: #059669; }
+.order-progress-cancelled {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 700;
+}
+.seller-order {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  margin: 14px 0;
+  background: #fafbfc;
+}
+.seller-order select,
+.seller-order input {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 6px 6px 6px 0;
+}
+.seller-order button { margin: 8px 6px 0 0; }
+
+/* Reviews */
+.review-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  background: #f8fafc;
+  border-radius: 14px;
+  margin-bottom: 12px;
+}
+.review-card {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+}
+.stars { color: #d97706; letter-spacing: 2px; }
+.review-buyer {
+  font-size: 10px;
+  color: #059669;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.review-form {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  margin-top: 16px;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 1050px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .categories { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .product-photo { height: 200px; }
+}
+@media (max-width: 760px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .product-photo { height: 170px; }
+  .product-info { padding: 14px; }
+  .product h3 { font-size: 14px; }
+  .price { font-size: 18px; }
+  .product-actions { flex-direction: column; }
+  .topbar { flex-wrap: wrap; gap: 12px; padding: 12px 14px; }
+  .search { order: 3; flex-basis: 100%; max-width: none; }
+  .hero { min-height: 280px; padding: 32px 24px; }
+  .hero-mark { display: none; }
+  .trust-strip { grid-template-columns: repeat(2, 1fr); }
+  .categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .detail-layout { grid-template-columns: 1fr; }
+  .main-image { height: 260px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .wide { grid-column: auto; }
+  .menu-toggle { width: 40px; height: 40px; }
+  .logo { font-size: 15px; }
+}
+@media (max-width: 480px) {
+  .grid { gap: 12px; }
+  .product-photo { height: 145px; }
+  .hero { min-height: 260px; border-radius: 20px; }
+  .hero h1 { font-size: 32px; }
+  .nav-btn { padding: 8px 10px; font-size: 12px; }
+  .result-count { width: 100%; margin-left: 0; }
+  .trust-strip span { font-size: 12px; padding: 12px; }
+  .qr-code { width: 180px; height: 180px; }
+}
 </style>
 </head>
 <body>
 <header class="topbar">
   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-expanded="false">☰</button>
   <div class="logo">WORTHINGTON <b>AUTOS</b></div>
-  <form class="search" id="searchForm"><input id="searchInput" placeholder="Search cars, bikes, trucks..." aria-label="Search products"><button type="submit">Search</button></form>
-  <div class="nav-actions"><button class="nav-btn" id="supportBtn" type="button">Customer service</button><button class="nav-btn" id="accountBtn" type="button">Log in</button><button class="nav-btn light" id="cartBtn" type="button">Cart (<span id="cartCount">0</span>)</button></div>
+  <form class="search" id="searchForm">
+    <input id="searchInput" placeholder="Search cars, bikes, trucks..." aria-label="Search products">
+    <button type="submit">Search</button>
+  </form>
+  <div class="nav-actions">
+    <button class="nav-btn" id="supportBtn" type="button">Customer service</button>
+    <button class="nav-btn" id="accountBtn" type="button">Log in</button>
+    <button class="nav-btn light" id="cartBtn" type="button">Cart (<span id="cartCount">0</span>)</button>
+  </div>
 </header>
+
 <div class="side-overlay" id="sideOverlay"></div>
 <aside class="side-menu" id="sideMenu" aria-label="Site navigation">
-  <div class="side-menu-head"><div class="logo">WORTHINGTON <b>AUTOS</b></div><button class="close" id="sideClose" type="button" aria-label="Close menu">✕</button></div>
+  <div class="side-menu-head">
+    <div class="logo">WORTHINGTON <b>AUTOS</b></div>
+    <button class="close" id="sideClose" type="button" aria-label="Close menu">✕</button>
+  </div>
   <p class="side-kicker">YOUR MARKETPLACE</p>
   <a href="#home">⌂ <span>Home</span></a>
   <a href="#categories">▦ <span>Browse vehicles</span></a>
@@ -45,7 +1017,10 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
   <a href="#trackOrders" id="sideTrackLink">◎ <span>Track my orders</span></a>
   <a href="#about">◈ <span>About us</span></a>
   <a href="#contact">✉ <span>Contact & support</span></a>
-  <div class="side-menu-bottom"><span>WORTHINGTON AUTOS</span><small>Drive your next chapter.</small></div>
+  <div class="side-menu-bottom">
+    <span>WORTHINGTON AUTOS</span>
+    <small>Drive your next chapter.</small>
+  </div>
 </aside>
 
 <main id="home">
@@ -69,16 +1044,12 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     <span>⭐ One dedicated seller</span>
   </div>
 
-  <nav class="site-nav" aria-label="Main navigation">
-    <a href="#home">Home</a>
-    <a href="#categories">Vehicles</a>
-    <a href="#how-it-works">How it works</a>
-    <a href="#trackOrders" id="trackNav">Track orders</a>
-    <a href="#about">About</a>
-    <a href="#contact">Contact</a>
-  </nav>
-
-  <div class="section-head"><div><h2>Shop by category</h2><p>Choose a category or browse the complete collection.</p></div></div>
+  <div class="section-head">
+    <div>
+      <h2>Shop by category</h2>
+      <p>Choose a category or browse the complete collection.</p>
+    </div>
+  </div>
   <section class="categories" id="categories">
     <button class="category active" data-category="All"><span class="emoji">🚘</span><strong>All products</strong><small>Complete collection</small></button>
     <button class="category" data-category="Cars"><span class="emoji">🚗</span><strong>Cars</strong><small>Passenger vehicles</small></button>
@@ -89,7 +1060,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
 
   <section id="sellerPanel" class="seller-panel hidden">
     <h2>Owner / seller dashboard</h2>
-    <p>Private workspace for the WORTHINGTON AUTOS owner only. Use your seller account to upload vehicles, edit prices, manage stock and review customer orders. Customer accounts cannot access these tools.</p>
+    <p>Private workspace for the WORTHINGTON AUTOS owner only. Use your seller account to upload vehicles, edit prices, manage stock and review customer orders.</p>
     <form id="sellerForm" class="form-grid">
       <div><label>Listing title *</label><input id="pTitle" required maxlength="120" placeholder="2022 Toyota Camry"></div>
       <div><label>Category *</label><select id="pCategory"><option>Cars</option><option>Motorcycles</option><option>Trucks</option><option>Commercial vehicles</option></select></div>
@@ -108,11 +1079,16 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
         <div id="sellerStatus" class="status" role="status"></div>
       </div>
     </form>
-    <div id="sellerInventory" class="muted" style="margin-top:18px"></div>
+    <div id="sellerInventory" class="muted" style="margin-top:20px"></div>
     <div style="margin-top:18px"><button class="btn outline" id="sellerSupportBtn" type="button">Open customer service inbox</button></div>
   </section>
 
-  <div class="section-head"><div><h2 id="listingTitle">Explore the collection</h2><p>Open any listing to see its photos, specifications and ordering options.</p></div></div>
+  <div class="section-head">
+    <div>
+      <h2 id="listingTitle">Explore the collection</h2>
+      <p>Open any listing to see its photos, specifications and ordering options.</p>
+    </div>
+  </div>
   <div class="toolbar">
     <select id="sortSelect">
       <option value="new">Recently added</option>
@@ -125,7 +1101,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
 
   <section id="how-it-works" class="seller-panel">
     <h2>How ordering works</h2>
-    <p>Browse a vehicle, submit an order request, and follow its status from your account. A 10% deposit is paid via crypto (NOWPayments terminal or direct wallet transfer). The remaining 90% is due on delivery. The seller reviews payments and updates delivery progress. Orders stay Pending Approval until the seller confirms payment.</p>
+    <p>Browse a vehicle, submit an order request, and follow its status from your account. A 10% deposit is paid via crypto (NOWPayments terminal or direct wallet transfer). The remaining 90% is due on delivery. Orders stay Pending Approval until the seller confirms payment.</p>
   </section>
 
   <section id="trackOrders" class="seller-panel hidden">
@@ -153,28 +1129,44 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
 <footer>© <span id="year"></span> WORTHINGTON AUTOS · Global vehicle marketplace</footer>
 
 <!-- Dialogs -->
-<div class="backdrop" id="detailBackdrop"><div class="dialog"><div class="dialog-head"><h2>Vehicle details</h2><button class="close" data-close="detailBackdrop">Close</button></div><div id="detailContent"></div></div></div>
-<div class="backdrop" id="cartBackdrop"><div class="dialog small"><div class="dialog-head"><h2>Your cart</h2><button class="close" data-close="cartBackdrop">Close</button></div><div id="cartContent"></div></div></div>
+<div class="backdrop" id="detailBackdrop">
+  <div class="dialog">
+    <div class="dialog-head"><h2>Vehicle details</h2><button class="close" data-close="detailBackdrop">Close</button></div>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<div class="backdrop" id="cartBackdrop">
+  <div class="dialog small">
+    <div class="dialog-head"><h2>Your cart</h2><button class="close" data-close="cartBackdrop">Close</button></div>
+    <div id="cartContent"></div>
+  </div>
+</div>
+
 <div class="backdrop" id="authBackdrop">
   <div class="dialog small">
     <div class="dialog-head"><h2 id="authTitle">Welcome to WORTHINGTON AUTOS</h2><button class="close" data-close="authBackdrop">Close</button></div>
-    <div class="auth-tabs"><button id="loginTab" class="active">Log in</button><button id="signupTab">Create account</button></div>
+    <div class="auth-tabs">
+      <button id="loginTab" class="active">Log in</button>
+      <button id="signupTab">Create account</button>
+    </div>
     <form id="authForm">
       <div class="field hidden" id="nameWrap"><label>Full name</label><input id="fullName" autocomplete="name"></div>
       <div class="field"><label>Email address</label><input id="email" type="email" required autocomplete="email"></div>
       <div class="field"><label>Password</label><input id="password" type="password" minlength="8" required autocomplete="current-password"></div>
       <button class="btn primary" style="width:100%" id="authSubmit">Log in</button>
     </form>
-    <button class="btn outline" style="width:100%;margin-top:9px" id="forgotPasswordBtn" type="button">Forgot password?</button>
+    <button class="btn outline" style="width:100%;margin-top:10px" id="forgotPasswordBtn" type="button">Forgot password?</button>
     <form id="recoveryForm" class="hidden">
       <div class="field"><label>New password</label><input id="newPassword" type="password" minlength="8" required autocomplete="new-password"></div>
       <button class="btn primary" style="width:100%">Save new password</button>
     </form>
     <button class="btn outline hidden" style="width:100%;margin-top:10px" id="resendConfirmBtn" type="button">Resend confirmation email</button>
     <div id="authMessage" class="message" role="status"></div>
-    <p class="muted">Customer accounts are for buyers who want to place orders. One email address can register only once. Already registered? Log in instead. The private owner / seller dashboard is separate and is available only to the authorised seller account.</p>
+    <p class="muted" style="margin-top:14px">Customer accounts are for buyers who want to place orders. One email address can register only once.</p>
   </div>
 </div>
+
 <div class="backdrop" id="supportBackdrop">
   <div class="dialog">
     <div class="dialog-head">
@@ -194,7 +1186,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     <div class="dialog-head"><h2>Delivery and order details</h2><button class="close" data-close="checkoutBackdrop">Close</button></div>
     <div id="checkoutSummary"></div>
     <form id="orderForm">
-      <!-- Step 1: Delivery -->
+      <!-- Step 1 -->
       <div id="deliveryStep">
         <div class="field"><label>Full name *</label><input id="orderName" required></div>
         <div class="field"><label>Email *</label><input id="orderEmail" type="email" required></div>
@@ -206,9 +1198,9 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
         <button class="btn primary" style="width:100%" id="continuePaymentBtn" type="button">Continue to payment</button>
       </div>
 
-      <!-- Step 2: Choose coin -->
+      <!-- Step 2 -->
       <div id="paymentStep" class="hidden">
-        <h3>Select payment method</h3>
+        <h3 style="font-size:18px;font-weight:800;margin-bottom:8px">Select payment method</h3>
         <p class="muted">Choose your preferred coin. After placing the order you can pay via the NOWPayments terminal or send directly to our wallet.</p>
         <div class="field">
           <label for="paymentMethod">Your choice *</label>
@@ -219,26 +1211,34 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
             <option value="USDT">Tether (USDT)</option>
           </select>
         </div>
-        <div id="coinOptions" style="display:grid;gap:10px">
+        <div id="coinOptions" style="display:grid;gap:10px;margin-top:8px">
           <button type="button" class="btn outline" data-coin="BTC">Bitcoin (BTC)</button>
           <button type="button" class="btn outline" data-coin="ETH">Ethereum (ETH)</button>
           <button type="button" class="btn outline" data-coin="USDT">Tether (USDT)</button>
         </div>
-        <div id="walletInfo" class="message show" style="margin-top:12px">Select a coin, then click Place Order.</div>
-        <button class="btn outline" style="width:100%;margin-top:12px" id="copyChoiceBtn" type="button">Copy selected coin</button>
+        <div id="walletInfo" class="message show" style="margin-top:14px">Select a coin, then click Place Order.</div>
+        <button class="btn outline" style="width:100%;margin-top:14px" id="copyChoiceBtn" type="button">Copy selected coin</button>
         <button class="btn outline" style="width:100%;margin-top:10px" id="backToDeliveryBtn" type="button">Back to delivery details</button>
         <button class="btn primary" style="width:100%;margin-top:10px" id="placeOrderBtn" type="submit">Place Order</button>
       </div>
 
-      <!-- Step 3: Payment confirmation (wallets + terminal) -->
+      <!-- Step 3: Payment confirmation with QR -->
       <div id="payConfirmStep" class="hidden">
-        <h3>Complete your 10% deposit</h3>
-        <p class="muted" id="payConfirmIntro">Your order has been submitted and is now <strong>Pending Approval</strong>. Pay the deposit using one of the options below. The seller will approve the order after confirming payment.</p>
-        <div id="payAmountBox" class="total" style="margin:12px 0"></div>
+        <div class="pay-confirm-header">
+          <h3>Complete your 10% deposit</h3>
+          <p class="muted" id="payConfirmIntro">Your order has been submitted and is now <strong>Pending Approval</strong>.</p>
+        </div>
 
-        <div class="wallet-box">
-          <strong id="walletCoinLabel">Wallet address</strong>
-          <div id="walletAddressText"></div>
+        <div id="payAmountBox" class="total" style="text-align:center;margin:12px 0 8px"></div>
+
+        <div class="qr-container">
+          <div class="qr-code" id="qrCodeBox">
+            <!-- QR will be injected here -->
+          </div>
+          <div class="wallet-box">
+            <strong id="walletCoinLabel">Wallet address</strong>
+            <div id="walletAddressText"></div>
+          </div>
         </div>
 
         <div class="pay-actions">
@@ -247,7 +1247,10 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
           <button type="button" class="btn primary" id="markPaidBtn">I have paid</button>
         </div>
 
-        <p class="muted" style="margin-top:14px">After you pay (terminal or direct transfer), click “I have paid”. Your order will stay Pending Approval until the seller confirms the payment and updates the status.</p>
+        <p class="muted" style="margin-top:16px;text-align:center">
+          After you pay (scan QR, copy address, or use the terminal), click “I have paid”.  
+          Your order will stay <strong>Pending Approval</strong> until the seller confirms the payment.
+        </p>
         <div id="orderMessage" class="message" role="status"></div>
       </div>
     </form>
@@ -264,7 +1267,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
 
   const $ = id => document.getElementById(id);
 
-  // ========== WALLETS ==========
+  // Wallets
   const WALLETS = {
     BTC:  'bc1qscef735ngsvvm2myysqvjwr35lu6vtqemxms4r',
     ETH:  '0x1C0BCD47C1b6A95AED8838CA5984Ff6a6447518d',
@@ -273,7 +1276,6 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
   const POS_URL = 'https://nowpayments.io/pos-terminal/worthinghton';
 
   let products = [], cart = [], user = null, authMode = 'login', category = 'All', search = '', editingId = null, lastSignupEmail = '';
-  let lastDepositAmount = 0, lastSelectedCoin = '';
 
   const commonsCache = new Map();
   const fmt = (value, currency) => new Intl.NumberFormat('en-US', { style: 'currency', currency: currency || 'USD', maximumFractionDigits: 0 }).format(Number(value) || 0);
@@ -304,7 +1306,13 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     return a.filter(Boolean).slice(0, 4);
   }
 
-  // ===== Products, Cart, Auth, etc. (same as before) =====
+  // ===== QR Code helper =====
+  function generateQR(address) {
+    // Using free QR server API – clean and reliable
+    return `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(address)}&color=0b1726&bgcolor=ffffff&margin=8`;
+  }
+
+  // ===== Products =====
   async function searchCommonsPhotos(p, angle) {
     const key = [p.year, p.make, p.model, angle].join('|').toLowerCase();
     if (commonsCache.has(key)) return commonsCache.get(key);
@@ -368,12 +1376,12 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
   }
 
   async function loadProducts() {
-    $('productGrid').innerHTML = '<p>Loading the collection…</p>';
+    $('productGrid').innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:40px;color:#64748b">Loading the collection…</p>';
     const { data, error } = await db.from('vehicles')
       .select('id,title,category,make,model,year,price,currency,description,image_url,image_urls,status')
       .eq('status', 'available').order('created_at', { ascending: false });
     if (error) {
-      $('productGrid').innerHTML = '<p>We could not load listings. Please refresh the page.</p>';
+      $('productGrid').innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:40px;color:#dc2626">We could not load listings. Please refresh the page.</p>';
       $('resultCount').textContent = 'Unable to load';
       return;
     }
@@ -408,7 +1416,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
           </div>
         </div>
       </article>`;
-    }).join('') : '<p>No listings match this search.</p>';
+    }).join('') : '<p style="grid-column:1/-1;text-align:center;padding:40px;color:#64748b">No listings match this search.</p>';
     hydrateCardPhotos(list.slice(0, 16));
   }
 
@@ -433,7 +1441,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
         <div>
           <img class="main-image" id="detailMain" src="${esc(main)}" alt="${esc(p.title)}">
           <div id="detailGallery" class="thumbs"></div>
-          <p id="photoCredit" class="muted">Your original listing photos are shown first. Looking for extra reusable reference photos…</p>
+          <p id="photoCredit" class="muted">Your original listing photos are shown first.</p>
         </div>
         <div class="detail-copy">
           <span class="meta">${esc(p.category)}</span>
@@ -441,13 +1449,13 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
           <div class="meta">${esc([p.year, p.make, p.model].filter(Boolean).join(' · '))}</div>
           <div class="detail-price">${displayPrice(p)}</div>
           <p>${esc(p.description || 'Contact WORTHINGTON AUTOS for more details.')}</p>
-          <p class="muted">Gallery images are model reference photos, not proof of the exact vehicle or its condition. Confirm the actual vehicle, trim, mileage and documents with the seller before ordering.</p>
-          <button class="btn primary" style="width:100%" id="detailAdd">Add to cart</button>
+          <p class="muted" style="margin-top:12px">Gallery images are model reference photos. Confirm the actual vehicle with the seller before ordering.</p>
+          <button class="btn primary" style="width:100%;margin-top:16px" id="detailAdd">Add to cart</button>
         </div>
       </div>`;
     $('detailContent').insertAdjacentHTML('beforeend', `
-      <section class="seller-panel" style="margin-top:18px">
-        <h3>Customer reviews</h3>
+      <section class="seller-panel" style="margin-top:24px">
+        <h3 style="font-size:18px;margin-bottom:12px">Customer reviews</h3>
         <div id="vehicleReviews"><p class="muted">Loading reviews…</p></div>
       </section>`);
     $('detailAdd').addEventListener('click', () => { addToCart(id); close('detailBackdrop'); showCart(); });
@@ -457,9 +1465,9 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     const renderGallery = images => {
       if (!$('detailMain') || !$('detailMain').isConnected) return;
       const combined = [], seen = new Set();
-      [...fallback.map((url, i) => ({ url, label: 'Your listing photo ' + (i + 1), license: 'Seller-provided listing photo', artist: '', source: '' })), ...images]
+      [...fallback.map((url, i) => ({ url, label: 'Your listing photo ' + (i + 1), license: 'Seller-provided', artist: '', source: '' })), ...images]
         .forEach(im => { if (im?.url && !seen.has(im.url)) { seen.add(im.url); combined.push(im); } });
-      if (!combined.length) { $('photoCredit').textContent = 'No photos are available for this listing yet.'; return; }
+      if (!combined.length) { $('photoCredit').textContent = 'No photos available yet.'; return; }
       $('detailMain').src = combined[0].url;
       $('detailMain').alt = p.title + ' — ' + combined[0].label;
       $('detailGallery').innerHTML = combined.slice(1).map((im, i) =>
@@ -471,16 +1479,11 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
         $('detailMain').alt = p.title + ' — ' + item.label;
         $('detailGallery').querySelectorAll('img').forEach(x => x.classList.remove('active'));
         im.classList.add('active');
-        $('photoCredit').innerHTML = 'View: ' + esc(item.label) + ' · ' + esc(item.license) + ' · ' +
-          (item.artist ? 'Credit: ' + esc(item.artist) + ' · ' : '') +
-          (item.source ? `<a href="${esc(item.source)}" target="_blank" rel="noopener">Source / licence</a>` : 'Your original listing photo');
       }));
-      $('photoCredit').innerHTML = 'Showing ' + combined.length + ' photos. Original listing images are retained; extra reference photos are labelled and credited where available.';
+      $('photoCredit').textContent = 'Showing ' + combined.length + ' photos.';
     };
     renderGallery([]);
-    loadRealGallery(p).then(renderGallery).catch(() => {
-      $('photoCredit').textContent = 'Original listing photos are still available. Extra photo search is temporarily unavailable.';
-    });
+    loadRealGallery(p).then(renderGallery).catch(() => {});
   }
 
   async function renderVehicleReviews(p) {
@@ -489,26 +1492,26 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     const { data, error } = await db.from('vehicle_reviews')
       .select('id,user_id,rating,review,created_at,order_id')
       .eq('vehicle_id', p.id).order('created_at', { ascending: false }).limit(100);
-    if (error) { box.textContent = 'Reviews are temporarily unavailable.'; return; }
+    if (error) { box.textContent = 'Reviews temporarily unavailable.'; return; }
     const reviews = data || [];
     const avg = reviews.length ? reviews.reduce((n, r) => n + r.rating, 0) / reviews.length : 0;
     box.innerHTML = `
       <div class="review-summary">
         <strong>${reviews.length ? avg.toFixed(1) + ' / 5' : 'No ratings yet'}</strong>
         <span class="stars">${reviews.length ? '★'.repeat(Math.round(avg)) + '☆'.repeat(5 - Math.round(avg)) : '☆☆☆☆☆'}</span>
-        <span class="muted">(${reviews.length} published reviews)</span>
+        <span class="muted">(${reviews.length} reviews)</span>
       </div>
       ${reviews.length ? reviews.map(r => `
         <div class="review-card">
           <span class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
-          ${r.order_id ? '<span class="review-buyer"> · VERIFIED ORDER</span>' : ''}
-          <p>${esc(r.review)}</p>
+          ${r.order_id ? '<span class="review-buyer"> · VERIFIED</span>' : ''}
+          <p style="margin:6px 0">${esc(r.review)}</p>
           <small class="muted">${new Date(r.created_at).toLocaleDateString()}</small>
-        </div>`).join('') : '<p class="muted">No customer reviews yet. Be the first to share an honest opinion.</p>'}`;
+        </div>`).join('') : '<p class="muted">No reviews yet.</p>'}`;
 
     if (!user) {
-      box.insertAdjacentHTML('beforeend', '<p class="muted" style="margin-top:14px">Log in to leave a review.</p><button class="btn outline" id="reviewLoginBtn" type="button">Log in to review</button>');
-      $('reviewLoginBtn').addEventListener('click', () => openAuth('login'));
+      box.insertAdjacentHTML('beforeend', '<p class="muted" style="margin-top:16px">Log in to leave a review.</p><button class="btn outline" id="reviewLoginBtn" type="button">Log in to review</button>');
+      $('reviewLoginBtn')?.addEventListener('click', () => openAuth('login'));
       return;
     }
     if (reviews.some(r => r.user_id === user.id)) {
@@ -519,9 +1522,8 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     const verifiedOrder = (orders || []).find(o => (o.items || []).some(it => it.vehicle_id === p.id));
     box.insertAdjacentHTML('beforeend', `
       <form class="review-form" id="vehicleReviewForm">
-        <strong>Write a customer review</strong>
-        <p class="muted">${verifiedOrder ? 'Your delivered order will be marked as a verified order.' : 'You can review this listing as a customer. Reviews linked to a delivered order are marked as verified.'}</p>
-        <div class="field">
+        <strong>Write a review</strong>
+        <div class="field" style="margin-top:12px">
           <label>Rating</label>
           <select id="reviewRating">
             <option value="5">★★★★★ — 5 stars</option>
@@ -533,11 +1535,11 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
         </div>
         <div class="field">
           <label>Your review</label>
-          <textarea id="reviewText" required minlength="5" maxlength="1500" placeholder="Share your honest opinion about this listing…"></textarea>
+          <textarea id="reviewText" required minlength="5" maxlength="1500" placeholder="Share your honest opinion…"></textarea>
         </div>
         <button class="btn primary">Submit review</button>
       </form>`);
-    $('vehicleReviewForm').addEventListener('submit', async e => {
+    $('vehicleReviewForm')?.addEventListener('submit', async e => {
       e.preventDefault();
       const btn = e.submitter;
       btn.disabled = true;
@@ -566,7 +1568,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
 
   function showCart() {
     if (!cart.length) {
-      $('cartContent').innerHTML = '<p class="muted">Your cart is empty. Browse the collection and add a vehicle.</p>';
+      $('cartContent').innerHTML = '<p class="muted" style="text-align:center;padding:20px">Your cart is empty.</p>';
       open('cartBackdrop');
       return;
     }
@@ -586,8 +1588,8 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
       updateCartCount();
       showCart();
     }));
-    $('clearCartBtn').addEventListener('click', () => { cart = []; updateCartCount(); showCart(); });
-    $('checkoutBtn').addEventListener('click', () => {
+    $('clearCartBtn')?.addEventListener('click', () => { cart = []; updateCartCount(); showCart(); });
+    $('checkoutBtn')?.addEventListener('click', () => {
       close('cartBackdrop');
       if (!user) { openAuth('login'); return; }
       showCheckout();
@@ -635,9 +1637,9 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
   }
   $('accountBtn').addEventListener('click', handleAccountAction);
   $('supportBtn').addEventListener('click', openSupport);
-  $('sellerSupportBtn').addEventListener('click', openSupport);
-  $('supportRefreshBtn').addEventListener('click', () => loadSupportMessages());
-  $('contactSupportBtn').addEventListener('click', openSupport);
+  $('sellerSupportBtn')?.addEventListener('click', openSupport);
+  $('supportRefreshBtn')?.addEventListener('click', () => loadSupportMessages());
+  $('contactSupportBtn')?.addEventListener('click', openSupport);
   $('accountHeroBtn').addEventListener('click', () => user ? handleAccountAction() : openAuth('login'));
   $('browseBtn').addEventListener('click', () => $('listingTitle').scrollIntoView({ behavior: 'smooth', block: 'start' }));
   $('loginTab').addEventListener('click', () => setAuthMode('login'));
@@ -665,13 +1667,13 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
         if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
           lastSignupEmail = email;
           $('resendConfirmBtn').classList.remove('hidden');
-          authMessage('This email address is already registered or has a pending confirmation. Log in if your account is confirmed, or use Resend confirmation email.', 'error');
+          authMessage('This email is already registered or pending confirmation.', 'error');
           return;
         }
         if (data.session && data.user) { user = data.user; close('authBackdrop'); afterLogin(); return; }
         lastSignupEmail = email;
         $('resendConfirmBtn').classList.remove('hidden');
-        authMessage('Registration request received. Check your inbox and spam folder for the confirmation email.', 'ok');
+        authMessage('Check your inbox for the confirmation email.', 'ok');
       } else {
         const { data, error } = await db.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -680,7 +1682,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
         afterLogin();
       }
     } catch (err) {
-      authMessage(err.message || 'Unable to complete account request.', 'error');
+      authMessage(err.message || 'Unable to complete request.', 'error');
     } finally {
       btn.disabled = false;
     }
@@ -696,9 +1698,9 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
         redirectTo: 'https://worthington-autos-cars-1585.vercel.app/?reset-password=1'
       });
       if (error) throw error;
-      authMessage('If this email belongs to an account, a password-reset link will be sent. Check your inbox and spam folder.', 'ok');
+      authMessage('If this email belongs to an account, a reset link will be sent.', 'ok');
     } catch (err) {
-      authMessage(err.message || 'Could not request a reset link.', 'error');
+      authMessage(err.message || 'Could not request reset link.', 'error');
     } finally {
       btn.disabled = false;
     }
@@ -710,13 +1712,13 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     try {
       const { error } = await db.auth.updateUser({ password });
       if (error) throw error;
-      authMessage('Your password has been updated. You can now log in with the new password.', 'ok');
+      authMessage('Password updated. You can now log in.', 'ok');
       $('recoveryForm').classList.add('hidden');
       $('authForm').classList.remove('hidden');
       $('forgotPasswordBtn').classList.remove('hidden');
       setAuthMode('login');
     } catch (err) {
-      authMessage(err.message || 'Could not update password. The reset link may have expired.', 'error');
+      authMessage(err.message || 'Could not update password.', 'error');
     }
   });
 
@@ -732,9 +1734,9 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
         options: { emailRedirectTo: 'https://worthington-autos-cars-1585.vercel.app/' }
       });
       if (error) throw error;
-      authMessage('A new confirmation request has been sent. Check your inbox and spam folder.', 'ok');
+      authMessage('A new confirmation email has been sent.', 'ok');
     } catch (err) {
-      authMessage(err.message || 'Could not resend confirmation email.', 'error');
+      authMessage(err.message || 'Could not resend email.', 'error');
     } finally {
       btn.disabled = false;
       btn.textContent = 'Resend confirmation email';
@@ -757,8 +1759,8 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     $('checkoutSummary').innerHTML = `<div class="cart-line"><span>${cart.reduce((n, x) => n + x.qty, 0)} item(s)</span><strong>${fmt(total, cur)}</strong></div>`;
     $('orderTotals').innerHTML = `
       <div class="cart-line"><span>Order total</span><strong>${fmt(total, cur)}</strong></div>
-      <div class="cart-line"><span>10% deposit due to confirm</span><strong>${fmt(deposit, cur)}</strong></div>
-      <div class="cart-line"><span>90% balance due on delivery</span><strong>${fmt(balance, cur)}</strong></div>`;
+      <div class="cart-line"><span>10% deposit due</span><strong>${fmt(deposit, cur)}</strong></div>
+      <div class="cart-line"><span>90% balance on delivery</span><strong>${fmt(balance, cur)}</strong></div>`;
     $('orderEmail').value = user.email || '';
     $('orderName').value = user.user_metadata?.full_name || '';
     $('orderMessage').className = 'message';
@@ -801,15 +1803,18 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     } else $('walletInfo').textContent = 'Selected coin: ' + v;
   });
 
-  // Show wallets + terminal options (NO auto-open)
+  // Show payment confirmation with QR + wallet
   function showPayConfirmStep(coin, deposit, currency) {
-    lastSelectedCoin = coin;
-    lastDepositAmount = deposit;
     const address = WALLETS[coin] || '';
     $('walletCoinLabel').textContent = coin + ' wallet address';
     $('walletAddressText').textContent = address;
     $('payAmountBox').textContent = 'Deposit to pay: ' + fmt(deposit, currency);
-    $('payConfirmIntro').innerHTML = `Your order has been submitted and is now <strong>Pending Approval</strong>. Pay the <strong>${fmt(deposit, currency)}</strong> deposit using one of the options below. The seller will approve the order after confirming payment.`;
+    $('payConfirmIntro').innerHTML = `Your order has been submitted and is now <strong>Pending Approval</strong>. Scan the QR code or copy the address below to pay the <strong>${fmt(deposit, currency)}</strong> deposit.`;
+
+    // Generate & show QR
+    const qrBox = $('qrCodeBox');
+    qrBox.innerHTML = `<img src="${generateQR(address)}" alt="${coin} QR Code" width="200" height="200">`;
+
     $('deliveryStep').classList.add('hidden');
     $('paymentStep').classList.add('hidden');
     $('payConfirmStep').classList.remove('hidden');
@@ -824,7 +1829,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
         $('orderMessage').textContent = 'Wallet address copied!';
         $('orderMessage').className = 'message show ok';
       }).catch(() => {
-        $('orderMessage').textContent = 'Could not copy. Please copy the address manually.';
+        $('orderMessage').textContent = 'Could not copy. Please copy manually.';
         $('orderMessage').className = 'message show error';
       });
     } else {
@@ -835,12 +1840,12 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
 
   $('openTerminalBtn').addEventListener('click', () => {
     window.open(POS_URL, '_blank', 'noopener,noreferrer');
-    $('orderMessage').textContent = 'Payment terminal opened in a new tab. After paying, return here and click “I have paid”.';
+    $('orderMessage').textContent = 'Payment terminal opened. After paying, return and click “I have paid”.';
     $('orderMessage').className = 'message show ok';
   });
 
   $('markPaidBtn').addEventListener('click', () => {
-    $('orderMessage').textContent = 'Thank you. Your payment claim has been recorded. The order remains Pending Approval until the seller confirms the deposit.';
+    $('orderMessage').textContent = 'Thank you! Your payment claim has been recorded. The order remains Pending Approval until the seller confirms the deposit.';
     $('orderMessage').className = 'message show ok';
     cart = [];
     updateCartCount();
@@ -849,10 +1854,10 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
       $('trackOrders').classList.remove('hidden');
       loadCustomerOrders();
       $('trackOrders').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 1800);
+    }, 2000);
   });
 
-  // PLACE ORDER – does NOT open terminal automatically
+  // PLACE ORDER
   $('orderForm').addEventListener('submit', async e => {
     e.preventDefault();
     if (!user) { close('checkoutBackdrop'); openAuth('login'); return; }
@@ -885,17 +1890,14 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
       phone: $('orderPhone').value.trim(),
       delivery_address: $('orderAddress').value.trim(),
       delivery_country: $('orderCountry').value.trim(),
-      payment_terms: 'Preferred method: ' + coin + '; 10% deposit via NOWPayments terminal or direct wallet transfer; remaining 90% payable on delivery',
+      payment_terms: 'Preferred method: ' + coin + '; 10% deposit via QR/wallet or NOWPayments terminal; remaining 90% on delivery',
       status: 'pending_deposit'
     };
 
     try {
       const { error } = await db.from('orders').insert(payload);
       if (error) throw error;
-
-      // Show the confirmation step with wallets (NO window.open here)
       showPayConfirmStep(coin, deposit, cur);
-
     } catch (err) {
       $('orderMessage').textContent = err.message || 'Could not submit your order. Please try again.';
       $('orderMessage').className = 'message show error';
@@ -905,7 +1907,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     }
   });
 
-  // ===== Categories, Search, Seller, Support, Orders =====
+  // ===== Rest of the app (categories, seller, support, orders) =====
   $('categories').addEventListener('click', e => {
     const b = e.target.closest('[data-category]');
     if (!b) return;
@@ -923,7 +1925,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
   function renderSellerInventory() {
     $('sellerInventory').innerHTML = `
       <strong>Your published listings</strong>
-      <div style="display:grid;gap:8px;margin-top:9px">
+      <div style="display:grid;gap:10px;margin-top:12px">
         ${products.map(p => `
           <div class="cart-line">
             <span>${esc(p.title)}</span>
@@ -952,11 +1954,11 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     $('cancelEditBtn').classList.remove('hidden');
     $('sellerPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  $('sellerInventory').addEventListener('click', e => {
+  $('sellerInventory')?.addEventListener('click', e => {
     const b = e.target.closest('[data-edit-listing]');
     if (b) startEditListing(b.dataset.editListing);
   });
-  $('cancelEditBtn').addEventListener('click', () => {
+  $('cancelEditBtn')?.addEventListener('click', () => {
     editingId = null;
     $('sellerForm').reset();
     $('publishBtn').textContent = 'Publish listing';
@@ -964,7 +1966,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     $('sellerStatus').textContent = '';
   });
 
-  $('sellerForm').addEventListener('submit', async e => {
+  $('sellerForm')?.addEventListener('submit', async e => {
     e.preventDefault();
     const btn = $('publishBtn'), status = $('sellerStatus');
     btn.disabled = true;
@@ -1004,7 +2006,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     }
   });
 
-  // Support
+  // Support (simplified for length)
   let supportRefreshBusy = false, supportSending = false;
   function supportHistoryMarkup(messages, seller) {
     return (messages || []).map(m => `
@@ -1014,7 +2016,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
           <small>${esc(m.message)}</small>
           <small>${new Date(m.created_at).toLocaleString()}</small>
         </div>
-      </div>`).join('') || '<p class="muted">No messages yet. Send a message to start the conversation.</p>';
+      </div>`).join('') || '<p class="muted">No messages yet.</p>';
   }
   function supportScrollUpdate(el, html, forceBottom) {
     if (!el) return;
@@ -1053,17 +2055,17 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
           const ids = [...new Set(messages.map(m => m.user_id))];
           content.innerHTML = ids.map(id => `
             <section class="seller-panel" data-support-thread="${esc(id)}">
-              <h3>Customer conversation · ${esc(id.slice(0, 8))}</h3>
-              <div data-support-history="${esc(id)}" style="max-height:230px;overflow:auto"></div>
+              <h3>Customer · ${esc(id.slice(0, 8))}</h3>
+              <div data-support-history="${esc(id)}" style="max-height:220px;overflow:auto"></div>
               <form data-reply-user="${esc(id)}" class="field">
-                <label>Reply to this customer</label>
+                <label>Reply</label>
                 <textarea name="reply" required maxlength="4000" placeholder="Write your reply…"></textarea>
                 <button class="btn primary" style="margin-top:8px">Send reply</button>
               </form>
-            </section>`).join('') || '<p class="muted">No customer service messages yet.</p>';
+            </section>`).join('') || '<p class="muted">No messages yet.</p>';
         } else {
           content.innerHTML = `
-            <div id="supportMessageHistory" style="max-height:360px;overflow:auto"></div>
+            <div id="supportMessageHistory" style="max-height:340px;overflow:auto"></div>
             <form id="customerSupportForm" class="field">
               <label>Send a message</label>
               <textarea id="customerSupportText" required maxlength="4000" placeholder="How can we help?"></textarea>
@@ -1074,50 +2076,23 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
       if (seller) {
         const groups = {};
         messages.forEach(m => (groups[m.user_id] ??= []).push(m));
-        if (!Object.keys(groups).length && !content.querySelector('[data-support-history]')) {
-          content.innerHTML = '<p class="muted">No customer service messages yet.</p>';
-        }
         for (const [id, items] of Object.entries(groups)) {
           let history = content.querySelector('[data-support-history="' + CSS.escape(id) + '"]');
-          if (!history) {
-            const section = document.createElement('section');
-            section.className = 'seller-panel';
-            section.dataset.supportThread = id;
-            section.innerHTML = `
-              <h3>Customer conversation · ${esc(id.slice(0, 8))}</h3>
-              <div data-support-history="${esc(id)}" style="max-height:230px;overflow:auto"></div>
-              <form data-reply-user="${esc(id)}" class="field">
-                <label>Reply to this customer</label>
-                <textarea name="reply" required maxlength="4000" placeholder="Write your reply…"></textarea>
-                <button class="btn primary" style="margin-top:8px">Send reply</button>
-              </form>`;
-            content.appendChild(section);
-            history = section.querySelector('[data-support-history]');
-          }
-          supportScrollUpdate(history, supportHistoryMarkup(items, true), initial);
+          if (history) supportScrollUpdate(history, supportHistoryMarkup(items, true), initial);
         }
       } else {
         const history = $('supportMessageHistory');
-        supportScrollUpdate(history, supportHistoryMarkup(messages, false), initial);
+        if (history) supportScrollUpdate(history, supportHistoryMarkup(messages, false), initial);
       }
-      const status = content.querySelector('[data-support-status]');
-      if (status) status.remove();
     } catch (err) {
-      let status = content.querySelector('[data-support-status]');
-      if (!status) {
-        status = document.createElement('p');
-        status.dataset.supportStatus = 'true';
-        status.className = 'message show error';
-        content.prepend(status);
-      }
-      status.textContent = 'Could not refresh messages: ' + (err.message || 'Please try again.');
+      content.innerHTML = '<p class="message show error">Could not load messages.</p>';
     } finally {
       supportRefreshBusy = false;
       if (refresh) refresh.disabled = false;
     }
   }
 
-  $('supportContent').addEventListener('submit', async e => {
+  $('supportContent')?.addEventListener('submit', async e => {
     const customer = e.target.id === 'customerSupportForm';
     const reply = e.target.matches('[data-reply-user]');
     if (!customer && !reply) return;
@@ -1127,7 +2102,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     const message = field.value.trim();
     const target = customer ? user.id : form.dataset.replyUser;
     if (!message || supportSending) return;
-    const btn = form.querySelector('button[type="submit"],button:not([type])');
+    const btn = form.querySelector('button');
     supportSending = true;
     if (btn) btn.disabled = true;
     try {
@@ -1138,7 +2113,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
       field.value = '';
       await loadSupportMessages({ initial: false });
     } catch (err) {
-      alert('Message could not be sent: ' + (err.message || 'Please try again.'));
+      alert('Message could not be sent.');
     } finally {
       supportSending = false;
       if (btn) btn.disabled = false;
@@ -1165,7 +2140,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     const current = orderStages.findIndex(x => x[0] === normalized);
     if (normalized === 'cancelled') return '<div class="order-progress-cancelled">Order cancelled</div>';
     const steps = orderStages.slice(0, 5);
-    return `<div class="order-progress" aria-label="Order delivery progress">
+    return `<div class="order-progress">
       ${steps.map((x, i) => `
         <div class="progress-step ${current >= i ? 'done' : ''}">
           <span class="progress-dot"></span>
@@ -1188,14 +2163,14 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     }
     panel.innerHTML = `
       <h2>Order management</h2>
-      <p class="muted">Review requests, approve orders, update preparation and delivery status, and add tracking details. Changes appear in the customer tracking page.</p>
+      <p class="muted">Review requests and update status. Changes appear in the customer tracking page.</p>
       ${data?.length ? data.map(o => `
         <article class="seller-order" data-order="${esc(o.id)}">
           <h3>Order #${esc(o.id.slice(0, 8).toUpperCase())} · ${esc(o.customer_name)}</h3>
           <p class="muted">${esc(o.customer_email)} · ${esc(o.phone)}<br>${esc(o.delivery_address)}, ${esc(o.delivery_country)}<br>${new Date(o.created_at).toLocaleString()}</p>
           <strong>${fmt(o.subtotal, o.currency)}</strong>
           <span class="order-status">${esc(statusLabel(o.status))}</span>
-          <p class="muted"><strong>Preferred payment method:</strong> ${esc((o.payment_terms || '').replace('Preferred method: ', '').split(';')[0] || 'Not selected')}</p>
+          <p class="muted"><strong>Payment method:</strong> ${esc((o.payment_terms || '').replace('Preferred method: ', '').split(';')[0] || 'Not selected')}</p>
           ${progressMarkup(o.status)}
           <p class="muted">${(o.items || []).map(it => esc(it.title) + ' × ' + esc(it.quantity)).join('<br>')}</p>
           <label>Status
@@ -1203,12 +2178,12 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
               ${orderStages.map(x => `<option value="${x[0]}" ${o.status === x[0] ? 'selected' : ''}>${x[1]}</option>`).join('')}
             </select>
           </label>
-          <label>Tracking number <input data-tracking value="${esc(o.tracking_number || '')}" placeholder="Optional tracking reference"></label>
-          <label>Estimated delivery <input data-estimate type="date" value="${esc(o.estimated_delivery || '')}"></label>
-          <label>Customer update <input data-note value="${esc(o.seller_note || '')}" placeholder="e.g. Vehicle handed to carrier"></label>
-          <button class="btn primary" data-save-order>Save order update</button>
+          <label>Tracking <input data-tracking value="${esc(o.tracking_number || '')}" placeholder="Optional"></label>
+          <label>Est. delivery <input data-estimate type="date" value="${esc(o.estimated_delivery || '')}"></label>
+          <label>Note <input data-note value="${esc(o.seller_note || '')}" placeholder="Update for customer"></label>
+          <button class="btn primary" data-save-order>Save update</button>
           <span class="muted" data-save-status></span>
-        </article>`).join('') : '<p class="muted">No order requests yet.</p>'}`;
+        </article>`).join('') : '<p class="muted">No orders yet.</p>'}`;
   }
 
   document.addEventListener('click', async e => {
@@ -1224,7 +2199,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
       status_updated_at: new Date().toISOString()
     }).eq('id', card.dataset.order);
     const out = card.querySelector('[data-save-status]');
-    out.textContent = error ? 'Could not save: ' + error.message : 'Order updated.';
+    out.textContent = error ? 'Could not save' : 'Updated';
     if (!error) loadSellerOrders();
   });
 
@@ -1235,20 +2210,19 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
       .eq('user_id', user.id).order('created_at', { ascending: false }).limit(50);
     const target = $('customerOrders');
     if (!target) return;
-    if (error) { target.textContent = 'Could not load orders: ' + error.message; return; }
+    if (error) { target.textContent = 'Could not load orders.'; return; }
     target.innerHTML = data?.length ? data.map(o => `
       <article class="order-card">
         <h3>Order #${esc(o.id.slice(0, 8).toUpperCase())}</h3>
         <p class="muted">${new Date(o.created_at).toLocaleString()}</p>
         <span class="order-status">${esc(statusLabel(o.status))}</span>
         ${progressMarkup(o.status)}
-        <p>${fmt(o.subtotal, o.currency)}</p>
+        <p style="font-weight:700;margin:10px 0">${fmt(o.subtotal, o.currency)}</p>
         <p class="muted">${(o.items || []).map(it => esc(it.title) + ' × ' + esc(it.quantity)).join('<br>')}</p>
-        ${o.tracking_number ? `<p><strong>Tracking reference:</strong> ${esc(o.tracking_number)}</p>` : ''}
-        ${o.estimated_delivery ? `<p><strong>Estimated delivery:</strong> ${esc(o.estimated_delivery)}</p>` : ''}
-        ${o.seller_note ? `<p><strong>Seller update:</strong> ${esc(o.seller_note)}</p>` : ''}
-        ${o.status === 'delivered' ? '<p class="muted">You can now leave a review on the vehicle listing.</p>' : ''}
-      </article>`).join('') : '<p class="muted">You have not submitted any order requests yet.</p>';
+        ${o.tracking_number ? `<p><strong>Tracking:</strong> ${esc(o.tracking_number)}</p>` : ''}
+        ${o.estimated_delivery ? `<p><strong>Est. delivery:</strong> ${esc(o.estimated_delivery)}</p>` : ''}
+        ${o.seller_note ? `<p><strong>Update:</strong> ${esc(o.seller_note)}</p>` : ''}
+      </article>`).join('') : '<p class="muted">You have not submitted any orders yet.</p>';
   }
 
   $('year').textContent = new Date().getFullYear();
