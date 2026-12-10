@@ -116,7 +116,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
   async function hydrateCardPhotos(list){
     await Promise.all(list.map(async p=>{
       const card=document.querySelector('[data-card-photo="'+p.id+'"]');if(!card)return;
-      const results=await searchCommonsPhotos(p,'front three-quarter exterior vehicle');
+      const angle=p.category==='Motorcycles'?'front three-quarter motorcycle':p.category==='Trucks'?'front three-quarter truck':p.category==='Commercial vehicles'?'front three-quarter commercial van':'front three-quarter exterior car';const results=await searchCommonsPhotos(p,angle);
       if(!results.length)return;
       const match=String(p.title||'').match(/#(\d+)/);const index=match?Number(match[1])%results.length:0;
       const photo=results[index];const img=card.querySelector('img');if(img){img.src=photo.url;img.alt=p.title+' reference photo'}
@@ -220,11 +220,11 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
   $('forgotPasswordBtn').addEventListener('click',async()=>{
     const email=$('email').value.trim();if(!email){authMessage('Enter your account email first.','error');return}
     const btn=$('forgotPasswordBtn');btn.disabled=true;
-    try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://worthington-autos-cars-1585.vercel.app/?reset-password=1'});if(error)throw error;authMessage('If this email belongs to an account, a password-reset link will be sent. Check your inbox and spam folder.','ok')}
+    try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://worthington-autos-cars-1585.vercel.app/'});if(error)throw error;authMessage('If this email belongs to an account, a password-reset link will be sent. Check your inbox and spam folder.','ok')}
     catch(err){authMessage(err.message||'Could not request a reset link. Please try again later.','error')}
     finally{btn.disabled=false}
   });
-  $('recoveryForm').addEventListener('submit',async e=>{e.preventDefault();const password=$('newPassword').value;try{const {error}=await db.auth.updateUser({password});if(error)throw error;authMessage('Your password has been updated. You can now log in with the new password.','ok');$('recoveryForm').classList.add('hidden');$('authForm').classList.remove('hidden');$('forgotPasswordBtn').classList.remove('hidden');setAuthMode('login')}catch(err){authMessage(err.message||'Could not update password. The reset link may have expired.','error')}});
+  $('recoveryForm').addEventListener('submit',async e=>{e.preventDefault();const password=$('newPassword').value;try{const {error}=await db.auth.updateUser({password});if(error)throw error;$('recoveryForm').classList.add('hidden');$('authForm').classList.remove('hidden');setAuthMode('login');authMessage('Your password has been updated. You can now log in with the new password.','ok')}catch(err){authMessage(err.message||'Could not update password. The reset link may have expired.','error')}});
   $('forgotPasswordBtn').addEventListener('click',async()=>{
     const email=$('email').value.trim();if(!email){authMessage('Enter your account email first.','error');return}
     const btn=$('forgotPasswordBtn');btn.disabled=true;
