@@ -124,7 +124,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
   }
   $('cartBtn').addEventListener('click',showCart);
   function setAuthMode(mode){
-    authMode=mode;$('loginTab').classList.toggle('active',mode==='login');$('signupTab').classList.toggle('active',mode==='signup');$('nameWrap').classList.toggle('hidden',mode!=='signup');$('fullName').required=mode==='signup';$('authTitle').textContent=mode==='login'?'Customer login':'Create your customer account';$('authSubmit').textContent=mode==='login'?'Log in':'Create account';$('authMessage').className='message';$('resendConfirmBtn').classList.add('hidden');
+    authMode=mode;$('authForm').classList.remove('hidden');$('recoveryForm').classList.add('hidden');$('forgotPasswordBtn').classList.toggle('hidden',mode!=='login');$('loginTab').classList.toggle('active',mode==='login');$('signupTab').classList.toggle('active',mode==='signup');$('nameWrap').classList.toggle('hidden',mode!=='signup');$('fullName').required=mode==='signup';$('authTitle').textContent=mode==='login'?'Customer login':'Create your customer account';$('authSubmit').textContent=mode==='login'?'Log in':'Create account';$('authMessage').className='message';$('resendConfirmBtn').classList.add('hidden');
   }
   function openAuth(mode){setAuthMode(mode);open('authBackdrop')}
   async function handleAccountAction(){
@@ -166,7 +166,15 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     }catch(err){authMessage(err.message||'Unable to complete account request.','error')}
     finally{btn.disabled=false}
   });
-  $('forgotPasswordBtn').addEventListener('click',async()=>{\n    const email=$('email').value.trim();if(!email){authMessage('Enter your account email first.','error');return}\n    const btn=$('forgotPasswordBtn');btn.disabled=true;\n    try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://worthington-autos-cars-1585.vercel.app/?reset-password=1'});if(error)throw error;authMessage('If this email belongs to an account, a password-reset link will be sent. Check your inbox and spam folder.','ok')}\n    catch(err){authMessage(err.message||'Could not request a reset link. Please try again later.','error')}\n    finally{btn.disabled=false}\n  });\n  $('recoveryForm').addEventListener('submit',async e=>{e.preventDefault();const password=$('newPassword').value;try{const {error}=await db.auth.updateUser({password});if(error)throw error;authMessage('Your password has been updated. You can now log in with the new password.','ok');$('recoveryForm').classList.add('hidden');$('authForm').classList.remove('hidden');$('forgotPasswordBtn').classList.remove('hidden');setAuthMode('login')}catch(err){authMessage(err.message||'Could not update password. The reset link may have expired.','error')}});\n  $('resendConfirmBtn').addEventListener('click',async()=>{
+  $('forgotPasswordBtn').addEventListener('click',async()=>{\n    const email=$('email').value.trim();if(!email){authMessage('Enter your account email first.','error');return}\n    const btn=$('forgotPasswordBtn');btn.disabled=true;\n    try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://worthington-autos-cars-1585.vercel.app/?reset-password=1'});if(error)throw error;authMessage('If this email belongs to an account, a password-reset link will be sent. Check your inbox and spam folder.','ok')}\n    catch(err){authMessage(err.message||'Could not request a reset link. Please try again later.','error')}\n    finally{btn.disabled=false}\n  });\n  $('recoveryForm').addEventListener('submit',async e=>{e.preventDefault();const password=$('newPassword').value;try{const {error}=await db.auth.updateUser({password});if(error)throw error;authMessage('Your password has been updated. You can now log in with the new password.','ok');$('recoveryForm').classList.add('hidden');$('authForm').classList.remove('hidden');$('forgotPasswordBtn').classList.remove('hidden');setAuthMode('login')}catch(err){authMessage(err.message||'Could not update password. The reset link may have expired.','error')}});\n  $('forgotPasswordBtn').addEventListener('click',async()=>{
+    const email=$('email').value.trim();if(!email){authMessage('Enter your account email first.','error');return}
+    const btn=$('forgotPasswordBtn');btn.disabled=true;
+    try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://worthington-autos-cars-1585.vercel.app/?reset-password=1'});if(error)throw error;authMessage('If this email belongs to an account, a password-reset link will be sent. Check your inbox and spam folder.','ok')}
+    catch(err){authMessage(err.message||'Could not request a reset link. Please try again later.','error')}
+    finally{btn.disabled=false}
+  });
+  $('recoveryForm').addEventListener('submit',async e=>{e.preventDefault();const password=$('newPassword').value;try{const {error}=await db.auth.updateUser({password});if(error)throw error;authMessage('Your password has been updated. You can now log in with the new password.','ok');$('recoveryForm').classList.add('hidden');$('authForm').classList.remove('hidden');$('forgotPasswordBtn').classList.remove('hidden');setAuthMode('login')}catch(err){authMessage(err.message||'Could not update password. The reset link may have expired.','error')}});
+  $('resendConfirmBtn').addEventListener('click',async()=>{
     const btn=$('resendConfirmBtn');btn.disabled=true;btn.textContent='Sending…';
     try{
       const email=lastSignupEmail||$('email').value.trim();if(!email)throw new Error('Enter your registration email first.');
@@ -236,12 +244,14 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
   $('year').textContent=new Date().getFullYear();
   db.auth.onAuthStateChange((event,session)=>{
     user=session?.user||null;
+    if(event==='PASSWORD_RECOVERY'){openAuth('login');$('authTitle').textContent='Choose a new password';$('authForm').classList.add('hidden');$('forgotPasswordBtn').classList.add('hidden');$('recoveryForm').classList.remove('hidden')}
     $('accountBtn').textContent=user?'Log out':'Log in';
     $('sellerPanel').classList.toggle('hidden',user?.app_metadata?.role!=='seller');
     if(user?.app_metadata?.role==='seller')loadSellerOrders();
   });
   db.auth.getSession().then(({data})=>{user=data.session?.user||null;$('accountBtn').textContent=user?'Log out':'Log in';$('sellerPanel').classList.toggle('hidden',user?.app_metadata?.role!=='seller');if(user?.app_metadata?.role==='seller')loadSellerOrders()});
   loadProducts();
+  if(location.hash.includes('type=recovery')||new URLSearchParams(location.search).has('reset-password'))openAuth('login');
 })();
 </script>
 </body></html>
