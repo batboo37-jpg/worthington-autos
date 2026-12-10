@@ -136,7 +136,7 @@ main{max-width:1440px;margin:auto;padding:25px clamp(14px,3vw,42px) 60px}.hero{p
     $('listingTitle').textContent=category==='All'?'Explore the collection':category;
     $('productGrid').innerHTML=list.length?list.map(p=>{
       const img=getGallery(p)[0]||'';
-      return '<article class="product"><div class="product-photo" data-details="'+esc(p.id)+'"><span class="product-category">'+esc(p.category)+'</span>'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.title)+'" loading="lazy" onerror="this.style.display=\'none\'">':'')+'</div><div class="product-info"><h3>'+esc(p.title)+'</h3><div class="meta">'+esc([p.year,p.make,p.model].filter(Boolean).join(' · '))+'</div><div class="price">'+displayPrice(p)+'</div><div class="product-actions"><button class="btn outline" data-details="'+esc(p.id)+'">View details</button><button class="btn primary" data-add="'+esc(p.id)+'">Add to cart</button></div></div></article>';
+      return '<article class="product"><div class="product-photo" data-details="'+esc(p.id)+'" data-card-photo="'+esc(p.id)+'"><span class="product-category">'+esc(p.category)+'</span>'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.title)+'" loading="lazy" onerror="this.style.display=\'none\'">':'')+'</div><div class="product-info"><h3>'+esc(p.title)+'</h3><div class="meta">'+esc([p.year,p.make,p.model].filter(Boolean).join(' · '))+'</div><div class="price">'+displayPrice(p)+'</div><div class="product-actions"><button class="btn outline" data-details="'+esc(p.id)+'">View details</button><button class="btn primary" data-add="'+esc(p.id)+'">Add to cart</button></div></div></article>';
     }).join(''):'<p>No listings match this search.</p>';
     hydrateCardPhotos(list.slice(0,16));
   }
