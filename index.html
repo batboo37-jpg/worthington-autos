@@ -54,8 +54,8 @@ footer{text-align:center;padding:26px;color:#7c8796;font-size:12px}
       <div><label>Gallery photo 2 URL *</label><input id="pImage2" type="url" required placeholder="https://..."></div>
       <div><label>Gallery photo 3 URL *</label><input id="pImage3" type="url" required placeholder="https://..."></div>
       <div class="wide"><label>Description *</label><textarea id="pDescription" required maxlength="3000" placeholder="Describe condition, mileage, specifications and features."></textarea></div>
-      <div class="wide"><button class="btn primary" id="publishBtn">Publish listing</button><div id="sellerStatus" class="status" role="status"></div></div>
-    </form>
+      <div class="wide"><button class="btn primary" id="publishBtn">Publish listing</button><button class="btn outline hidden" id="cancelEditBtn" type="button">Cancel edit</button><div id="sellerStatus" class="status" role="status"></div></div>
+    </form><div id="sellerInventory" class="muted" style="margin-top:18px"></div>
   </section>
   <div class="section-head"><div><h2 id="listingTitle">Explore the collection</h2><p>Open any listing to see its photos, specifications and ordering options.</p></div></div>
   <div class="toolbar"><select id="sortSelect"><option value="new">Recently added</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select><select id="currencySelect"><option value="USD">USD ($)</option><option value="NGN">NGN (₦)</option><option value="GBP">GBP (£)</option><option value="EUR">EUR (€)</option></select><span class="result-count" id="resultCount">Loading listings…</span></div>
@@ -75,7 +75,7 @@ footer{text-align:center;padding:26px;color:#7c8796;font-size:12px}
   const SUPABASE_KEY='sb_publishable_GPIn3QptoUAvKfEw0Sg-9A_6pcDwfQ2';
   const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
   const $=id=>document.getElementById(id);
-  let products=[],cart=[],user=null,authMode='login',category='All',search='';
+  let products=[],cart=[],user=null,authMode='login',category='All',search='',editingId=null;
   const fmt=(value,currency)=>new Intl.NumberFormat('en-US',{style:'currency',currency:currency||'USD',maximumFractionDigits:0}).format(Number(value)||0);
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function open(id){$(id).classList.add('open')}function close(id){$(id).classList.remove('open')}
@@ -89,7 +89,7 @@ footer{text-align:center;padding:26px;color:#7c8796;font-size:12px}
     $('productGrid').innerHTML='<p>Loading the collection…</p>';
     const {data,error}=await db.from('vehicles').select('id,title,category,make,model,year,price,currency,description,image_url,image_urls,status').eq('status','available').order('created_at',{ascending:false});
     if(error){$('productGrid').innerHTML='<p>We could not load listings. Please refresh the page.</p>';$('resultCount').textContent='Unable to load';return}
-    products=data||[];renderProducts();
+    products=data||[];renderProducts();if(user?.app_metadata?.role==='seller')renderSellerInventory();
   }
   function renderProducts(){
     let list=products.filter(p=>(category==='All'||p.category===category)&&(!search||[p.title,p.make,p.model,p.category,p.description].join(' ').toLowerCase().includes(search)));
@@ -181,12 +181,26 @@ footer{text-align:center;padding:26px;color:#7c8796;font-size:12px}
   $('searchForm').addEventListener('submit',e=>{e.preventDefault();search=$('searchInput').value.trim().toLowerCase();renderProducts()});
   $('sortSelect').addEventListener('change',renderProducts);
   $('currencySelect').addEventListener('change',renderProducts);
+  function renderSellerInventory(){
+    $('sellerInventory').innerHTML='<strong>Your published listings</strong><div style="display:grid;gap:8px;margin-top:9px">'+products.map(p=>'<div class="cart-line"><span>'+esc(p.title)+'</span><button class="btn outline" type="button" data-edit-listing="'+esc(p.id)+'">Edit</button></div>').join('')+'</div>';
+  }
+  function startEditListing(id){
+    const p=products.find(x=>x.id===id);if(!p)return;editingId=id;const imgs=getGallery(p);
+    $('pTitle').value=p.title||'';$('pCategory').value=p.category||'Cars';$('pMake').value=p.make||'';$('pModel').value=p.model||'';$('pYear').value=p.year||'';$('pPrice').value=p.price||'';$('pMain').value=imgs[0]||p.image_url||'';$('pImage1').value=imgs[1]||imgs[0]||'';$('pImage2').value=imgs[2]||imgs[0]||'';$('pImage3').value=imgs[3]||imgs[0]||'';$('pDescription').value=p.description||'';
+    $('publishBtn').textContent='Save listing changes';$('cancelEditBtn').classList.remove('hidden');$('sellerPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  $('sellerInventory').addEventListener('click',e=>{const b=e.target.closest('[data-edit-listing]');if(b)startEditListing(b.dataset.editListing)});
+  $('cancelEditBtn').addEventListener('click',()=>{editingId=null;$('sellerForm').reset();$('publishBtn').textContent='Publish listing';$('cancelEditBtn').classList.add('hidden');$('sellerStatus').textContent=''});
   $('sellerForm').addEventListener('submit',async e=>{
     e.preventDefault();const btn=$('publishBtn'),status=$('sellerStatus');btn.disabled=true;status.textContent='';
     const main=$('pMain').value.trim(),gallery=[$('pImage1').value.trim(),$('pImage2').value.trim(),$('pImage3').value.trim()];
     const rec={title:$('pTitle').value.trim(),category:$('pCategory').value,make:$('pMake').value.trim()||null,model:$('pModel').value.trim()||null,year:$('pYear').value?Number($('pYear').value):null,price:Number($('pPrice').value),currency:'USD',description:$('pDescription').value.trim(),image_url:main,image_urls:[main].concat(gallery),status:'available'};
-    try{const {error}=await db.from('vehicles').insert(rec);if(error)throw error;$('sellerForm').reset();status.textContent='Listing published successfully.';status.className='status ok';await loadProducts()}
-    catch(err){status.textContent=err.message||'Could not publish listing.';status.className='status error'}
+    try{
+      const result=editingId?await db.from('vehicles').update(rec).eq('id',editingId):await db.from('vehicles').insert(rec);
+      if(result.error)throw result.error;
+      $('sellerForm').reset();editingId=null;$('publishBtn').textContent='Publish listing';$('cancelEditBtn').classList.add('hidden');
+      status.textContent='Listing saved successfully.';status.className='status ok';await loadProducts();
+    }catch(err){status.textContent=err.message||'Could not save listing.';status.className='status error'}
     finally{btn.disabled=false}
   });
   async function loadSellerOrders(){
