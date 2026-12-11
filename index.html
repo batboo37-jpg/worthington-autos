@@ -199,6 +199,9 @@ main { max-width: 1400px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 40px) 8
 .btn.outline:hover { border-color: var(--navy); background: #f8fafc; }
 .product-actions .btn { flex: 1; }
 
+/* Keep seller order management out of the dashboard until opened from the menu */
+#sellerOrders { display: none; }
+
 /* Seller panel */
 .seller-panel {
   background: white; border: 1px solid var(--line); border-radius: 20px; padding: 28px;
@@ -537,6 +540,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
   <a href="#categories">▦ <span>Browse vehicles</span></a>
   <a href="#how-it-works">↗ <span>How it works</span></a>
   <a href="#trackOrders" id="sideTrackLink">◎ <span>Track my orders</span></a>
+  <a href="#" id="sideSellerOrders" class="hidden">▤ <span>Order management</span></a>
   <a href="#about">◈ <span>About us</span></a>
   <a href="#contact">✉ <span>Contact & support</span></a>
   <div class="side-menu-bottom">
@@ -1172,6 +1176,17 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
       btn.disabled = false;
     }
   }
+  $('sideSellerOrders').addEventListener('click', async e => {
+    e.preventDefault();
+    $('sideMenu').classList.remove('open');
+    $('sideOverlay').classList.remove('open');
+    await loadSellerOrders();
+    const panel = $('sellerOrders');
+    if (panel) {
+      panel.style.display = 'block';
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
   $('accountBtn').addEventListener('click', handleAccountAction);
   $('supportBtn').addEventListener('click', openSupport);
   $('sellerSupportBtn')?.addEventListener('click', openSupport);
@@ -1246,6 +1261,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
   function afterLogin() {
     $('accountBtn').textContent = 'Log out';
     $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
+    $('sideSellerOrders').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     if (cart.length) showCheckout();
     if (user?.app_metadata?.role === 'seller') loadSellerOrders();
     else { $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
@@ -1754,6 +1770,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
     }
     $('accountBtn').textContent = user ? 'Log out' : 'Log in';
     $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
+    $('sideSellerOrders').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     if (user?.app_metadata?.role === 'seller') loadSellerOrders();
     else if (user) { $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
     else $('trackOrders').classList.add('hidden');
@@ -1763,6 +1780,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
     user = data.session?.user || null;
     $('accountBtn').textContent = user ? 'Log out' : 'Log in';
     $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
+    $('sideSellerOrders').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     if (user?.app_metadata?.role === 'seller') loadSellerOrders();
     else if (user) { $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
   });
