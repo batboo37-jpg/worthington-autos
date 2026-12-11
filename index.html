@@ -323,8 +323,14 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
 /* Detail */
 .detail-layout { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; }
 .main-image {
-  width: 100%; height: 340px; object-fit: contain; border-radius: 16px; background: #f1f5f9;
+  display:block;width:100%;height:min(58vh,560px);min-height:300px;object-fit:contain;border-radius:16px;background:#0b1726;touch-action:pan-y;
 }
+.detail-viewer{position:relative;min-width:0}
+.detail-viewer .gallery-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:42px;height:42px;border:0;border-radius:50%;background:rgba(11,23,38,.82);color:#fff;font-size:25px;display:grid;place-items:center;cursor:pointer}
+.detail-viewer .gallery-prev{left:10px}.detail-viewer .gallery-next{right:10px}
+.gallery-count{text-align:center;color:#64748b;font-size:13px;margin-top:8px}
+#detailBackdrop .dialog{width:min(96vw,1120px)}
+@media(max-width:760px){.main-image{height:42vh;min-height:230px}.detail-layout{grid-template-columns:1fr}.detail-copy h2{font-size:23px}}
 .thumbs {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px;
   margin-top: 12px; max-height: 200px; overflow: auto;
@@ -954,10 +960,10 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
 
       <!-- GALLERY UPLOAD -->
       <div class="wide">
-        <label>Gallery photos (up to 3 more)</label>
+        <label>Gallery photos (add as many as needed)</label>
         <div class="upload-box" id="galleryUploadBox">
           <div class="upload-label">🖼️ Tap to add gallery photos</div>
-          <div class="upload-hint">You can select multiple photos</div>
+          <div class="upload-hint">Select multiple photos. No three-photo limit; each photo must be under 5MB.</div>
           <input type="file" id="pGalleryFiles" accept="image/*" multiple>
         </div>
         <div class="preview-row" id="galleryPreview"></div>
@@ -1195,7 +1201,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
   function getGallery(p) {
     let a = Array.isArray(p.image_urls) ? p.image_urls : [];
     if (p.image_url && !a.includes(p.image_url)) a = [p.image_url].concat(a);
-    return a.filter(Boolean).slice(0, 4);
+    return a.filter(Boolean);
   }
 
   function generateQR(address) {
@@ -1252,10 +1258,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
         alert(`${file.name} is larger than 5MB and was skipped`);
         return;
       }
-      if (galleryFiles.length >= 3) {
-        alert('Maximum 3 gallery photos');
-        return;
-      }
+      
       galleryFiles.push(file);
       previewFile(file, $('galleryPreview'), false);
     });
@@ -1362,9 +1365,13 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     const initialColor = colors.includes(selectedColor) ? selectedColor : '';
     $('detailContent').innerHTML = `
       <div class="detail-layout">
-        <div>
-          <img class="main-image" id="detailMain" src="${esc(main)}" alt="${esc(p.title)}" onerror="this.src='https://placehold.co/600x400/e2e8f0/64748b?text=No+photo'">
+        <div class="detail-viewer">
+          <button class="gallery-nav gallery-prev" id="detailPrev" type="button" aria-label="Previous photo">‹</button>
+          <img class="main-image" id="detailMain" src="${esc(main)}" alt="${esc(p.title)}" onerror="this.src='https://placehold.co/900x650/e2e8f0/64748b?text=No+photo'">
+          <button class="gallery-nav gallery-next" id="detailNext" type="button" aria-label="Next photo">›</button>
+          <div class="gallery-count" id="detailGalleryCount"></div>
           <div id="detailGallery" class="thumbs"></div>
+          <p class="muted" style="text-align:center;font-size:12px;margin-top:8px">Swipe the photo or use the arrows to view all pictures.</p>
         </div>
         <div class="detail-copy">
           <span class="meta">${esc(p.category)}</span>
@@ -1383,18 +1390,33 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
           <p id="availabilityRequestStatus" class="status" role="status"></p>
         </div>
       </div>`;
-    if (gallery.length > 1) {
-      $('detailGallery').innerHTML = gallery.slice(1).map((url, i) =>
-        `<img src="${esc(url)}" data-gallery="${i+1}" alt="Gallery ${i+1}">`
-      ).join('');
-      $('detailGallery').querySelectorAll('[data-gallery]').forEach(im => {
-        im.addEventListener('click', () => {
-          $('detailMain').src = gallery[Number(im.dataset.gallery)];
-          $('detailGallery').querySelectorAll('img').forEach(x => x.classList.remove('active'));
-          im.classList.add('active');
-        });
-      });
-    }
+    let activeGalleryIndex = 0;
+    const showGalleryImage = index => {
+      if (!gallery.length) return;
+      activeGalleryIndex = (index + gallery.length) % gallery.length;
+      $('detailMain').src = gallery[activeGalleryIndex];
+      $('detailGalleryCount').textContent = `Photo ${activeGalleryIndex + 1} of ${gallery.length}`;
+      $('detailGallery').querySelectorAll('[data-gallery]').forEach(x => x.classList.toggle('active', Number(x.dataset.gallery) === activeGalleryIndex));
+      $('detailPrev').hidden = gallery.length < 2;
+      $('detailNext').hidden = gallery.length < 2;
+    };
+    $('detailGallery').innerHTML = gallery.map((url, i) =>
+      `<img src="${esc(url)}" data-gallery="${i}" alt="${esc(p.title)} photo ${i+1}" loading="lazy">`
+    ).join('');
+    $('detailGallery').querySelectorAll('[data-gallery]').forEach(im => {
+      im.addEventListener('click', () => showGalleryImage(Number(im.dataset.gallery)));
+    });
+    $('detailPrev').addEventListener('click', () => showGalleryImage(activeGalleryIndex - 1));
+    $('detailNext').addEventListener('click', () => showGalleryImage(activeGalleryIndex + 1));
+    let swipeStartX = null;
+    $('detailMain').addEventListener('touchstart', e => { swipeStartX = e.changedTouches[0].clientX; }, { passive:true });
+    $('detailMain').addEventListener('touchend', e => {
+      if (swipeStartX === null) return;
+      const delta = e.changedTouches[0].clientX - swipeStartX;
+      if (Math.abs(delta) > 45) showGalleryImage(activeGalleryIndex + (delta < 0 ? 1 : -1));
+      swipeStartX = null;
+    }, { passive:true });
+    showGalleryImage(0);
     $('detailColor').addEventListener('change', () => { $('detailAdd').disabled = !$('detailColor').value; });
     $('detailAdd').addEventListener('click', async () => {
       if (!user) { requireAccount(inStock ? 'Please log in or create an account before adding items to your cart.' : 'Please log in or create an account to request this item.'); return; }
