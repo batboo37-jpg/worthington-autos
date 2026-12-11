@@ -1415,6 +1415,28 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
 @media(max-width:600px){.reviews-heading{align-items:flex-start}.reviews-average{font-size:13px}.review-item{padding:10px}}
 </style>
 
+
+<style id="worthington-back-to-top">
+#backToTopButton{
+  position:fixed;right:20px;bottom:22px;z-index:10050;
+  width:48px;height:48px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:#d8ad62;color:#0b1726;
+  border:2px solid rgba(11,23,38,.18);
+  box-shadow:0 5px 18px rgba(0,0,0,.24);
+  font-size:25px;font-weight:900;line-height:1;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translateY(8px);
+  transition:opacity .2s ease,transform .2s ease,visibility .2s;
+}
+#backToTopButton.is-visible{
+  opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);
+}
+#backToTopButton:focus-visible{outline:3px solid #0b1726;outline-offset:3px}
+@media(max-width:600px){#backToTopButton{right:15px;bottom:16px;width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){#backToTopButton{transition:none}}
+</style>
+
 </head>
 <body>
 <header class="topbar">
@@ -1614,6 +1636,9 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
 </main>
 
 <footer>© <span id="year"></span> WORTHINGTON AUTOS · Global vehicle marketplace</footer>
+
+<button id="backToTopButton" type="button" aria-label="Back to top" title="Back to top">↑</button>
+
 
 <!-- Dialogs (same structure as before) -->
 <div class="backdrop" id="detailBackdrop">
@@ -3365,6 +3390,20 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   }
 
   $('year').textContent = new Date().getFullYear();
+
+  const backToTopButton = $('backToTopButton');
+  if (backToTopButton) {
+    const updateBackToTopVisibility = () => {
+      backToTopButton.classList.toggle('is-visible', window.scrollY > 280);
+    };
+    window.addEventListener('scroll', updateBackToTopVisibility, { passive: true });
+    backToTopButton.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    updateBackToTopVisibility();
+  }
+
+
 
   function showPasswordRecoveryForm() {
     openAuth('login');
