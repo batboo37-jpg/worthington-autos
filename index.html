@@ -614,6 +614,90 @@ body { background: radial-gradient(ellipse at 8% 0%, #e7efff 0, transparent 34%)
  .main-image{height:250px}
  #supportContent .field{padding:12px}
 }
+
+/* Full-device responsive pass: phones, tablets, laptops and wide screens */
+*,*::before,*::after{box-sizing:border-box}
+html{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;scroll-padding-top:18px}
+body{width:100%;min-width:0;max-width:100%;overflow-x:hidden;margin:0}
+img,video,canvas,svg{max-width:100%}
+button,input,select,textarea{font:inherit;max-width:100%}
+button,.btn,.nav-btn,.menu-toggle{touch-action:manipulation}
+main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;max-width:100%}
+.grid,.categories,.trust-strip,.detail-layout,.form-grid{min-width:0}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.product,.product-info,.product-actions,.detail-copy{min-width:0}
+.product h3,.product p,.muted,.seller-order,.order-card{overflow-wrap:anywhere}
+.product-photo{width:100%;height:clamp(145px,18vw,230px);object-fit:cover}
+.backdrop{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.dialog{width:min(100%,780px);max-height:calc(100dvh - 20px);max-height:calc(100vh - 20px);overflow:auto;overscroll-behavior:contain}
+.dialog.small{width:min(100%,460px)}
+.field input,.field textarea,.field select,.form-grid input,.form-grid textarea,.form-grid select{min-width:0}
+.seller-order select,.seller-order input{max-width:100%}
+.order-progress{min-width:0}
+@media(min-width:1500px){
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+ main,.container,.content{max-width:1440px;margin-left:auto;margin-right:auto}
+}
+@media(max-width:1100px){
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .categories{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .product-photo{height:clamp(130px,30vw,190px)}
+ .product-info{padding:12px}
+ .product-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .topbar{width:100%;grid-template-columns:40px minmax(0,1fr);padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ .topbar .logo{min-width:0;white-space:normal;overflow-wrap:anywhere}
+ .nav-actions{width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .nav-actions .nav-btn{min-width:0;white-space:normal;line-height:1.2}
+ .hero{width:100%;padding:clamp(22px,6vw,36px)}
+ .hero h1{font-size:clamp(26px,6vw,38px);line-height:1.12;overflow-wrap:anywhere}
+ .detail-layout{grid-template-columns:minmax(0,1fr)}
+ .main-image{height:clamp(190px,58vw,320px)}
+ .dialog{padding:clamp(14px,4vw,22px)}
+ .cart-line{flex-wrap:wrap}
+ .cart-line>*{min-width:0;overflow-wrap:anywhere}
+ .order-progress{gap:2px}
+ .progress-step{padding:0 2px}
+ .progress-step small{font-size:clamp(8px,2.2vw,10px);overflow-wrap:anywhere}
+}
+@media(max-width:390px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .product-photo{height:122px}
+ .product-info{padding:9px}
+ .product h3{font-size:12px;line-height:1.35}
+ .price{font-size:15px}
+ .product-actions{gap:6px}
+ .product-actions .btn,.product-actions .card-color{font-size:10px;padding:9px 5px}
+ .topbar{gap:8px;padding-top:10px;padding-bottom:10px}
+ .topbar .logo{font-size:12px;letter-spacing:.02em}
+ .nav-actions{gap:5px}
+ .nav-actions .nav-btn{font-size:10px;padding:9px 3px}
+ .search input{font-size:12px;padding:10px}
+ .search button{min-width:68px;padding:0 8px;font-size:11px}
+ .dialog{border-radius:15px}
+ .dialog-head h2{font-size:17px}
+ .cart-item-card{grid-template-columns:68px minmax(0,1fr);gap:8px}
+ .cart-item-photo{width:68px;height:68px}
+ .cart-item-info strong{font-size:12px}
+ .total{font-size:19px}
+}
+@media(max-width:340px){
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .product-photo{height:190px}
+ .product-info{padding:13px}
+ .product h3{font-size:14px}
+ .product-actions .btn,.product-actions .card-color{font-size:12px;padding:10px 7px}
+ .nav-actions{grid-template-columns:1fr 1fr}
+ .nav-actions .nav-btn:last-child{grid-column:1/-1}
+ .trust-strip{grid-template-columns:1fr}
+}
+@media(hover:none){
+ .product:hover,.category:hover,.btn:hover{transform:none}
+}
+
 </style>
 </head>
 <body>
