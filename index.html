@@ -1340,6 +1340,9 @@ body.account-view #accountPanel{display:block!important}
 
 body.site-page-view main > *:not(.page-visible){display:none!important}
 body.site-page-view main > .page-visible{display:block!important}
+/* Keep the vehicle catalogue and ordering interface exclusive to Home. */
+body.site-page-view main > #marketplaceHome{display:none!important}
+
 </style>
 
 <style id="worthington-motion-effects">
@@ -1451,6 +1454,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
 </aside>
 
 <main id="home">
+  <div id="marketplaceHome">
   <section class="hero">
     <div>
       <div class="eyebrow">THE WORTHINGTON COLLECTION · GLOBAL VEHICLE MARKETPLACE</div>
@@ -1594,6 +1598,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
 
   <div class="notice">
     <strong>Note:</strong> A 10% deposit is collected via crypto. The remaining balance is due on delivery. Orders remain pending until the seller approves the payment.
+  </div>
   </div>
 </main>
 
