@@ -652,6 +652,15 @@ body { background: radial-gradient(ellipse at 8% 0%, #e7efff 0, transparent 34%)
  #supportContent .field{padding:12px}
 }
 
+
+/* Keep only the menu button fixed; leave the Home header styling unchanged. */
+header.topbar .menu-toggle{
+  position:fixed!important;
+  top:max(12px,env(safe-area-inset-top))!important;
+  left:max(12px,env(safe-area-inset-left))!important;
+  z-index:9999!important;
+}
+
 /* Full-device responsive pass: phones, tablets, laptops and wide screens */
 *,*::before,*::after{box-sizing:border-box}
 html{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;scroll-padding-top:18px}
