@@ -723,6 +723,34 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
 
 
 
+/* Customer service: clear customer/service message separation and resilient loading */
+#supportBackdrop .dialog { width:min(720px,calc(100vw - 24px)); max-height:min(88vh,820px); overflow-y:auto; overscroll-behavior:contain; }
+#supportContent { min-height:150px; }
+#supportContent [data-support-history], #supportMessageHistory { display:flex; flex-direction:column; gap:12px; max-height: min(48vh,440px) !important; overflow-y:auto; overscroll-behavior:contain; padding:14px; margin:12px 0 16px; border:1px solid rgba(148,163,184,.2); border-radius:16px; background:linear-gradient(180deg,#0b1422,#101c2d); }
+#supportContent .support-bubble { width:min(88%,560px); padding:13px 15px; border-radius:15px; box-shadow:0 5px 18px rgba(0,0,0,.18); overflow-wrap:anywhere; }
+#supportContent .support-bubble p { margin:8px 0 0; color:#f8fafc; white-space:pre-wrap; line-height:1.55; font-size:14px; }
+#supportContent .support-bubble-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px 12px; }
+#supportContent .support-bubble-head strong { font-size:10px; letter-spacing:.07em; }
+#supportContent .support-bubble-head time { color:#cbd5e1; font-size:10px; }
+#supportContent .support-bubble.from-customer { align-self:flex-start; background:linear-gradient(145deg,#173b62,#1d4d78); border:1px solid #4384bd; border-bottom-left-radius:4px; }
+#supportContent .support-bubble.from-customer .support-bubble-head strong { color:#bfdbfe; }
+#supportContent .support-bubble.from-service { align-self:flex-end; background:linear-gradient(145deg,#493719,#6b4b16); border:1px solid #d6a744; border-bottom-right-radius:4px; }
+#supportContent .support-bubble.from-service .support-bubble-head strong { color:#ffdf91; }
+#supportContent .support-empty, #supportContent .support-loading { text-align:center; padding:28px 16px; color:#cbd5e1; }
+#supportContent .support-loading { display:flex; flex-direction:column; align-items:center; gap:9px; }
+#supportContent .support-loading small { color:#94a3b8; }
+#supportContent .support-spinner { width:25px; height:25px; border:3px solid rgba(148,163,184,.3); border-top-color:#d6a744; border-radius:50%; animation:support-spin .8s linear infinite; }
+@keyframes support-spin { to { transform:rotate(360deg); } }
+#supportContent .seller-panel { border:1px solid rgba(214,167,68,.28); border-radius:16px; padding:14px; margin:14px 0; background:rgba(15,27,43,.8); }
+#supportContent .seller-panel h3 { color:#ffdf91; overflow-wrap:anywhere; }
+#supportContent form.field { margin-top:12px; }
+@media(max-width:600px) {
+  #supportBackdrop .dialog { width:calc(100vw - 16px); max-height:90vh; padding:14px; }
+  #supportContent [data-support-history], #supportMessageHistory { max-height:52vh !important; padding:10px; }
+  #supportContent .support-bubble { width:94%; padding:11px 12px; }
+}
+@media(prefers-reduced-motion:reduce) { #supportContent .support-spinner { animation:none; } }
+
 /* Premium category tiles + animated header showcase */
 .categories .category {
   position: relative;
@@ -1386,6 +1414,8 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
         });
         close('detailBackdrop');
         open('supportBackdrop');
+        const supportContent=$('supportContent');
+        if(supportContent&&!supportContent.dataset.supportRole)supportContent.innerHTML='<div class="support-loading"><span class="support-spinner"></span><strong>Loading your conversation…</strong><small>This may take a moment.</small></div>';
         await loadSupportMessages({ initial: true });
         if (supportError) {
           const history = $('supportMessageHistory');
@@ -2005,7 +2035,12 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
   // ===== CUSTOMER SERVICE MESSAGING =====
   let supportRefreshBusy=false,supportSending=false;
   function supportHistoryMarkup(messages,seller){
-    return (messages||[]).map(m=>'<div class="cart-line"><div><strong>'+esc(m.sender_role==='seller'?'WORTHINGTON AUTOS':(seller?'Customer':'You'))+'</strong><small>'+esc(m.message)+'</small><small>'+new Date(m.created_at).toLocaleString()+'</small></div></div>').join('')||'<p class="muted">No messages yet. Send a message to start the conversation.</p>';
+    return (messages||[]).map(m=>{
+      const fromService=m.sender_role==='seller';
+      const label=fromService?'WORTHINGTON AUTOS · CUSTOMER SERVICE':(seller?'CUSTOMER':'YOU');
+      const time=m.created_at?new Date(m.created_at).toLocaleString():'';
+      return '<article class="support-bubble '+(fromService?'from-service':'from-customer')+'"><div class="support-bubble-head"><strong>'+label+'</strong><time>'+esc(time)+'</time></div><p>'+esc(m.message)+'</p></article>';
+    }).join('')||'<p class="support-empty">No messages yet. Send a message to start the conversation.</p>';
   }
   function supportScrollUpdate(el,html,forceBottom){
     if(!el)return;
@@ -2017,6 +2052,8 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
   async function openSupport(){
     if(!user){requireAccount('Please log in or create an account to contact customer service.');return}
     open('supportBackdrop');
+    const content=$('supportContent');
+    if(content&&!content.dataset.supportRole) content.innerHTML='<div class="support-loading"><span class="support-spinner"></span><strong>Loading your conversation…</strong><small>This may take a moment.</small></div>';
     await loadSupportMessages({initial:true});
   }
   async function loadSupportMessages(options={}){
@@ -2028,9 +2065,11 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     supportRefreshBusy=true;
     const refresh=$('supportRefreshBtn');if(refresh)refresh.disabled=true;
     try{
-      const {data,error}=await db.from('support_messages').select('id,user_id,sender_role,message,created_at').order('created_at',{ascending:true}).limit(250);
+      let query=db.from('support_messages').select('id,user_id,sender_role,message,created_at');
+      if(!seller) query=query.eq('user_id',user.id);
+      const {data,error}=await query.order('created_at',{ascending:false}).limit(seller?300:150);
       if(error)throw error;
-      const messages=(data||[]).filter(m=>seller||m.user_id===user.id);
+      const messages=(data||[]).reverse();
       const rebuild=initial||content.dataset.supportRole!==role;
       if(rebuild){
         content.dataset.supportRole=role;
