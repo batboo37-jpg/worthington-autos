@@ -591,6 +591,7 @@ body { background: radial-gradient(ellipse at 8% 0%, #e7efff 0, transparent 34%)
   <a href="#how-it-works">↗ <span>How it works</span></a>
   <a href="#trackOrders" id="sideTrackLink">◎ <span>Track my orders</span></a>
   <a href="#" id="sideSellerOrders" class="hidden">▤ <span>Order management</span></a>
+  <a href="#" id="sideAvailabilityRequests" class="hidden">✉ <span>Stock requests</span></a>
   <a href="#about">◈ <span>About us</span></a>
   <a href="#contact">✉ <span>Contact & support</span></a>
   <div class="side-menu-bottom">
@@ -1033,11 +1034,11 @@ body { background: radial-gradient(ellipse at 8% 0%, #e7efff 0, transparent 34%)
           <span class="stock-pill ${p.is_in_stock === false ? 'out' : ''}">${p.is_in_stock === false ? 'Out of stock' : 'In stock'}</span>
           <div class="product-actions">
             <button class="btn details-btn" data-details="${esc(p.id)}">View details</button>
-            <select class="card-color" data-card-color="${esc(p.id)}" aria-label="Choose colour for ${esc(p.title)}" ${p.is_in_stock === false ? 'disabled' : ''}>
+            <select class="card-color" data-card-color="${esc(p.id)}" aria-label="Choose colour for ${esc(p.title)}">
               <option value="" selected disabled>Choose colour</option>
               ${(Array.isArray(p.color_options) && p.color_options.length ? p.color_options : ['Standard']).map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('')}
             </select>
-            <button class="btn add-gold" data-add="${esc(p.id)}" ${p.is_in_stock === false ? 'disabled' : ''}>${p.is_in_stock === false ? 'Out of stock' : 'Add to cart'}</button>
+            <button class="btn add-gold" ${p.is_in_stock === false ? 'data-request="' + esc(p.id) + '"' : 'data-add="' + esc(p.id) + '"'}>${p.is_in_stock === false ? 'Request this item' : 'Add to cart'}</button>
           </div>
         </div>
       </article>`;
@@ -1049,6 +1050,12 @@ body { background: radial-gradient(ellipse at 8% 0%, #e7efff 0, transparent 34%)
     if (detail) {
       const color = detail.closest('.product')?.querySelector('[data-card-color]')?.value || '';
       showDetails(detail.dataset.details, color);
+      return;
+    }
+    const request = e.target.closest('[data-request]');
+    if (request) {
+      const color = request.closest('.product')?.querySelector('[data-card-color]')?.value || '';
+      showDetails(request.dataset.request, color);
       return;
     }
     const add = e.target.closest('[data-add]');
@@ -1082,11 +1089,13 @@ body { background: radial-gradient(ellipse at 8% 0%, #e7efff 0, transparent 34%)
           <p>${esc(p.description || 'Contact WORTHINGTON AUTOS for more details.')}</p>
           <p class="stock-state ${inStock ? '' : 'out'}">${inStock ? '✓ In stock' : '✕ Out of stock'}</p>
           <label for="detailColor" style="display:block;margin-top:12px;font-weight:700">Choose colour</label>
-          <select id="detailColor" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:6px" ${!inStock ? 'disabled' : ''}>
+          <select id="detailColor" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:6px">
             <option value="" ${initialColor ? '' : 'selected'} disabled>Choose colour</option>
             ${colors.map(c => '<option value="' + esc(c) + '" ' + (initialColor === c ? 'selected' : '') + '>' + esc(c) + '</option>').join('')}
           </select>
-          <button class="btn add-gold" style="width:100%;margin-top:16px" id="detailAdd" ${!inStock || !initialColor ? 'disabled' : ''}>${inStock ? 'Add to cart' : 'Out of stock'}</button>
+          ${inStock ? '' : '<label for="availabilityNote" style="display:block;margin-top:14px;font-weight:700">Message (optional)</label><textarea id="availabilityNote" rows="3" maxlength="500" placeholder="Tell us if you have a preferred timeframe..." style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:6px"></textarea>'}
+          <button class="btn add-gold" style="width:100%;margin-top:16px" id="detailAdd" ${!initialColor ? 'disabled' : ''}>${inStock ? 'Add to cart' : 'Request this item'}</button>
+          <p id="availabilityRequestStatus" class="status" role="status"></p>
         </div>
       </div>`;
     if (gallery.length > 1) {
@@ -1101,9 +1110,33 @@ body { background: radial-gradient(ellipse at 8% 0%, #e7efff 0, transparent 34%)
         });
       });
     }
-    $('detailColor').addEventListener('change', () => { $('detailAdd').disabled = !inStock || !$('detailColor').value; });
-    $('detailAdd').addEventListener('click', () => {
-      if (p.is_in_stock === false || !$('detailColor').value) { alert('Please choose a colour first.'); return; }
+    $('detailColor').addEventListener('change', () => { $('detailAdd').disabled = !$('detailColor').value; });
+    $('detailAdd').addEventListener('click', async () => {
+      if (!$('detailColor').value) { alert('Please choose a colour first.'); return; }
+      if (!inStock) {
+        if (!user) { openAuth('login'); return; }
+        const requestButton = $('detailAdd');
+        const requestStatus = $('availabilityRequestStatus');
+        requestButton.disabled = true;
+        requestStatus.textContent = 'Sending your request…';
+        requestStatus.className = 'status';
+        const { error } = await db.from('availability_requests').insert({
+          vehicle_id: id,
+          user_id: user.id,
+          selected_color: $('detailColor').value,
+          customer_note: $('availabilityNote')?.value.trim() || null
+        });
+        if (error) {
+          requestStatus.textContent = 'Could not send request. Please try again.';
+          requestStatus.className = 'status error';
+          requestButton.disabled = false;
+          return;
+        }
+        requestStatus.textContent = 'Request sent! The seller can now review your request.';
+        requestStatus.className = 'status ok';
+        requestButton.textContent = 'Request sent';
+        return;
+      }
       addToCart(id, $('detailColor').value);
       close('detailBackdrop');
       showCart();
@@ -1242,6 +1275,12 @@ body { background: radial-gradient(ellipse at 8% 0%, #e7efff 0, transparent 34%)
       panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   });
+  $('sideAvailabilityRequests').addEventListener('click', async e => {
+    e.preventDefault();
+    $('sideMenu').classList.remove('open');
+    $('sideOverlay').classList.remove('open');
+    await loadAvailabilityRequests();
+  });
   $('accountBtn').addEventListener('click', handleAccountAction);
   $('supportBtn').addEventListener('click', openSupport);
   $('sellerSupportBtn')?.addEventListener('click', openSupport);
@@ -1317,9 +1356,13 @@ body { background: radial-gradient(ellipse at 8% 0%, #e7efff 0, transparent 34%)
     $('accountBtn').textContent = 'Log out';
     $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideSellerOrders').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
+    $('sideAvailabilityRequests').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     if (cart.length) showCheckout();
-    if (user?.app_metadata?.role === 'seller') loadSellerOrders();
-    else { $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
+    if (user?.app_metadata?.role === 'seller') {
+      const oldOrdersPanel = $('sellerOrders');
+      if (oldOrdersPanel) oldOrdersPanel.remove();
+      loadProducts();
+    } else { $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
   }
 
   // ===== CHECKOUT + PAYMENT (same logic) =====
@@ -1764,6 +1807,42 @@ body { background: radial-gradient(ellipse at 8% 0%, #e7efff 0, transparent 34%)
     card.querySelector('[data-save-status]').textContent = error ? 'Error' : 'Updated';
     if (!error) loadSellerOrders();
   });
+
+  async function loadAvailabilityRequests() {
+    let panel = $('availabilityRequests');
+    if (!panel) {
+      panel = document.createElement('section');
+      panel.id = 'availabilityRequests';
+      panel.className = 'seller-panel';
+      $('sellerPanel').after(panel);
+    }
+    panel.style.display = 'block';
+    panel.innerHTML = '<h2>Customer stock requests</h2><p class="muted">Loading requests…</p>';
+    const { data, error } = await db.from('availability_requests')
+      .select('id,vehicle_id,user_id,selected_color,customer_note,status,created_at,vehicles(title,category,make,model)')
+      .order('created_at', { ascending: false }).limit(100);
+    if (error) {
+      panel.innerHTML = '<h2>Customer stock requests</h2><p class="status error">Could not load requests. Please refresh and try again.</p>';
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    panel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div><h2>Customer stock requests</h2><p class="muted">Requests for products currently marked out of stock.</p></div>
+        <button class="btn outline" type="button" id="closeAvailabilityRequests">Close</button>
+      </div>
+      ${(data || []).map(r => `
+        <article class="seller-order" style="margin-top:12px">
+          <h3>${esc(r.vehicles?.title || 'Product listing')}</h3>
+          <p class="muted">${esc(r.vehicles?.category || '')} · Colour requested: <strong>${esc(r.selected_color)}</strong></p>
+          <p class="muted">Request date: ${r.created_at ? new Date(r.created_at).toLocaleString() : 'Not recorded'}</p>
+          <p class="muted">Customer account: ${esc(r.user_id)}</p>
+          ${r.customer_note ? '<p>' + esc(r.customer_note) + '</p>' : ''}
+          <span class="order-status">${esc(r.status)}</span>
+        </article>`).join('') || '<p class="muted">No stock requests yet.</p>'}`;
+    $('closeAvailabilityRequests').addEventListener('click', () => { panel.remove(); });
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
   async function loadCustomerOrders() {
     if (!user) return;
