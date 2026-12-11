@@ -363,8 +363,26 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
 .cart-line button { border: 0; background: none; color: var(--red); text-decoration: underline; font-size: 13px; font-weight: 600; }
 .cart-item-card {
   display: grid; grid-template-columns: 104px minmax(0,1fr); gap: 14px;
-  padding: 14px 0; border-bottom: 1px solid var(--line); align-items: center;
+  padding: 15px; margin: 11px 0; border: 1px solid #e5eaf2; border-radius: 18px;
+  background: linear-gradient(135deg,#fff 0%,#f4f8ff 100%);
+  box-shadow: 0 7px 22px rgba(15,35,65,.06); align-items: center;
+  cursor: pointer; transition: transform .18s ease,box-shadow .18s ease,border-color .18s ease;
 }
+.cart-item-card:hover,.cart-item-card:focus-visible {
+  transform: translateY(-2px); border-color:#a9c5ef;
+  box-shadow: 0 12px 28px rgba(31,78,140,.12); outline:none;
+}
+.cart-item-title { color:#142b43; }
+.cart-view-hint { display:inline-flex; gap:5px; align-items:center; margin-top:4px;
+  color:#2563a8; font-size:10px; font-weight:800; letter-spacing:.02em; }
+.cart-item-photo { cursor:pointer; }
+.cart-item-controls button { cursor:pointer; }
+.cart-actions-top { padding:11px 13px; border-radius:13px; background:linear-gradient(100deg,#eef5ff,#f5f1ff); }
+#cartContent > .total { margin:16px 0 13px; padding:16px; border-radius:15px;
+  background:linear-gradient(110deg,#10243b,#234b70); color:#fff; box-shadow:0 9px 22px rgba(16,36,59,.16); }
+#cartContent > #checkoutBtn { min-height:50px; border-radius:14px; font-weight:800;
+  background:linear-gradient(100deg,#173b62,#2563a8); box-shadow:0 8px 18px rgba(37,99,168,.2); }
+#cartContent > #checkoutBtn:hover { filter:brightness(1.08); }
 .cart-item-photo {
   width: 104px; height: 86px; object-fit: cover; border-radius: 12px;
   background: #f1f5f9; border: 1px solid var(--line);
@@ -1762,10 +1780,11 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
       ${cart.map(x => {
         const photo = x.image_url || (Array.isArray(x.image_urls) ? x.image_urls[0] : '') || '';
         return `
-          <article class="cart-item-card">
+          <article class="cart-item-card" data-cart-view="${esc(x.id)}" role="button" tabindex="0" aria-label="View details for ${esc(x.title)}">
             <img class="cart-item-photo" src="${esc(photo)}" alt="${esc(x.title)}" loading="lazy" onerror="this.style.visibility='hidden'">
             <div class="cart-item-info">
-              <strong>${esc(x.title)}</strong>
+              <strong class="cart-item-title">${esc(x.title)}</strong>
+              <span class="cart-view-hint">View product details <span aria-hidden="true">↗</span></span>
               <div class="cart-item-price">${displayPrice(x)}</div>
               <small>Colour: ${esc(x.selected_color || 'Standard')}</small>
               <div class="cart-item-controls">
@@ -1780,6 +1799,21 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
       }).join('')}
       <div class="total">Subtotal: ${fmt(cartTotal(), cart[0].currency)}</div>
       <button class="btn primary" style="width:100%" id="checkoutBtn">Continue to checkout</button>`;
+    $('cartContent').querySelectorAll('[data-cart-view]').forEach(card => {
+      const view = () => {
+        const item = cart.find(x => String(x.id) === card.dataset.cartView);
+        if (item) showDetails(item.id, item.selected_color || '');
+      };
+      card.addEventListener('click', event => {
+        if (event.target.closest('button')) return;
+        view();
+      });
+      card.addEventListener('keydown', event => {
+        if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('button')) {
+          event.preventDefault(); view();
+        }
+      });
+    });
     $('cartContent').querySelectorAll('[data-qty-plus]').forEach(b => b.addEventListener('click', () => {
       const item = cart[Number(b.dataset.qtyPlus)];
       const currentProduct = item && products.find(p => p.id === item.id);
