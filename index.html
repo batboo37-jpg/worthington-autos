@@ -512,6 +512,56 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
   .trust-strip span { font-size: 12px; padding: 12px; }
   .qr-code { width: 180px; height: 180px; }
 }
+
+/* WORTHINGTON AUTOS — premium showroom visual refresh */
+:root {
+  --gold: #e4b64f;
+  --gold-light: #ffdf8a;
+  --navy: #080f1d;
+  --navy2: #152d4a;
+  --ink: #142033;
+  --bg: #f3f6fb;
+  --line: #e4e9f2;
+  --shadow: 0 14px 38px rgba(13, 29, 51, .10);
+  --shadow-lg: 0 24px 60px rgba(8, 18, 34, .18);
+}
+body { background: radial-gradient(ellipse at 8% 0%, #e7efff 0, transparent 34%), linear-gradient(180deg,#f7f9fd 0%,#edf2f8 100%); }
+.topbar { background: linear-gradient(110deg,rgba(5,13,26,.98),rgba(20,43,70,.97)); border-bottom: 1px solid rgba(228,182,79,.32); }
+.logo b { color: #f2c96d; }
+.search button, .browse { background: linear-gradient(135deg,#f5d47d,#dba83d); color:#17120a; box-shadow:0 6px 18px rgba(219,168,61,.24); }
+.hero { background: radial-gradient(circle at 82% 20%,rgba(228,182,79,.25),transparent 28%), linear-gradient(125deg,#071323 0%,#142d4b 56%,#24466b 100%); border:1px solid rgba(228,182,79,.34); box-shadow:0 25px 60px rgba(9,24,43,.2); }
+.hero h1 { background:linear-gradient(90deg,#fff 0%,#ffe2a0 70%,#e9bd5b 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.trust-strip { background:linear-gradient(90deg,#fff,#f8f5ed,#fff); border:1px solid #eadbb9; border-radius:18px; box-shadow:var(--shadow); }
+.category { border:1px solid #e0e6ef; box-shadow:0 8px 22px rgba(15,32,54,.05); transition:transform .22s,box-shadow .22s,border-color .22s; }
+.category:hover,.category.active { border-color:#dfb34e; box-shadow:0 12px 28px rgba(190,143,48,.15); transform:translateY(-3px); }
+.product { overflow:hidden; border:1px solid #e2e8f1; border-radius:20px; box-shadow:0 10px 28px rgba(12,29,50,.075); transition:transform .22s,box-shadow .22s,border-color .22s; background:linear-gradient(180deg,#fff,#fbfcff); }
+.product:hover { transform:translateY(-5px); border-color:#e4c77f; box-shadow:0 20px 42px rgba(12,29,50,.14); }
+.product-photo { background:linear-gradient(135deg,#eaf0f8,#f8f5ed); }
+.product-info { padding:19px; }
+.product h3 { color:#101d31; font-size:16px; }
+.price,.detail-price { color:#9a6a12; }
+.stock-pill { background:#e9f8f0; color:#08784b; border:1px solid #bce9d1; }
+.stock-pill.out { background:#fff0f0; color:#b42318; border-color:#ffd1cd; }
+.product-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.product-actions .details-btn { grid-column:1; }
+.product-actions .card-color { grid-column:2; grid-row:1; width:100%; min-width:0; padding:11px 10px; border:1px solid #e1c77e; border-radius:12px; background:#fffaf0; color:#5c4517; font-weight:700; font-size:12px; }
+.product-actions .add-gold { grid-column:1 / -1; }
+.btn.details-btn { background:linear-gradient(135deg,#111827,#26364b); color:#fff; border:1px solid #0b1422; }
+.btn.details-btn:hover { background:#000; transform:translateY(-2px); }
+.btn.add-gold { background:linear-gradient(135deg,#f6d77f,#dfad3e); color:#211706; border:1px solid #d4a137; box-shadow:0 7px 18px rgba(212,161,55,.22); }
+.btn.add-gold:hover { background:linear-gradient(135deg,#ffe6a0,#e8b849); transform:translateY(-2px); box-shadow:0 10px 24px rgba(212,161,55,.3); }
+.btn.add-gold:disabled { background:#d5d9e0; color:#6b7280; border-color:#cbd1da; box-shadow:none; }
+.seller-panel,.modal-card,.order-card { border:1px solid #e2e8f1; box-shadow:var(--shadow-lg); }
+.seller-panel { background:linear-gradient(145deg,#fff,#f7f9fd); }
+.side-menu { background:linear-gradient(160deg,#071323,#142d4b 72%,#263e5a); }
+.side-menu > a:hover { background:rgba(228,182,79,.14); color:#ffdf8a; }
+.form-grid input:focus,.form-grid select:focus,.form-grid textarea:focus { border-color:#d7a83e; box-shadow:0 0 0 4px rgba(228,182,79,.18); }
+@media(max-width:560px) {
+  .product-info { padding:14px; }
+  .product-actions { gap:7px; }
+  .product-actions .card-color { font-size:11px; padding:10px 6px; }
+  .product-actions .btn { font-size:12px; padding:11px 7px; }
+}
 </style>
 </head>
 <body>
@@ -587,7 +637,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
   <!-- SELLER DASHBOARD with FILE UPLOAD -->
   <section id="sellerPanel" class="seller-panel hidden">
     <h2>Owner / seller dashboard</h2>
-    <p>Upload real photos from your phone. Publish vehicles, edit prices and manage orders.</p>
+    <p>Upload real photos from your phone. Publish new vehicles or edit and manage your existing listings.</p>
     
     <form id="sellerForm" class="form-grid">
       <div><label>Listing title *</label><input id="pTitle" required maxlength="120" placeholder="2022 Toyota Camry"></div>
@@ -982,11 +1032,12 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
           <div class="price">${displayPrice(p)}</div>
           <span class="stock-pill ${p.is_in_stock === false ? 'out' : ''}">${p.is_in_stock === false ? 'Out of stock' : 'In stock'}</span>
           <div class="product-actions">
+            <button class="btn details-btn" data-details="${esc(p.id)}">View details</button>
             <select class="card-color" data-card-color="${esc(p.id)}" aria-label="Choose colour for ${esc(p.title)}" ${p.is_in_stock === false ? 'disabled' : ''}>
+              <option value="" selected disabled>Choose colour</option>
               ${(Array.isArray(p.color_options) && p.color_options.length ? p.color_options : ['Standard']).map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('')}
             </select>
-            <button class="btn outline" data-details="${esc(p.id)}">View details</button>
-            <button class="btn primary" data-add="${esc(p.id)}" ${p.is_in_stock === false ? 'disabled' : ''}>${p.is_in_stock === false ? 'Out of stock' : 'Add'}</button>
+            <button class="btn add-gold" data-add="${esc(p.id)}" ${p.is_in_stock === false ? 'disabled' : ''}>${p.is_in_stock === false ? 'Out of stock' : 'Add to cart'}</button>
           </div>
         </div>
       </article>`;
@@ -1002,7 +1053,8 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
     }
     const add = e.target.closest('[data-add]');
     if (add) {
-      const color = add.closest('.product')?.querySelector('[data-card-color]')?.value || 'Standard';
+      const color = add.closest('.product')?.querySelector('[data-card-color]')?.value || '';
+      if (!color) { alert('Please choose a colour first.'); return; }
       addToCart(add.dataset.add, color);
       showCart();
     }
@@ -1015,6 +1067,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
     const main = gallery[0] || '';
     const colors = Array.isArray(p.color_options) && p.color_options.length ? p.color_options : ['Standard'];
     const inStock = p.is_in_stock !== false;
+    const initialColor = colors.includes(selectedColor) ? selectedColor : '';
     $('detailContent').innerHTML = `
       <div class="detail-layout">
         <div>
@@ -1029,10 +1082,11 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
           <p>${esc(p.description || 'Contact WORTHINGTON AUTOS for more details.')}</p>
           <p class="stock-state ${inStock ? '' : 'out'}">${inStock ? '✓ In stock' : '✕ Out of stock'}</p>
           <label for="detailColor" style="display:block;margin-top:12px;font-weight:700">Choose colour</label>
-          <select id="detailColor" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;margin-top:6px" ${!inStock ? 'disabled' : ''}>
-            ${colors.map(c => '<option value="' + esc(c) + '" ' + (selectedColor === c ? 'selected' : '') + '>' + esc(c) + '</option>').join('')}
+          <select id="detailColor" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:6px" ${!inStock ? 'disabled' : ''}>
+            <option value="" ${initialColor ? '' : 'selected'} disabled>Choose colour</option>
+            ${colors.map(c => '<option value="' + esc(c) + '" ' + (initialColor === c ? 'selected' : '') + '>' + esc(c) + '</option>').join('')}
           </select>
-          <button class="btn primary" style="width:100%;margin-top:16px" id="detailAdd" ${!inStock ? 'disabled' : ''}>${inStock ? 'Add to cart' : 'Out of stock'}</button>
+          <button class="btn add-gold" style="width:100%;margin-top:16px" id="detailAdd" ${!inStock || !initialColor ? 'disabled' : ''}>${inStock ? 'Add to cart' : 'Out of stock'}</button>
         </div>
       </div>`;
     if (gallery.length > 1) {
@@ -1047,8 +1101,9 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
         });
       });
     }
+    $('detailColor').addEventListener('change', () => { $('detailAdd').disabled = !inStock || !$('detailColor').value; });
     $('detailAdd').addEventListener('click', () => {
-      if (p.is_in_stock === false) return;
+      if (p.is_in_stock === false || !$('detailColor').value) { alert('Please choose a colour first.'); return; }
       addToCart(id, $('detailColor').value);
       close('detailBackdrop');
       showCart();
