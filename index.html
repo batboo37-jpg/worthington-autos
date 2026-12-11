@@ -1727,20 +1727,87 @@ body { background: radial-gradient(ellipse at 8% 0%, #e7efff 0, transparent 34%)
     }
   });
 
-  // ===== SUPPORT + ORDERS (simplified but working) =====
-  async function openSupport() {
-    if (!user) { openAuth('login'); return; }
+  // ===== CUSTOMER SERVICE MESSAGING =====
+  let supportRefreshBusy=false,supportSending=false;
+  function supportHistoryMarkup(messages,seller){
+    return (messages||[]).map(m=>'<div class="cart-line"><div><strong>'+esc(m.sender_role==='seller'?'WORTHINGTON AUTOS':(seller?'Customer':'You'))+'</strong><small>'+esc(m.message)+'</small><small>'+new Date(m.created_at).toLocaleString()+'</small></div></div>').join('')||'<p class="muted">No messages yet. Send a message to start the conversation.</p>';
+  }
+  function supportScrollUpdate(el,html,forceBottom){
+    if(!el)return;
+    const wasNearBottom=el.scrollHeight-el.scrollTop-el.clientHeight<70;
+    const oldTop=el.scrollTop;
+    el.innerHTML=html;
+    if(forceBottom||wasNearBottom)el.scrollTop=el.scrollHeight;else el.scrollTop=Math.min(oldTop,el.scrollHeight-el.clientHeight);
+  }
+  async function openSupport(){
+    if(!user){openAuth('login');authMessage('Please log in to contact customer service.','error');return}
     open('supportBackdrop');
-    await loadSupportMessages({ initial: true });
+    await loadSupportMessages({initial:true});
   }
-
-  async function loadSupportMessages() {
-    // Keep previous working support code if needed
-    const content = $('supportContent');
-    if (!content) return;
-    content.innerHTML = '<p class="muted">Customer service messages will appear here.</p>';
+  async function loadSupportMessages(options={}){
+    const initial=!!options.initial;
+    const seller=user?.app_metadata?.role==='seller';
+    const content=$('supportContent'),role=seller?'seller':'customer';
+    if(!user||supportRefreshBusy||supportSending)return;
+    if(!initial&&(!$('supportBackdrop').classList.contains('open')||document.hidden))return;
+    supportRefreshBusy=true;
+    const refresh=$('supportRefreshBtn');if(refresh)refresh.disabled=true;
+    try{
+      const {data,error}=await db.from('support_messages').select('id,user_id,sender_role,message,created_at').order('created_at',{ascending:true}).limit(250);
+      if(error)throw error;
+      const messages=(data||[]).filter(m=>seller||m.user_id===user.id);
+      const rebuild=initial||content.dataset.supportRole!==role;
+      if(rebuild){
+        content.dataset.supportRole=role;
+        if(seller){
+          const ids=[...new Set(messages.map(m=>m.user_id))];
+          content.innerHTML=ids.map(id=>'<section class="seller-panel" data-support-thread="'+esc(id)+'"><h3>Customer conversation · '+esc(id.slice(0,8))+'</h3><div data-support-history="'+esc(id)+'" style="max-height:230px;overflow:auto"></div><form data-reply-user="'+esc(id)+'" class="field"><label>Reply to this customer</label><textarea name="reply" required maxlength="4000" placeholder="Write your reply…"></textarea><button class="btn primary" style="margin-top:8px">Send reply</button></form></section>').join('')||'<p class="muted">No customer service messages yet.</p>';
+        }else{
+          content.innerHTML='<div id="supportMessageHistory" style="max-height:360px;overflow:auto"></div><form id="customerSupportForm" class="field"><label>Send a message</label><textarea id="customerSupportText" required maxlength="4000" placeholder="How can we help?"></textarea><button class="btn primary" style="margin-top:8px">Send message</button></form>';
+        }
+      }
+      if(seller){
+        const groups={};messages.forEach(m=>(groups[m.user_id]??=[]).push(m));
+        if(!Object.keys(groups).length&&!content.querySelector('[data-support-history]'))content.innerHTML='<p class="muted">No customer service messages yet.</p>';
+        for(const [id,items] of Object.entries(groups)){
+          let history=content.querySelector('[data-support-history="'+CSS.escape(id)+'"]');
+          if(!history){
+            const section=document.createElement('section');section.className='seller-panel';section.dataset.supportThread=id;
+            section.innerHTML='<h3>Customer conversation · '+esc(id.slice(0,8))+'</h3><div data-support-history="'+esc(id)+'" style="max-height:230px;overflow:auto"></div><form data-reply-user="'+esc(id)+'" class="field"><label>Reply to this customer</label><textarea name="reply" required maxlength="4000" placeholder="Write your reply…"></textarea><button class="btn primary" style="margin-top:8px">Send reply</button></form>';
+            content.appendChild(section);history=section.querySelector('[data-support-history]');
+          }
+          supportScrollUpdate(history,supportHistoryMarkup(items,true),initial);
+        }
+      }else{
+        const history=$('supportMessageHistory');
+        supportScrollUpdate(history,supportHistoryMarkup(messages,false),initial);
+      }
+      const status=content.querySelector('[data-support-status]');if(status)status.remove();
+    }catch(err){
+      let status=content.querySelector('[data-support-status]');
+      if(!status){status=document.createElement('p');status.dataset.supportStatus='true';status.className='message show error';content.prepend(status)}
+      status.textContent='Could not refresh messages: '+(err.message||'Please try again.');
+    }finally{
+      supportRefreshBusy=false;if(refresh)refresh.disabled=false;
+    }
   }
-
+  $('supportContent').addEventListener('submit',async e=>{
+    const customer=e.target.id==='customerSupportForm',reply=e.target.matches('[data-reply-user]');
+    if(!customer&&!reply)return;
+    e.preventDefault();
+    const form=e.target,field=customer?$('customerSupportText'):form.elements.reply;
+    const message=field.value.trim(),target=customer?user.id:form.dataset.replyUser;
+    if(!message||supportSending)return;
+    const btn=form.querySelector('button[type="submit"],button:not([type])');
+    supportSending=true;if(btn)btn.disabled=true;
+    try{
+      const {error}=await db.from('support_messages').insert({user_id:target,sender_role:customer?'customer':'seller',message});
+      if(error)throw error;
+      field.value='';
+      await loadSupportMessages({initial:false});
+    }catch(err){alert('Message could not be sent: '+(err.message||'Please try again.'))}
+    finally{supportSending=false;if(btn)btn.disabled=false}
+  });
   const orderStages = [
     ['pending_deposit', 'Pending Approval'],
     ['approved', 'Payment approved'],
