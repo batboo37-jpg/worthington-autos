@@ -1124,7 +1124,9 @@ body { background: radial-gradient(ellipse at 8% 0%, #e7efff 0, transparent 34%)
           vehicle_id: id,
           user_id: user.id,
           selected_color: $('detailColor').value,
-          customer_note: $('availabilityNote')?.value.trim() || null
+          customer_note: $('availabilityNote')?.value.trim() || null,
+          customer_email: user.email || null,
+          customer_name: user.user_metadata?.full_name || null
         });
         if (error) {
           requestStatus.textContent = 'Could not send request. Please try again.';
@@ -1819,7 +1821,7 @@ body { background: radial-gradient(ellipse at 8% 0%, #e7efff 0, transparent 34%)
     panel.style.display = 'block';
     panel.innerHTML = '<h2>Customer stock requests</h2><p class="muted">Loading requests…</p>';
     const { data, error } = await db.from('availability_requests')
-      .select('id,vehicle_id,user_id,selected_color,customer_note,status,created_at,vehicles(title,category,make,model)')
+      .select('id,vehicle_id,user_id,customer_email,customer_name,selected_color,customer_note,status,created_at,vehicles(title,category,make,model)')
       .order('created_at', { ascending: false }).limit(100);
     if (error) {
       panel.innerHTML = '<h2>Customer stock requests</h2><p class="status error">Could not load requests. Please refresh and try again.</p>';
@@ -1836,7 +1838,7 @@ body { background: radial-gradient(ellipse at 8% 0%, #e7efff 0, transparent 34%)
           <h3>${esc(r.vehicles?.title || 'Product listing')}</h3>
           <p class="muted">${esc(r.vehicles?.category || '')} · Colour requested: <strong>${esc(r.selected_color)}</strong></p>
           <p class="muted">Request date: ${r.created_at ? new Date(r.created_at).toLocaleString() : 'Not recorded'}</p>
-          <p class="muted">Customer account: ${esc(r.user_id)}</p>
+          <p class="muted">Customer: ${esc(r.customer_name || 'Customer')} · ${esc(r.customer_email || 'Email unavailable')}</p>
           ${r.customer_note ? '<p>' + esc(r.customer_note) + '</p>' : ''}
           <span class="order-status">${esc(r.status)}</span>
         </article>`).join('') || '<p class="muted">No stock requests yet.</p>'}`;
