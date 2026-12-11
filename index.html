@@ -384,6 +384,10 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
   font-size: 13px; padding: 12px 14px; border-radius: 10px; margin-top: 12px; display: none; font-weight: 500;
 }
 .message.show { display: block; }
+.stock-state { display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;margin:8px 0;color:#15803d; }
+.stock-state.out { color:#b91c1c; }
+.stock-pill { display:inline-block;padding:5px 9px;border-radius:20px;background:#dcfce7;color:#166534;font-size:11px;font-weight:800;margin-top:8px; }
+.stock-pill.out { background:#fee2e2;color:#991b1b; }
 .message.error { background: #fef2f2; color: var(--red); }
 .message.ok { background: #ecfdf5; color: var(--green); }
 .muted { font-size: 13px; color: var(--muted); line-height: 1.55; }
@@ -593,6 +597,8 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
       <div><label>Model</label><input id="pModel" placeholder="Camry"></div>
       <div><label>Year</label><input id="pYear" type="number" min="1886" max="2100"></div>
       <div><label>Price (USD) *</label><input id="pPrice" type="number" min="1" step=".01" required></div>
+      <div class="wide"><label>Available colours</label><input id="pColors" placeholder="Black, White, Silver, Blue"><small class="muted">Separate colours with commas. Enter Standard if colour selection does not apply.</small></div>
+      <div class="wide"><label style="display:flex;align-items:center;gap:10px"><input id="pInStock" type="checkbox" checked style="width:auto"> This product is in stock</label><small class="muted">You control this status. Customers will see “Out of stock” when unchecked.</small></div>
 
       <!-- MAIN PHOTO UPLOAD -->
       <div class="wide">
@@ -934,7 +940,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
   async function loadProducts() {
     $('productGrid').innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:40px;color:#64748b">Loading the collection…</p>';
     const { data, error } = await db.from('vehicles')
-      .select('id,title,category,make,model,year,price,currency,description,image_url,image_urls,status')
+      .select('id,title,category,make,model,year,price,currency,description,image_url,image_urls,status,color_options,is_in_stock')
       .eq('status', 'available').order('created_at', { ascending: false });
     if (error) {
       $('productGrid').innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:40px;color:#dc2626">Could not load listings.</p>';
@@ -967,6 +973,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
           <h3>${esc(p.title)}</h3>
           <div class="meta">${esc([p.year, p.make, p.model].filter(Boolean).join(' · '))}</div>
           <div class="price">${displayPrice(p)}</div>
+          <span class="stock-pill ${p.is_in_stock === false ? 'out' : ''}">${p.is_in_stock === false ? 'Out of stock' : 'In stock'}</span>
           <div class="product-actions">
             <button class="btn outline" data-details="${esc(p.id)}">View details</button>
             <button class="btn primary" data-add="${esc(p.id)}">Add to cart</button>
@@ -992,6 +999,8 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
     if (!p) return;
     const gallery = getGallery(p);
     const main = gallery[0] || '';
+    const colors = Array.isArray(p.color_options) && p.color_options.length ? p.color_options : ['Standard'];
+    const inStock = p.is_in_stock !== false;
     $('detailContent').innerHTML = `
       <div class="detail-layout">
         <div>
@@ -1004,7 +1013,12 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
           <div class="meta">${esc([p.year, p.make, p.model].filter(Boolean).join(' · '))}</div>
           <div class="detail-price">${displayPrice(p)}</div>
           <p>${esc(p.description || 'Contact WORTHINGTON AUTOS for more details.')}</p>
-          <button class="btn primary" style="width:100%;margin-top:16px" id="detailAdd">Add to cart</button>
+          <p class="stock-state ${inStock ? '' : 'out'}">${inStock ? '✓ In stock' : '✕ Out of stock'}</p>
+          <label for="detailColor" style="display:block;margin-top:12px;font-weight:700">Choose colour</label>
+          <select id="detailColor" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;margin-top:6px" ${!inStock ? 'disabled' : ''}>
+            ${colors.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
+          </select>
+          <button class="btn primary" style="width:100%;margin-top:16px" id="detailAdd" ${!inStock ? 'disabled' : ''}>${inStock ? 'Add to cart' : 'Out of stock'}</button>
         </div>
       </div>`;
     if (gallery.length > 1) {
@@ -1019,20 +1033,25 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
         });
       });
     }
-    $('detailAdd').addEventListener('click', () => { addToCart(id); close('detailBackdrop'); showCart(); });
+    $('detailAdd').addEventListener('click', () => {
+      if (p.is_in_stock === false) return;
+      addToCart(id, $('detailColor').value);
+      close('detailBackdrop');
+      showCart();
+    });
     open('detailBackdrop');
   }
 
   // ===== CART =====
-  function addToCart(id) {
+  function addToCart(id, color = 'Standard') {
     const p = products.find(x => x.id === id);
-    if (!p) return;
+    if (!p || p.is_in_stock === false) return;
     if (cart.length && cart[0].currency !== p.currency) {
       alert('Please order products in the same currency.');
       return;
     }
-    const item = cart.find(x => x.id === id);
-    if (item) item.qty++; else cart.push({ ...p, qty: 1 });
+    const item = cart.find(x => x.id === id && x.selected_color === color);
+    if (item) item.qty++; else cart.push({ ...p, selected_color: color, qty: 1 });
     updateCartCount();
   }
   function updateCartCount() { $('cartCount').textContent = cart.reduce((n, x) => n + x.qty, 0); }
@@ -1057,11 +1076,12 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
             <div class="cart-item-info">
               <strong>${esc(x.title)}</strong>
               <div class="cart-item-price">${displayPrice(x)}</div>
+              <small>Colour: ${esc(x.selected_color || 'Standard')}</small>
               <div class="cart-item-controls">
-                <button class="cart-qty-btn" type="button" data-qty-minus="${esc(x.id)}" aria-label="Decrease quantity">−</button>
+                <button class="cart-qty-btn" type="button" data-qty-minus="${cart.indexOf(x)}" aria-label="Decrease quantity">−</button>
                 <span class="cart-qty-value">${x.qty}</span>
-                <button class="cart-qty-btn" type="button" data-qty-plus="${esc(x.id)}" aria-label="Increase quantity">+</button>
-                <button class="cart-remove-btn" type="button" data-remove="${esc(x.id)}">Remove</button>
+                <button class="cart-qty-btn" type="button" data-qty-plus="${cart.indexOf(x)}" aria-label="Increase quantity">+</button>
+                <button class="cart-remove-btn" type="button" data-remove="${cart.indexOf(x)}">Remove</button>
               </div>
               <small>Line total: ${fmt(Number(x.price) * x.qty, x.currency)}</small>
             </div>
@@ -1070,22 +1090,23 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
       <div class="total">Subtotal: ${fmt(cartTotal(), cart[0].currency)}</div>
       <button class="btn primary" style="width:100%" id="checkoutBtn">Continue to checkout</button>`;
     $('cartContent').querySelectorAll('[data-qty-plus]').forEach(b => b.addEventListener('click', () => {
-      const item = cart.find(x => x.id === b.dataset.qtyPlus);
+      const item = cart[Number(b.dataset.qtyPlus)];
       if (item) item.qty++;
       updateCartCount();
       showCart();
     }));
     $('cartContent').querySelectorAll('[data-qty-minus]').forEach(b => b.addEventListener('click', () => {
-      const item = cart.find(x => x.id === b.dataset.qtyMinus);
+      const index = Number(b.dataset.qtyMinus);
+      const item = cart[index];
       if (item) {
         item.qty--;
-        if (item.qty <= 0) cart = cart.filter(x => x.id !== item.id);
+        if (item.qty <= 0) cart.splice(index, 1);
       }
       updateCartCount();
       showCart();
     }));
     $('cartContent').querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => {
-      cart = cart.filter(x => x.id !== b.dataset.remove);
+      cart.splice(Number(b.dataset.remove), 1);
       updateCartCount();
       showCart();
     }));
@@ -1321,6 +1342,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
       user_id: user.id,
       items: cart.map(x => ({
         vehicle_id: x.id, title: x.title, quantity: x.qty,
+        selected_color: x.selected_color || 'Standard',
         unit_price: x.price, currency: x.currency
       })),
       currency: cur,
@@ -1373,7 +1395,8 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
       <div style="display:grid;gap:10px;margin-top:12px">
         ${products.map(p => `
           <div class="cart-line" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <span style="flex:1;min-width:140px">${esc(p.title)}</span>
+            <span style="flex:1;min-width:140px">${esc(p.title)} · <strong style="color:${p.is_in_stock === false ? '#b91c1c' : '#15803d'}">${p.is_in_stock === false ? 'Out of stock' : 'In stock'}</strong></span>
+            <button class="btn outline" type="button" data-toggle-stock="${esc(p.id)}">${p.is_in_stock === false ? 'Mark in stock' : 'Mark out of stock'}</button>
             <button class="btn outline" type="button" data-edit-listing="${esc(p.id)}">Edit</button>
             <button class="btn outline" style="color:#b91c1c;border-color:#fecaca" type="button" data-delete-listing="${esc(p.id)}">Delete</button>
           </div>`).join('')}
@@ -1392,6 +1415,8 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
     $('pModel').value = p.model || '';
     $('pYear').value = p.year || '';
     $('pPrice').value = p.price || '';
+    $('pColors').value = Array.isArray(p.color_options) ? p.color_options.join(', ') : 'Standard';
+    $('pInStock').checked = p.is_in_stock !== false;
     $('pDescription').value = p.description || '';
 
     // Reset file state
@@ -1431,6 +1456,25 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
   }
 
   $('sellerInventory')?.addEventListener('click', async e => {
+    const stockButton = e.target.closest('[data-toggle-stock]');
+    if (stockButton) {
+      const item = products.find(p => p.id === stockButton.dataset.toggleStock);
+      if (!item) return;
+      stockButton.disabled = true;
+      const nextValue = item.is_in_stock === false;
+      const { error } = await db.from('vehicles').update({ is_in_stock: nextValue }).eq('id', item.id);
+      if (error) {
+        $('sellerStatus').textContent = 'Could not update stock status: ' + error.message;
+        $('sellerStatus').className = 'status error';
+      } else {
+        item.is_in_stock = nextValue;
+        renderProducts();
+        renderSellerInventory();
+        $('sellerStatus').textContent = item.title + (nextValue ? ' marked in stock.' : ' marked out of stock.');
+        $('sellerStatus').className = 'status ok';
+      }
+      return;
+    }
     const editButton = e.target.closest('[data-edit-listing]');
     if (editButton) {
       startEditListing(editButton.dataset.editListing);
@@ -1500,6 +1544,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
         galleryUrls.push(url);
       }
 
+      const colors = $('pColors').value.split(',').map(c => c.trim()).filter(Boolean);
       const rec = {
         title: $('pTitle').value.trim(),
         category: $('pCategory').value,
@@ -1511,6 +1556,8 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
         description: $('pDescription').value.trim(),
         image_url: mainUrl,
         image_urls: [mainUrl, ...galleryUrls],
+        color_options: colors.length ? colors : ['Standard'],
+        is_in_stock: $('pInStock').checked,
         status: 'available'
       };
 
