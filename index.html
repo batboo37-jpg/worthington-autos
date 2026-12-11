@@ -1380,16 +1380,16 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     overlayHistory.push(id);
     history.pushState({ ...(history.state || {}), waOverlay: id }, '', location.href);
   }
-  function close(id) {
+  function close(id, replaceCurrent = false) {
     const el = $(id);
     if (!el || !el.classList.contains('open')) return;
-    const top = overlayHistory[overlayHistory.length - 1];
-    if (top === id) {
+    el.classList.remove('open');
+    const index = overlayHistory.lastIndexOf(id);
+    if (index >= 0) overlayHistory.splice(index, 1);
+    if (replaceCurrent) {
+      history.replaceState({ ...(history.state || {}), waOverlay: null }, '', location.href);
+    } else if (index === overlayHistory.length) {
       history.back();
-    } else {
-      el.classList.remove('open');
-      const index = overlayHistory.lastIndexOf(id);
-      if (index >= 0) overlayHistory.splice(index, 1);
     }
   }
   window.addEventListener('popstate', () => {
@@ -1829,7 +1829,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
         const item = cart.find(x => String(x.id) === card.dataset.cartView);
         if (item) {
           // Close the cart overlay first so the product-details dialog is not hidden behind it.
-          close('cartBackdrop');
+          close('cartBackdrop', true);
           showDetails(item.id, item.selected_color || '');
         }
       };
