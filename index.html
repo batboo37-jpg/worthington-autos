@@ -1181,6 +1181,29 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
   .product-actions .btn,.product-actions .card-color { font-size:10px; padding:7px 4px !important; }
 }
 
+
+/* Apply the same 3 / 2 / 4 product rhythm on phones as well. */
+@media (max-width:700px) {
+  #productGrid { grid-template-columns:repeat(12,minmax(0,1fr)) !important; grid-auto-flow:row; gap:8px !important; }
+  #productGrid > .product { grid-column:span 3 !important; min-width:0; }
+  #productGrid > .product:nth-child(9n + 1),
+  #productGrid > .product:nth-child(9n + 2),
+  #productGrid > .product:nth-child(9n + 3) { grid-column:span 4 !important; }
+  #productGrid > .product:nth-child(9n + 4),
+  #productGrid > .product:nth-child(9n + 5) { grid-column:span 6 !important; }
+  #productGrid > .product:nth-child(9n + 6),
+  #productGrid > .product:nth-child(9n + 7),
+  #productGrid > .product:nth-child(9n + 8),
+  #productGrid > .product:nth-child(9n + 9) { grid-column:span 3 !important; }
+  #productGrid > .product .product-info { padding:7px !important; }
+  #productGrid > .product h3 { font-size:11px; overflow-wrap:anywhere; }
+  #productGrid > .product .product-photo { height:clamp(75px,24vw,130px); }
+  #productGrid > .product .product-actions { grid-template-columns:minmax(0,1fr); }
+  #productGrid > .product .product-actions > * { grid-column:1 / -1 !important; grid-row:auto !important; min-width:0; }
+  #productGrid > .product .product-actions .btn,
+  #productGrid > .product .product-actions .card-color { font-size:9px; padding:6px 3px !important; }
+}
+
 </style>
 </head>
 <body>
