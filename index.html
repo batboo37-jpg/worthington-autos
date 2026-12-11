@@ -2172,7 +2172,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     }
     const rows = data || [];
     const average = rows.length ? rows.reduce((sum, r) => sum + Number(r.rating), 0) / rows.length : 0;
-    summary.textContent = rows.length ? rows.length + ' verified account review' + (rows.length === 1 ? '' : 's') : 'No reviews yet — be the first to share your experience.';
+    summary.textContent = rows.length ? rows.length + ' customer review' + (rows.length === 1 ? '' : 's') : 'No reviews yet — be the first to share your experience.';
     averageEl.textContent = rows.length ? average.toFixed(1) + ' / 5 ★' : 'No rating';
     list.innerHTML = rows.length ? rows.map(r => {
       const date = r.created_at ? new Date(r.created_at).toLocaleDateString() : '';
