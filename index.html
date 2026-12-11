@@ -857,6 +857,168 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
   .categories .category { transition: none; }
 }
 
+
+
+/* ===== Checkout, delivery and order pages: refreshed colour theme ===== */
+#checkoutBackdrop .dialog {
+  background: linear-gradient(160deg,#ffffff 0%,#f3f8ff 58%,#f8f5ff 100%);
+  border: 1px solid #dbeafe;
+  box-shadow: 0 28px 80px rgba(15,35,65,.28);
+}
+#checkoutBackdrop .dialog-head {
+  position: sticky; top: -28px; z-index: 4;
+  margin: -28px -28px 20px; padding: 22px 28px 18px;
+  background: linear-gradient(110deg,#102b4e,#174b75 58%,#4c3c83);
+  color: #fff; border-radius: 24px 24px 0 0;
+}
+#checkoutBackdrop .dialog-head h2 { color:#fff; letter-spacing:-.03em; }
+#checkoutBackdrop .dialog-head .close {
+  color:#17324f; background:#fff; border:1px solid rgba(255,255,255,.5);
+}
+#checkoutSummary {
+  margin: 0 0 18px; padding: 14px 16px;
+  border:1px solid #bfdbfe; border-left:5px solid #3b82f6;
+  border-radius:15px; background:linear-gradient(120deg,#eff6ff,#f0f9ff);
+}
+#checkoutSummary .cart-line { border-color:#c7ddf5; }
+#deliveryStep, #paymentStep, #payConfirmStep {
+  border-radius:18px; padding:18px; margin-top:14px;
+}
+#deliveryStep {
+  background:linear-gradient(145deg,#ecfeff 0%,#eff6ff 58%,#f5f3ff 100%);
+  border:1px solid #bae6fd; box-shadow:inset 0 1px 0 #fff;
+}
+#paymentStep {
+  background:linear-gradient(145deg,#f5f3ff 0%,#eef2ff 55%,#eff6ff 100%);
+  border:1px solid #c4b5fd; box-shadow:inset 0 1px 0 #fff;
+}
+#payConfirmStep {
+  background:linear-gradient(145deg,#ecfdf5 0%,#eff6ff 55%,#fffbeb 100%);
+  border:1px solid #a7f3d0;
+}
+#deliveryStep .field label { color:#164e63; }
+#paymentStep h3 { color:#4338ca; }
+#paymentStep .field label { color:#4c1d95; }
+#checkoutBackdrop .field { margin:13px 0; }
+#checkoutBackdrop .field input,
+#checkoutBackdrop .field textarea,
+#checkoutBackdrop .field select {
+  border:1px solid #bfcee2; border-radius:12px; background:rgba(255,255,255,.94);
+  color:#172538; transition:border-color .2s,box-shadow .2s,transform .2s;
+}
+#checkoutBackdrop .field input:focus,
+#checkoutBackdrop .field textarea:focus,
+#checkoutBackdrop .field select:focus {
+  border-color:#6366f1; box-shadow:0 0 0 4px rgba(99,102,241,.14); outline:none;
+}
+#deliveryEstimate {
+  margin-top:9px; padding:10px 12px; border-radius:10px;
+  background:#cffafe; color:#155e75; border:1px solid #a5f3fc; font-weight:600;
+}
+#orderTotals {
+  margin:16px 0; padding:12px 14px; border-radius:14px;
+  background:linear-gradient(120deg,#fff7ed,#fffbeb); border:1px solid #fed7aa;
+}
+#orderTotals .cart-line { border-color:#fcd9b6; }
+#orderTotals .cart-line strong { color:#9a3412; }
+#checkoutBackdrop .total {
+  color:#047857; padding:12px 14px; border-radius:13px;
+  background:linear-gradient(100deg,#d1fae5,#ecfdf5); border:1px solid #a7f3d0;
+}
+#coinOptions .btn {
+  text-align:left; padding:13px 15px; border-radius:12px;
+  background:#fff; border:1px solid #c7d2fe; color:#3730a3;
+}
+#coinOptions .btn:hover, #coinOptions .btn:focus {
+  background:#e0e7ff; border-color:#6366f1; box-shadow:0 0 0 3px rgba(99,102,241,.12);
+}
+#walletInfo {
+  padding:13px 14px; border-radius:12px; background:#fff7ed; color:#9a3412;
+  border:1px solid #fed7aa;
+}
+#checkoutBackdrop #continuePaymentBtn,
+#checkoutBackdrop #placeOrderBtn {
+  background:linear-gradient(100deg,#0f766e,#2563eb 58%,#6d28d9);
+  color:#fff; box-shadow:0 9px 20px rgba(37,99,235,.2);
+}
+#checkoutBackdrop #continuePaymentBtn:hover,
+#checkoutBackdrop #placeOrderBtn:hover {
+  filter:brightness(1.08); transform:translateY(-1px);
+}
+#checkoutBackdrop #backToDeliveryBtn {
+  color:#4338ca; border-color:#a5b4fc; background:#fff;
+}
+#checkoutBackdrop .pay-confirm-header h3 { color:#047857; }
+#checkoutBackdrop .qr-container {
+  background:linear-gradient(140deg,#dcfce7,#eff6ff,#fef3c7);
+  border-color:#a7f3d0;
+}
+#checkoutBackdrop .wallet-box {
+  width:100%; padding:13px; border-radius:12px; background:#fff;
+  border:1px solid #cbd5e1; overflow-wrap:anywhere;
+}
+#checkoutBackdrop .pay-actions { display:grid; grid-template-columns:1fr; gap:9px; }
+#checkoutBackdrop .pay-actions .btn { width:100%; margin:0; }
+#checkoutBackdrop #markPaidBtn {
+  background:linear-gradient(100deg,#047857,#0d9488); color:#fff;
+}
+#checkoutBackdrop .message.error { background:#fee2e2; color:#991b1b; border:1px solid #fecaca; }
+#checkoutBackdrop .message.ok { background:#dcfce7; color:#166534; border:1px solid #bbf7d0; }
+
+/* Customer order details and seller order-management cards */
+#trackOrders {
+  margin-top:28px; padding:22px; border-radius:22px;
+  background:linear-gradient(145deg,#eff6ff,#f5f3ff 58%,#ecfeff);
+  border:1px solid #c7d2fe; box-shadow:var(--shadow);
+}
+#trackOrders h2 { color:#172554; }
+.order-card {
+  position:relative; overflow:hidden; padding:20px; border-radius:18px;
+  border:1px solid #cbd5e1; border-top:4px solid #3b82f6;
+  background:linear-gradient(145deg,#fff 0%,#f8fbff 65%,#faf5ff 100%);
+  box-shadow:0 10px 28px rgba(30,64,175,.09);
+}
+.order-card:nth-of-type(2n) { border-top-color:#8b5cf6; }
+.order-card:nth-of-type(3n) { border-top-color:#0d9488; }
+.order-card h3 { color:#1e3a8a; font-size:17px; }
+.order-card p { margin-top:7px; }
+.order-status {
+  background:#dbeafe; color:#1d4ed8; border:1px solid #bfdbfe;
+  padding:6px 12px; letter-spacing:.01em;
+}
+.order-progress { margin:24px 0 18px; }
+.progress-step::before { background:#dbeafe; }
+.progress-step.done::before { background:linear-gradient(90deg,#0d9488,#3b82f6); }
+.progress-dot { border-color:#93c5fd; }
+.progress-step.done .progress-dot {
+  border-color:#0d9488; background:#0d9488; box-shadow:0 0 0 4px #ccfbf1;
+}
+.progress-step small { color:#64748b; }
+.progress-step.done small { color:#047857; }
+.order-progress-cancelled {
+  background:linear-gradient(100deg,#fee2e2,#fff1f2); color:#b91c1c;
+  border:1px solid #fecaca; border-radius:12px;
+}
+#sellerOrders .seller-order, .seller-order {
+  background:linear-gradient(145deg,#fff,#f8fafc 65%,#f5f3ff);
+  border:1px solid #cbd5e1; border-left:4px solid #8b5cf6;
+  border-radius:17px; box-shadow:0 8px 22px rgba(49,46,129,.07);
+}
+.seller-order h3 { color:#312e81; }
+.seller-order select:focus, .seller-order input:focus {
+  outline:none; border-color:#8b5cf6; box-shadow:0 0 0 3px rgba(139,92,246,.13);
+}
+@media(max-width:600px) {
+  #checkoutBackdrop .dialog { padding:18px; border-radius:20px; }
+  #checkoutBackdrop .dialog-head { top:-18px; margin:-18px -18px 16px; padding:18px; border-radius:20px 20px 0 0; }
+  #deliveryStep, #paymentStep, #payConfirmStep { padding:13px; }
+  #trackOrders { padding:15px; }
+  .order-card { padding:15px; }
+  .order-progress { margin:20px -4px 14px; }
+  .progress-step { padding:0 2px; }
+  .progress-step small { font-size:9px; overflow-wrap:anywhere; }
+}
+
 </style>
 </head>
 <body>
