@@ -739,6 +739,10 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
 #supportContent .support-bubble.from-customer .support-bubble-head strong { color:#bfdbfe; }
 #supportContent .support-bubble.from-service { align-self:flex-end; background:linear-gradient(145deg,#493719,#6b4b16); border:1px solid #d6a744; border-bottom-right-radius:4px; }
 #supportContent .support-bubble.from-service .support-bubble-head strong { color:#ffdf91; }
+#supportContent .support-image { display:block; width:min(100%,360px); max-height:280px; object-fit:contain; margin-top:10px; border-radius:12px; border:1px solid rgba(255,255,255,.18); background:#0b1422; }
+#supportContent .support-image-link { display:block; width:fit-content; max-width:100%; }
+#supportContent .support-attachment-label { display:flex; flex-direction:column; gap:7px; margin-top:12px; color:#dbe5f2; font-size:13px; }
+#supportContent .support-attachment-label input { width:100%; padding:9px; border:1px dashed #b8c5d6; border-radius:10px; background:#fff; color:#132b48; }
 #supportContent .support-empty, #supportContent .support-loading { text-align:center; padding:28px 16px; color:#cbd5e1; }
 #supportContent .support-loading { display:flex; flex-direction:column; align-items:center; gap:9px; }
 #supportContent .support-loading small { color:#94a3b8; }
@@ -2046,7 +2050,9 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
       const fromService=m.sender_role==='seller';
       const label=fromService?'WORTHINGTON AUTOS · CUSTOMER SERVICE':(seller?'CUSTOMER':'YOU');
       const time=m.created_at?new Date(m.created_at).toLocaleString():'';
-      return '<article class="support-bubble '+(fromService?'from-service':'from-customer')+'"><div class="support-bubble-head"><strong>'+label+'</strong><time>'+esc(time)+'</time></div><p>'+esc(m.message)+'</p></article>';
+      const image=m.image_url?'<a class="support-image-link" href="'+esc(m.image_url)+'" target="_blank" rel="noopener"><img class="support-image" src="'+esc(m.image_url)+'" alt="Image attached to customer service message" loading="lazy"></a>':'';
+      const body=m.message?'<p>'+esc(m.message)+'</p>':'';
+      return '<article class="support-bubble '+(fromService?'from-service':'from-customer')+'"><div class="support-bubble-head"><strong>'+label+'</strong><time>'+esc(time)+'</time></div>'+body+image+'</article>';
     }).join('')||'<p class="support-empty">No messages yet. Send a message to start the conversation.</p>';
   }
   function supportScrollUpdate(el,html,forceBottom){
@@ -2072,7 +2078,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     supportRefreshBusy=true;
     const refresh=$('supportRefreshBtn');if(refresh)refresh.disabled=true;
     try{
-      let query=db.from('support_messages').select('id,user_id,sender_role,message,created_at');
+      let query=db.from('support_messages').select('id,user_id,sender_role,message,image_url,created_at');
       if(!seller) query=query.eq('user_id',user.id);
       const {data,error}=await query.order('created_at',{ascending:false}).limit(seller?300:150);
       if(error)throw error;
@@ -2082,9 +2088,9 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
         content.dataset.supportRole=role;
         if(seller){
           const ids=[...new Set(messages.map(m=>m.user_id))];
-          content.innerHTML=ids.map(id=>'<section class="seller-panel" data-support-thread="'+esc(id)+'"><h3>Customer conversation · '+esc(id.slice(0,8))+'</h3><div data-support-history="'+esc(id)+'" style="max-height:230px;overflow:auto"></div><form data-reply-user="'+esc(id)+'" class="field"><label>Reply to this customer</label><textarea name="reply" required maxlength="4000" placeholder="Write your reply…"></textarea><button class="btn primary" style="margin-top:8px">Send reply</button></form></section>').join('')||'<p class="muted">No customer service messages yet.</p>';
+          content.innerHTML=ids.map(id=>'<section class="seller-panel" data-support-thread="'+esc(id)+'"><h3>Customer conversation · '+esc(id.slice(0,8))+'</h3><div data-support-history="'+esc(id)+'" style="max-height:230px;overflow:auto"></div><form data-reply-user="'+esc(id)+'" class="field"><label>Reply to this customer</label><textarea name="reply" maxlength="4000" placeholder="Write your reply…"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send reply</button></form></section>').join('')||'<p class="muted">No customer service messages yet.</p>';
         }else{
-          content.innerHTML='<div id="supportMessageHistory" style="max-height:360px;overflow:auto"></div><form id="customerSupportForm" class="field"><label>Send a message</label><textarea id="customerSupportText" required maxlength="4000" placeholder="How can we help?"></textarea><button class="btn primary" style="margin-top:8px">Send message</button></form>';
+          content.innerHTML='<div id="supportMessageHistory" style="max-height:360px;overflow:auto"></div><form id="customerSupportForm" class="field"><label>Send a message</label><textarea id="customerSupportText" maxlength="4000" placeholder="How can we help?"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send message</button></form>';
         }
       }
       if(seller){
@@ -2118,16 +2124,28 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     e.preventDefault();
     const form=e.target,field=customer?$('customerSupportText'):form.elements.reply;
     const message=field.value.trim(),target=customer?user.id:form.dataset.replyUser;
-    if(!message||supportSending)return;
+    const file=form.elements.attachment?.files?.[0]||null;
+    if((!message&&!file)||supportSending)return;
+    if(file&&(!file.type.startsWith('image/')||file.size>5*1024*1024)){alert('Please choose an image smaller than 5MB.');return;}
     const btn=form.querySelector('button[type="submit"],button:not([type])');
-    supportSending=true;if(btn)btn.disabled=true;
+    supportSending=true;if(btn){btn.disabled=true;btn.textContent='Sending…';}
     try{
-      const {error}=await db.from('support_messages').insert({user_id:target,sender_role:customer?'customer':'seller',message});
+      let imageUrl=null;
+      if(file){
+        const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/avif':'avif'})[file.type];
+        if(!ext)throw new Error('Please use a JPG, PNG, WEBP, GIF or AVIF image.');
+        const filePath='support/'+target+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+        const {error:uploadError}=await db.storage.from('vehicle-images').upload(filePath,file,{contentType:file.type,cacheControl:'3600',upsert:false});
+        if(uploadError)throw uploadError;
+        imageUrl=db.storage.from('vehicle-images').getPublicUrl(filePath).data.publicUrl;
+      }
+      const {error}=await db.from('support_messages').insert({user_id:target,sender_role:customer?'customer':'seller',message,image_url:imageUrl});
       if(error)throw error;
       field.value='';
+      if(form.elements.attachment)form.elements.attachment.value='';
       await loadSupportMessages({initial:false});
     }catch(err){alert('Message could not be sent: '+(err.message||'Please try again.'))}
-    finally{supportSending=false;if(btn)btn.disabled=false}
+    finally{supportSending=false;if(btn){btn.disabled=false;btn.textContent=customer?'Send message':'Send reply';}}
   });
   const orderStages = [
     ['pending_deposit', 'Pending Approval'],
@@ -2221,15 +2239,31 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
         <div><h2>Customer stock requests</h2><p class="muted">Requests for products currently marked out of stock.</p></div>
         <button class="btn outline" type="button" id="closeAvailabilityRequests">Close</button>
       </div>
-      ${(data || []).map(r => `
+      ${(data || []).map(r => {
+        const attended = ['attended_to','attended to','attended'].includes(String(r.status||'').toLowerCase());
+        return `
         <article class="seller-order" style="margin-top:12px">
           <h3>${esc(r.vehicles?.title || 'Product listing')}</h3>
           <p class="muted">${esc(r.vehicles?.category || '')} · Colour requested: <strong>${esc(r.selected_color)}</strong></p>
           <p class="muted">Request date: ${r.created_at ? new Date(r.created_at).toLocaleString() : 'Not recorded'}</p>
           <p class="muted">Customer: ${esc(r.customer_name || 'Customer')} · ${esc(r.customer_email || 'Email unavailable')}</p>
           ${r.customer_note ? '<p>' + esc(r.customer_note) + '</p>' : ''}
-          <span class="order-status">${esc(r.status)}</span>
-        </article>`).join('') || '<p class="muted">No stock requests yet.</p>'}`;
+          <span class="order-status">${attended ? 'Attended to' : 'Pending'}</span>
+          ${attended ? '<span class="status ok" style="display:inline-block;margin-left:8px">Answered</span>' : '<button class="btn primary" type="button" data-attend-request="${esc(r.id)}" style="margin-left:10px">Mark as attended to</button>'}
+        </article>`;
+      }).join('') || '<p class="muted">No stock requests yet.</p>'}`;
+    if(!panel.dataset.requestActions){
+      panel.dataset.requestActions='true';
+      panel.addEventListener('click',async e=>{
+        const button=e.target.closest('[data-attend-request]');
+        if(!button)return;
+        const requestId=button.dataset.attendRequest;
+        button.disabled=true;button.textContent='Updating…';
+        const {error:updateError}=await db.from('availability_requests').update({status:'attended_to'}).eq('id',requestId);
+        if(updateError){alert('Could not update this request: '+updateError.message);button.disabled=false;button.textContent='Mark as attended to';return;}
+        await loadAvailabilityRequests();
+      });
+    }
     $('closeAvailabilityRequests').addEventListener('click', () => { panel.remove(); });
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
