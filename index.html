@@ -2198,6 +2198,22 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
       supportRefreshBusy=false;if(refresh)refresh.disabled=false;
     }
   }
+  $('supportContent').addEventListener('click',async e=>{
+    const select=e.target.closest('[data-select-support-customer]');
+    if(select){activeSupportCustomerId=select.dataset.selectSupportCustomer;await loadSupportMessages({initial:true});return;}
+    const button=e.target.closest('[data-attend-request]');
+    if(!button)return;
+    const requestId=button.dataset.attendRequest;
+    button.disabled=true;button.textContent='Updating…';
+    const {data:requestRow,error:updateError}=await db.from('availability_requests').update({status:'contacted'}).eq('id',requestId).select('id,user_id,vehicles(title)').single();
+    if(updateError){alert('Could not update this request: '+updateError.message);button.disabled=false;button.textContent='Mark as attended to';return;}
+    const vehicleTitle=requestRow?.vehicles?.title||'your requested vehicle';
+    const {error:noticeError}=await db.from('support_messages').insert({user_id:requestRow.user_id,sender_role:'seller',message:'Update: Your stock request for '+vehicleTitle+' has been attended to by WORTHINGTON AUTOS customer service.'});
+    if(noticeError)console.warn('Stock request status was updated, but the customer notification could not be sent:',noticeError.message);
+    activeSupportCustomerId=requestRow.user_id;
+    await loadSupportMessages({initial:true});
+    await refreshSupportUnreadCount();
+  });
   $('supportContent').addEventListener('submit',async e=>{
     const customer=e.target.id==='customerSupportForm',reply=e.target.matches('[data-reply-user]');
     if(!customer&&!reply)return;
