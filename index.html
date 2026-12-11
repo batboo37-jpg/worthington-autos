@@ -1141,13 +1141,19 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
 }
 
  
-/* Varied showroom rhythm: rows naturally fit 3, 2, then 4 products. */
+/* Product rows cycle exactly: 3 cards, 2 cards, then 4 cards. */
 @media (min-width:1101px) {
-  .grid { grid-template-columns:repeat(4,minmax(0,1fr)) !important; grid-auto-flow:row dense; gap:14px; }
-  .grid > .product { grid-column:span 1 !important; }
+  .grid { grid-template-columns:repeat(12,minmax(0,1fr)) !important; grid-auto-flow:row; gap:14px; }
+  .grid > .product { grid-column:span 3 !important; }
+  .grid > .product:nth-child(9n + 1),
   .grid > .product:nth-child(9n + 2),
+  .grid > .product:nth-child(9n + 3) { grid-column:span 4 !important; }
   .grid > .product:nth-child(9n + 4),
-  .grid > .product:nth-child(9n + 5) { grid-column:span 2 !important; }
+  .grid > .product:nth-child(9n + 5) { grid-column:span 6 !important; }
+  .grid > .product:nth-child(9n + 6),
+  .grid > .product:nth-child(9n + 7),
+  .grid > .product:nth-child(9n + 8),
+  .grid > .product:nth-child(9n + 9) { grid-column:span 3 !important; }
 }
 @media (min-width:701px) and (max-width:1100px) {
   .grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:12px; }
@@ -1216,7 +1222,6 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
   <a href="#" id="sideSellerOrders" class="hidden">▤ <span>Order management</span></a>
   <a href="#" id="sideAvailabilityRequests" class="hidden">✉ <span>Stock requests</span></a>
   <a href="#about">◈ <span>About us</span></a>
-  <a href="#contact">✉ <span>Contact & support</span></a>
   <a href="#" id="sideCustomerService">✉ <span>Customer service</span></a>
   <a href="#" id="sideAccountLink">♙ <span>Log in / Sign up</span></a>
   <a href="#" id="sideLogoutLink" class="hidden">↪ <span>Log out</span></a>
