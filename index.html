@@ -1274,6 +1274,22 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
   #productGrid > .product .product-photo { height:180px; }
 }
 
+
+/* Make incomplete final rows stretch fully instead of leaving a blank space. */
+#productGrid > .product { width:100%; min-width:0; }
+#productGrid > .product:nth-child(6n + 1):nth-last-child(1),
+#productGrid > .product:nth-child(6n + 2):nth-last-child(1),
+#productGrid > .product:nth-child(6n + 3):nth-last-child(1),
+#productGrid > .product:nth-child(6n + 4):nth-last-child(1),
+#productGrid > .product:nth-child(6n + 5):nth-last-child(1) { grid-column:span 12 !important; }
+#productGrid > .product:nth-child(6n + 1):nth-last-child(2),
+#productGrid > .product:nth-child(6n + 2):nth-last-child(1),
+#productGrid > .product:nth-child(6n + 4):nth-last-child(2),
+#productGrid > .product:nth-child(6n + 5):nth-last-child(1) { grid-column:span 6 !important; }
+#productGrid > .product:nth-child(6n + 1):nth-last-child(3),
+#productGrid > .product:nth-child(6n + 2):nth-last-child(2),
+#productGrid > .product:nth-child(6n + 3):nth-last-child(1) { grid-column:span 4 !important; }
+
 </style>
 </head>
 <body>
