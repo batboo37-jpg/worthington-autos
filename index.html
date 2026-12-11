@@ -969,9 +969,10 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
           <h3>${esc(p.title)}</h3>
           <div class="meta">${esc([p.year, p.make, p.model].filter(Boolean).join(' · '))}</div>
           <div class="price">${displayPrice(p)}</div>
+          <div class="meta">${Number(p.stock_quantity) > 0 ? "In stock: " + Number(p.stock_quantity) : "Out of stock"}</div>
           <div class="product-actions">
             <button class="btn outline" data-details="${esc(p.id)}">View details</button>
-            <button class="btn primary" data-add="${esc(p.id)}">Add to cart</button>
+            <button class="btn primary" data-details="${esc(p.id)}">Choose options</button>
           </div>
         </div>
       </article>`;
@@ -981,12 +982,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
   $('productGrid').addEventListener('click', e => {
     const detail = e.target.closest('[data-details]');
     if (detail) { showDetails(detail.dataset.details); return; }
-    const add = e.target.closest('[data-add]');
-    if (add) {
-      addToCart(add.dataset.add);
-      add.textContent = 'Added';
-      setTimeout(() => { if (add.isConnected) add.textContent = 'Add to cart'; }, 800);
-    }
+
   });
 
   function showDetails(id) {
