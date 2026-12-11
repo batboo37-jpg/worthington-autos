@@ -147,6 +147,7 @@ main { max-width: 1400px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 40px) 8
 /* Sections */
 .section-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin: 40px 0 20px; }
 .section-head h2 { font-size: clamp(22px, 2.6vw, 28px); letter-spacing: -0.03em; font-weight: 800; }
+#listingTitle { scroll-margin-top: 105px; }
 .section-head p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
 
 /* Categories */
@@ -1821,6 +1822,10 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     category = b.dataset.category;
     document.querySelectorAll('.category').forEach(x => x.classList.toggle('active', x === b));
     renderProducts();
+    // Move directly to the filtered listings after a category is selected.
+    requestAnimationFrame(() => {
+      $('listingTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   });
   $('searchForm').addEventListener('submit', e => {
     e.preventDefault();
