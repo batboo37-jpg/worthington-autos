@@ -2173,13 +2173,32 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     supportRefreshBusy=true;
     const refresh=$('supportRefreshBtn');if(refresh)refresh.disabled=true;
     try{
-      let query=db.from('support_messages').select('id,user_id,sender_role,message,image_url,created_at,read_at');
-      if(!seller) query=query.eq('user_id',user.id);
-      const {data,error}=await query.order('created_at',{ascending:false}).limit(seller?300:150);
-      if(error)throw error;
-      const messages=(data||[]).reverse();
+      let messages=[], sellerMessageRows=[];
+      if(seller){
+        // The inbox initially retrieves metadata only, never message bodies.
+        // Full message content is requested only after the seller selects a customer.
+        const {data:metadata,error:metadataError}=await db.from('support_messages')
+          .select('id,user_id,sender_role,created_at,read_at')
+          .order('created_at',{ascending:false}).limit(300);
+        if(metadataError)throw metadataError;
+        sellerMessageRows=(metadata||[]).reverse();
+        if(activeSupportCustomerId){
+          const {data:selectedData,error:selectedError}=await db.from('support_messages')
+            .select('id,user_id,sender_role,message,image_url,created_at,read_at')
+            .eq('user_id',activeSupportCustomerId)
+            .order('created_at',{ascending:false}).limit(150);
+          if(selectedError)throw selectedError;
+          messages=(selectedData||[]).reverse();
+        }
+      }else{
+        const {data,error}=await db.from('support_messages').select('id,user_id,sender_role,message,image_url,created_at,read_at')
+          .eq('user_id',user.id).order('created_at',{ascending:false}).limit(150);
+        if(error)throw error;
+        messages=(data||[]).reverse();
+      }
       const incomingRole=seller?'customer':'seller';
-      const unreadIds=messages.filter(m=>m.sender_role===incomingRole&&!m.read_at&&(!seller||m.user_id===activeSupportCustomerId)).map(m=>m.id);
+      const unreadSource=seller?sellerMessageRows:messages;
+      const unreadIds=unreadSource.filter(m=>m.sender_role===incomingRole&&!m.read_at&&(!seller||m.user_id===activeSupportCustomerId)).map(m=>m.id);
       if(unreadIds.length){
         const {error:readError}=await db.from('support_messages').update({read_at:new Date().toISOString()}).in('id',unreadIds);
         if(readError)console.warn('Could not mark support messages as read:',readError.message);
@@ -2203,14 +2222,14 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
         if(stockError)throw stockError;
         const customers=new Map();
         (stockRequests||[]).forEach(r=>{if(!customers.has(r.user_id))customers.set(r.user_id,{id:r.user_id,name:r.customer_name||('Customer '+r.user_id.slice(0,8)),email:r.customer_email||'',latest:r.created_at,unread:0});});
-        messages.forEach(m=>{if(!customers.has(m.user_id))customers.set(m.user_id,{id:m.user_id,name:'Customer '+m.user_id.slice(0,8),email:'',latest:m.created_at,unread:0});if(!customers.get(m.user_id).latest||new Date(m.created_at)>new Date(customers.get(m.user_id).latest))customers.get(m.user_id).latest=m.created_at;if(m.sender_role==='customer'&&!m.read_at)customers.get(m.user_id).unread++;});
+        sellerMessageRows.forEach(m=>{if(!customers.has(m.user_id))customers.set(m.user_id,{id:m.user_id,name:'Customer '+m.user_id.slice(0,8),email:'',latest:m.created_at,unread:0});if(!customers.get(m.user_id).latest||new Date(m.created_at)>new Date(customers.get(m.user_id).latest))customers.get(m.user_id).latest=m.created_at;if(m.sender_role==='customer'&&!m.read_at)customers.get(m.user_id).unread++;});
         const customerRows=[...customers.values()].sort((a,b)=>new Date(b.latest||0)-new Date(a.latest||0));
         if(activeSupportCustomerId&&!customers.has(activeSupportCustomerId))activeSupportCustomerId=null;
         const list=$('sellerSupportCustomerList'),active=$('sellerSupportActiveConversation');
         if(list)list.innerHTML=customerRows.map(c=>'<button type="button" data-select-support-customer="'+esc(c.id)+'" class="btn outline" style="display:block;width:100%;text-align:left;margin:0 0 8px;white-space:normal;border-color:'+(c.id===activeSupportCustomerId?'#d8ad62':'#e2e8f0')+'"><strong>'+esc(c.name)+'</strong>'+(c.unread?'<small style="display:block;color:#b45309;margin-top:3px">'+c.unread+' new message'+(c.unread===1?'':'s')+'</small>':'')+'</button>').join('')||'<p class="muted">No customers have contacted customer service yet.</p>';
         if(active){
           const selectedRequests=(stockRequests||[]).filter(r=>r.user_id===activeSupportCustomerId);
-          const selectedMessages=messages.filter(m=>m.user_id===activeSupportCustomerId);
+          const selectedMessages=messages;
           const selectedCustomer=customers.get(activeSupportCustomerId);
           active.innerHTML=activeSupportCustomerId?'<h3 style="margin:0 0 10px">Conversation · '+esc(selectedCustomer?.name||activeSupportCustomerId.slice(0,8))+'</h3><div id="sellerSelectedStockRequests">'+selectedRequests.map(r=>{const attended=r.status==='contacted';return '<article class="seller-order" style="margin:0 0 10px;padding:12px"><strong>Stock request · '+(attended?'Attended to':'Pending')+'</strong><p class="muted">'+esc(r.vehicles?.title||'Requested vehicle')+' · '+esc(r.selected_color||'Standard')+'</p>'+(r.customer_note?'<p class="muted">'+esc(r.customer_note)+'</p>':'')+(attended?'<span class="status ok">Attended to</span>':'<button class="btn primary" type="button" data-attend-request="'+esc(r.id)+'">Mark as attended to</button>')+'</article>';}).join('')+'</div><div id="sellerSelectedSupportHistory" style="max-height:300px;overflow:auto">'+supportHistoryMarkup(selectedMessages,true)+'</div><form data-reply-user="'+esc(activeSupportCustomerId)+'" class="field"><label>Reply to this customer</label><textarea name="reply" maxlength="4000" placeholder="Write your reply…"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send reply</button></form>':'<p class="muted">Choose a customer to open the conversation.</p>';
         }
