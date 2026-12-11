@@ -1921,7 +1921,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
           <h3>${esc(p.title)}</h3>
           <div class="meta">${esc([p.year, p.make, p.model].filter(Boolean).join(' · '))}</div>
           <div class="price">${displayPrice(p)}</div>
-          <button class="product-rating" type="button" data-details="${esc(p.id)}" aria-label="${stats.count ? stats.average.toFixed(1) + ' out of 5 from ' + stats.count + ' reviews' : 'No reviews yet. Open product details to review'}"><span class="rating-stars">${'★'.repeat(Math.round(stats.average))}${'☆'.repeat(5-Math.round(stats.average))}</span><span>${stats.count ? stats.average.toFixed(1) + ' · ' + stats.count + ' review' + (stats.count===1?'':'s') : 'Be the first to review'}</span></button>
+          <button class="product-rating" type="button" data-details="${esc(p.id)}" aria-label="${stats.count ? stats.average.toFixed(1) + ' out of 5 from ' + stats.count + ' reviews' : 'No ratings yet'}"><span class="rating-stars">${'★'.repeat(Math.round(stats.average))}${'☆'.repeat(5-Math.round(stats.average))}</span><span>${stats.count ? stats.average.toFixed(1) + ' · ' + stats.count + ' review' + (stats.count===1?'':'s') : '0 reviews'}</span></button>
           <span class="stock-pill ${p.is_in_stock === false ? 'out' : ''}">${p.is_in_stock === false ? 'Out of stock' : 'In stock'}</span>
           <div class="product-actions">
             <button class="btn details-btn" data-details="${esc(p.id)}">View details</button>
@@ -2172,12 +2172,12 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     }
     const rows = data || [];
     const average = rows.length ? rows.reduce((sum, r) => sum + Number(r.rating), 0) / rows.length : 0;
-    summary.textContent = rows.length ? rows.length + ' customer review' + (rows.length === 1 ? '' : 's') : 'No reviews yet — be the first to share your experience.';
+    summary.textContent = rows.length + ' customer review' + (rows.length === 1 ? '' : 's');
     averageEl.textContent = rows.length ? average.toFixed(1) + ' / 5 ★' : 'No rating';
     list.innerHTML = rows.length ? rows.map(r => {
       const date = r.created_at ? new Date(r.created_at).toLocaleDateString() : '';
       return '<article class="review-item"><div class="review-item-top"><span class="rating-stars" aria-label="' + Number(r.rating) + ' out of 5 stars">' + '★'.repeat(Number(r.rating)) + '☆'.repeat(5-Number(r.rating)) + '</span><time>' + esc(date) + '</time></div><p>' + esc(r.comment) + '</p>' + (user?.id === r.user_id ? '<small class="review-own">Your review · you can update it below</small>' : '') + '</article>';
-    }).join('') : '<p class="muted review-empty">No customer reviews have been submitted for this product yet.</p>';
+    }).join('') : '';
     const own = rows.find(r => user?.id && r.user_id === user.id);
     if (!user) {
       formWrap.innerHTML = '<div class="review-signin"><p>Have you viewed or purchased this vehicle? Sign in to leave an honest rating and comment.</p><button class="btn outline" type="button" id="reviewLoginBtn">Log in to review</button></div>';
