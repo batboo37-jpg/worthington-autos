@@ -1680,17 +1680,25 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     const password = $('newPassword').value;
     if (password.length < 8) { authMessage('Your new password must be at least 8 characters.', 'error'); return; }
     btn.disabled = true;
-    btn.textContent = 'Updating password…';
+    btn.textContent = 'Saving password…';
     try {
-      const { error } = await db.auth.updateUser({ password });
+      // A reset link must establish a valid recovery session before a password can be changed.
+      const { data: sessionData, error: sessionError } = await db.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!sessionData.session) throw new Error('Your password-reset link is missing, expired, or already used. Request a fresh reset email and open its newest link in this browser.');
+      const { data, error } = await db.auth.updateUser({ password });
       if (error) throw error;
+      if (!data?.user) throw new Error('Supabase did not confirm the password update. Please try again with a fresh reset link.');
       $('newPassword').value = '';
       $('recoveryForm').classList.add('hidden');
       $('authForm').classList.remove('hidden');
       setAuthMode('login');
-      authMessage('Password updated successfully. You can now log in with your new password.', 'ok');
+      authMessage('Password saved successfully. You can now log in using your new password.', 'ok');
+      await db.auth.signOut({ scope: 'local' });
+      user = null;
+      $('accountBtn').textContent = 'Log in';
     } catch (err) {
-      authMessage(err.message || 'Could not update password. Please reopen the latest reset email link.', 'error');
+      authMessage(err.message || 'Password was not saved. Request a fresh reset email and try again.', 'error');
     } finally {
       btn.disabled = false;
       btn.textContent = 'Save new password';
@@ -2455,14 +2463,19 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
 
   $('year').textContent = new Date().getFullYear();
 
+  function showPasswordRecoveryForm() {
+    openAuth('login');
+    $('authTitle').textContent = 'Choose a new password';
+    $('authForm').classList.add('hidden');
+    $('forgotPasswordBtn').classList.add('hidden');
+    $('recoveryForm').classList.remove('hidden');
+    $('newPassword').focus();
+  }
+
   db.auth.onAuthStateChange((event, session) => {
     user = session?.user || null;
     if (event === 'PASSWORD_RECOVERY') {
-      openAuth('login');
-      $('authTitle').textContent = 'Choose a new password';
-      $('authForm').classList.add('hidden');
-      $('forgotPasswordBtn').classList.add('hidden');
-      $('recoveryForm').classList.remove('hidden');
+      showPasswordRecoveryForm();
     }
     $('accountBtn').textContent = user ? 'Log out' : 'Log in';
     $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
@@ -2477,8 +2490,14 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     else $('trackOrders').classList.add('hidden');
   });
 
-  db.auth.getSession().then(({ data }) => {
-    user = data.session?.user || null;
+  db.auth.getSession().then(({ data, error }) => {
+    if (error) console.warn('Could not restore authentication session:', error.message);
+    user = data?.session?.user || null;
+    // Some browsers restore the recovery session after the initial auth event.
+    // The redirect flag lets us reveal the form once that session is available.
+    if (new URLSearchParams(location.search).get('reset-password') === '1' && data?.session) {
+      showPasswordRecoveryForm();
+    }
     $('accountBtn').textContent = user ? 'Log out' : 'Log in';
     $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideSellerOrders').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
