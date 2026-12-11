@@ -576,7 +576,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
         <div class="upload-box" id="mainUploadBox">
           <div class="upload-label">📷 Tap to choose main photo</div>
           <div class="upload-hint">From gallery or camera (max 5MB)</div>
-          <input type="file" id="pMainFile" accept="image/*" capture="environment">
+          <input type="file" id="pMainFile" accept="image/*">
         </div>
         <div class="preview-row" id="mainPreview"></div>
       </div>
@@ -1313,9 +1313,10 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
       <strong>Your published listings</strong>
       <div style="display:grid;gap:10px;margin-top:12px">
         ${products.map(p => `
-          <div class="cart-line">
-            <span>${esc(p.title)}</span>
+          <div class="cart-line" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span style="flex:1;min-width:140px">${esc(p.title)}</span>
             <button class="btn outline" type="button" data-edit-listing="${esc(p.id)}">Edit</button>
+            <button class="btn outline" style="color:#b91c1c;border-color:#fecaca" type="button" data-delete-listing="${esc(p.id)}">Delete</button>
           </div>`).join('')}
       </div>`;
   }
@@ -1370,9 +1371,37 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
     $('sellerPanel').scrollIntoView({ behavior: 'smooth' });
   }
 
-  $('sellerInventory')?.addEventListener('click', e => {
-    const b = e.target.closest('[data-edit-listing]');
-    if (b) startEditListing(b.dataset.editListing);
+  $('sellerInventory')?.addEventListener('click', async e => {
+    const editButton = e.target.closest('[data-edit-listing]');
+    if (editButton) {
+      startEditListing(editButton.dataset.editListing);
+      return;
+    }
+
+    const deleteButton = e.target.closest('[data-delete-listing]');
+    if (!deleteButton) return;
+    const id = deleteButton.dataset.deleteListing;
+    const item = products.find(p => p.id === id);
+    if (!item) return;
+    if (!confirm(`Delete "${item.title}" permanently? This removes the vehicle from the website.`)) return;
+
+    deleteButton.disabled = true;
+    const status = $('sellerStatus');
+    status.textContent = 'Deleting listing…';
+    status.className = 'status';
+    try {
+      const { error } = await db.from('vehicles').delete().eq('id', id);
+      if (error) throw error;
+      if (editingId === id) $('cancelEditBtn').click();
+      status.textContent = 'Listing deleted.';
+      status.className = 'status ok';
+      await loadProducts();
+    } catch (err) {
+      console.error(err);
+      status.textContent = err.message || 'Could not delete listing.';
+      status.className = 'status error';
+      deleteButton.disabled = false;
+    }
   });
 
   $('cancelEditBtn')?.addEventListener('click', () => {
