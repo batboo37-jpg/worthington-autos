@@ -2100,7 +2100,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
           let history=content.querySelector('[data-support-history="'+CSS.escape(id)+'"]');
           if(!history){
             const section=document.createElement('section');section.className='seller-panel';section.dataset.supportThread=id;
-            section.innerHTML='<h3>Customer conversation · '+esc(id.slice(0,8))+'</h3><div data-support-history="'+esc(id)+'" style="max-height:230px;overflow:auto"></div><form data-reply-user="'+esc(id)+'" class="field"><label>Reply to this customer</label><textarea name="reply" required maxlength="4000" placeholder="Write your reply…"></textarea><button class="btn primary" style="margin-top:8px">Send reply</button></form>';
+            section.innerHTML='<h3>Customer conversation · '+esc(id.slice(0,8))+'</h3><div data-support-history="'+esc(id)+'" style="max-height:230px;overflow:auto"></div><form data-reply-user="'+esc(id)+'" class="field"><label>Reply to this customer</label><textarea name="reply" maxlength="4000" placeholder="Write your reply…"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send reply</button></form>';
             content.appendChild(section);history=section.querySelector('[data-support-history]');
           }
           supportScrollUpdate(history,supportHistoryMarkup(items,true),initial);
