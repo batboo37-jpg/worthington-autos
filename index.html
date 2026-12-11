@@ -1213,6 +1213,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     const add = e.target.closest('[data-add]');
     if (add) {
       const color = add.closest('.product')?.querySelector('[data-card-color]')?.value || '';
+      if (!user) { requireAccount('Please log in or create an account before adding items to your cart.'); return; }
       if (!color) { alert('Please choose a colour first.'); return; }
       addToCart(add.dataset.add, color);
       showCart();
@@ -1264,6 +1265,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     }
     $('detailColor').addEventListener('change', () => { $('detailAdd').disabled = !$('detailColor').value; });
     $('detailAdd').addEventListener('click', async () => {
+      if (!user) { requireAccount(inStock ? 'Please log in or create an account before adding items to your cart.' : 'Please log in or create an account to request this item.'); return; }
       if (!$('detailColor').value) { alert('Please choose a colour first.'); return; }
       if (!inStock) {
         if (!user) { openAuth('login'); return; }
@@ -1332,6 +1334,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
   function cartTotal() { return cart.reduce((n, x) => n + Number(x.price) * x.qty, 0); }
 
   function showCart() {
+    if (!requireAccount('Please log in or create an account to view and manage your cart.')) return;
     if (!cart.length) {
       $('cartContent').innerHTML = '<p class="muted" style="text-align:center;padding:20px">Your cart is empty.</p>';
       open('cartBackdrop');
@@ -1416,6 +1419,13 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     $('resendConfirmBtn').classList.add('hidden');
   }
   function openAuth(mode) { setAuthMode(mode); open('authBackdrop'); }
+  function requireAccount(message) {
+    if (user) return true;
+    openAuth('login');
+    $('authTitle').textContent = 'Account required';
+    authMessage(message + ' You can use the tabs below to log in or create a new account.', 'error');
+    return false;
+  }
 
   async function handleAccountAction() {
     if (!user) { openAuth('login'); return; }
@@ -1436,6 +1446,14 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
       btn.disabled = false;
     }
   }
+  $('sideTrackLink').addEventListener('click', e => {
+    if (!user) {
+      e.preventDefault();
+      $('sideMenu').classList.remove('open');
+      $('sideOverlay').classList.remove('open');
+      requireAccount('Please log in or create an account to track your orders.');
+    }
+  });
   $('sideSellerOrders').addEventListener('click', async e => {
     e.preventDefault();
     $('sideMenu').classList.remove('open');
@@ -1910,7 +1928,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     if(forceBottom||wasNearBottom)el.scrollTop=el.scrollHeight;else el.scrollTop=Math.min(oldTop,el.scrollHeight-el.clientHeight);
   }
   async function openSupport(){
-    if(!user){openAuth('login');authMessage('Please log in to contact customer service.','error');return}
+    if(!user){requireAccount('Please log in or create an account to contact customer service.');return}
     open('supportBackdrop');
     await loadSupportMessages({initial:true});
   }
