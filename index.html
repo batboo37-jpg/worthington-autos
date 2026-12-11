@@ -1335,6 +1335,38 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
 #productGrid>.product-row>.product:not(:last-child){border-right-color:#d8ad62!important;}
 #productGrid>.product-row+.product-row{border-top:1px solid rgba(216,173,98,.45)!important;padding-top:8px!important;}
 </style>
+
+<style id="worthington-motion-effects">
+/* Polished motion layer: energetic, restrained, and accessible. */
+@keyframes wa-rise-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes wa-soft-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes wa-gold-glint{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes wa-pulse-glow{0%,100%{box-shadow:0 0 0 0 rgba(216,173,98,0)}50%{box-shadow:0 0 0 5px rgba(216,173,98,.10)}}
+@keyframes wa-track-drift{from{transform:translateX(0)}to{transform:translateX(-12px)}}
+.hero{position:relative;isolation:isolate;overflow:hidden;animation:wa-rise-in .75s cubic-bezier(.2,.7,.2,1) both}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(110deg,transparent 25%,rgba(216,173,98,.10) 48%,transparent 68%);background-size:220% 100%;animation:wa-gold-glint 9s linear infinite}
+.header-motion{overflow:hidden}
+.header-motion-card{animation:wa-soft-float 4.5s ease-in-out infinite}
+.header-motion-card:nth-child(2n){animation-delay:-1.5s}
+.header-motion-card:nth-child(3n){animation-delay:-3s}
+.topbar{animation:wa-rise-in .55s ease-out both}
+#productGrid>.product-row>.product{animation:wa-rise-in .55s cubic-bezier(.2,.7,.2,1) both;transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
+#productGrid>.product-row>.product:nth-child(2){animation-delay:.07s}
+#productGrid>.product-row>.product:nth-child(3){animation-delay:.14s}
+#productGrid>.product-row>.product:hover{transform:translateY(-6px);box-shadow:0 14px 30px rgba(12,24,42,.16),0 0 0 1px rgba(216,173,98,.25)!important}
+#productGrid .product .product-photo img{transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+#productGrid .product:hover .product-photo img{transform:scale(1.045)}
+.btn,button{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.btn:hover,button:hover{filter:brightness(1.045)}
+.btn.primary:hover,.btn.outline:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(12,24,42,.16)}
+.btn:active,button:active{transform:translateY(1px) scale(.985)}
+.hero-mark{animation:wa-pulse-glow 4s ease-in-out infinite}
+a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
 </head>
 <body>
 <header class="topbar">
