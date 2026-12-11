@@ -1002,7 +1002,9 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
           <div class="meta">${esc([p.year, p.make, p.model].filter(Boolean).join(' · '))}</div>
           <div class="detail-price">${displayPrice(p)}</div>
           <p>${esc(p.description || 'Contact WORTHINGTON AUTOS for more details.')}</p>
-          <button class="btn primary" style="width:100%;margin-top:16px" id="detailAdd">Add to cart</button>
+          <p class="meta"><strong>${Number(p.stock_quantity) > 0 ? "Available in stock: " + Number(p.stock_quantity) : "Currently out of stock"}</strong></p>
+          <div class="field" style="margin-top:12px"><label for="detailColor">Select colour *</label><select id="detailColor" ${Number(p.stock_quantity) > 0 ? "required" : "disabled"}>${(Array.isArray(p.color_options) && p.color_options.length ? p.color_options : ["Standard"]).map(c => '<option value="${esc(c)}">${esc(c)}</option>').join('')}</select></div>
+          <button class="btn primary" style="width:100%;margin-top:16px" id="detailAdd" ${Number(p.stock_quantity) > 0 ? "" : "disabled"}>${Number(p.stock_quantity) > 0 ? "Add to cart" : "Out of stock"}</button>
         </div>
       </div>`;
     if (gallery.length > 1) {
@@ -1017,21 +1019,23 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
         });
       });
     }
-    $('detailAdd').addEventListener('click', () => { addToCart(id); close('detailBackdrop'); showCart(); });
+    $('detailAdd').addEventListener('click', () => { const color = $('detailColor').value; if (color && addToCart(id, color)) { close('detailBackdrop'); showCart(); } });
     open('detailBackdrop');
   }
 
   // ===== CART =====
-  function addToCart(id) {
+  function addToCart(id, color) {
     const p = products.find(x => x.id === id);
-    if (!p) return;
-    if (cart.length && cart[0].currency !== p.currency) {
-      alert('Please order products in the same currency.');
-      return;
-    }
-    const item = cart.find(x => x.id === id);
-    if (item) item.qty++; else cart.push({ ...p, qty: 1 });
+    if (!p) return false;
+    const stock = Math.max(0, Number(p.stock_quantity) || 0);
+    if (stock < 1) { alert('This product is currently out of stock.'); return false; }
+    if (cart.length && cart[0].currency !== p.currency) { alert('Please order products in the same currency.'); return false; }
+    const item = cart.find(x => x.id === id && x.selected_color === color);
+    const totalForProduct = cart.filter(x => x.id === id).reduce((n, x) => n + x.qty, 0);
+    if (totalForProduct >= stock) { alert('You have reached the available stock for this product.'); return false; }
+    if (item) item.qty++; else cart.push({ ...p, qty: 1, selected_color: color });
     updateCartCount();
+    return true;
   }
   function updateCartCount() { $('cartCount').textContent = cart.reduce((n, x) => n + x.qty, 0); }
   function cartTotal() { return cart.reduce((n, x) => n + Number(x.price) * x.qty, 0); }
