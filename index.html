@@ -1373,6 +1373,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
   // Each dialog adds one same-page history entry; Back closes the top dialog
   // before the browser leaves the current page.
   const overlayHistory = [];
+  let ignoreNextOverlayPop = false;
   function open(id) {
     const el = $(id);
     if (!el || el.classList.contains('open')) return;
@@ -1389,10 +1390,15 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     if (replaceCurrent) {
       history.replaceState({ ...(history.state || {}), waOverlay: null }, '', location.href);
     } else if (index === overlayHistory.length) {
+      ignoreNextOverlayPop = true;
       history.back();
     }
   }
   window.addEventListener('popstate', () => {
+    if (ignoreNextOverlayPop) {
+      ignoreNextOverlayPop = false;
+      return;
+    }
     const id = overlayHistory.pop();
     if (id) $(id)?.classList.remove('open');
   });
