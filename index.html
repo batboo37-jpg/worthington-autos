@@ -1327,6 +1327,13 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
 #productGrid .product .product-actions{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important;margin-top:auto!important;}
 #productGrid .product .product-actions>*{width:100%!important;min-width:0!important;min-height:32px!important;font-size:clamp(9px,1.1vw,13px)!important;padding:7px 5px!important;}
 @media(max-width:700px){#productGrid,#productGrid>.product-row{gap:6px!important;}#productGrid .product-photo{height:clamp(105px,31vw,175px)!important;}#productGrid .product-info{padding:6px!important;}#productGrid .product h3{font-size:clamp(10px,2.8vw,13px)!important;}#productGrid .product .price{font-size:clamp(12px,3.4vw,17px)!important;}#productGrid .product .product-actions{gap:4px!important;}#productGrid .product .product-actions>*{font-size:9px!important;min-height:29px!important;padding:6px 3px!important;}}
+
+
+/* Gold dividers clearly separate every product card and product row. */
+#productGrid>.product-row{border-bottom:2px solid #d8ad62!important;padding-bottom:8px!important;}
+#productGrid>.product-row>.product{border:2px solid #d8ad62!important;box-shadow:0 2px 10px rgba(216,173,98,.12)!important;}
+#productGrid>.product-row>.product:not(:last-child){border-right-color:#d8ad62!important;}
+#productGrid>.product-row+.product-row{border-top:1px solid rgba(216,173,98,.45)!important;padding-top:8px!important;}
 </style>
 </head>
 <body>
