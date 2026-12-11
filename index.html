@@ -1334,7 +1334,7 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
 #productGrid>.product-row>.product{border:2px solid #d8ad62!important;box-shadow:0 2px 10px rgba(216,173,98,.12)!important;}
 #productGrid>.product-row>.product:not(:last-child){border-right-color:#d8ad62!important;}
 #productGrid>.product-row+.product-row{border-top:1px solid rgba(216,173,98,.45)!important;padding-top:8px!important;}
-</style>
+\nbody.account-view main>:not(#accountPanel){display:none!important}\nbody.account-view #accountPanel{display:block!important}\n</style>
 
 <style id="worthington-motion-effects">
 /* Polished motion layer: energetic, restrained, and accessible. */
@@ -1563,7 +1563,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     <div class="cart-line"><span>Email address</span><strong id="accountEmail">—</strong></div>
     <div class="cart-line"><span>Account type</span><strong id="accountType">Customer</strong></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
-      <button class="btn outline" id="accountTrackOrders" type="button">Track my orders</button>
+      <button class="btn outline" id="accountTrackOrders" type="button">Track my orders</button>\n      <button class="btn outline" id="accountBackToShop" type="button">Back to marketplace</button>
       <button class="btn outline" id="accountLogout" type="button">Log out</button>
     </div>
   </section>
@@ -2438,7 +2438,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     $('sideOverlay').classList.remove('open');
     openAccountPanel();
   });
-  $('accountTrackOrders')?.addEventListener('click', () => $('trackOrders')?.scrollIntoView({behavior:'smooth',block:'start'}));
+  $('accountTrackOrders')?.addEventListener('click', () => { document.body.classList.remove('account-view'); $('trackOrders')?.scrollIntoView({behavior:'smooth',block:'start'}); });\n  $('accountBackToShop')?.addEventListener('click', () => { document.body.classList.remove('account-view'); $('accountPanel').classList.add('hidden'); $('home')?.scrollIntoView({behavior:'smooth',block:'start'}); });
   $('accountLogout')?.addEventListener('click', handleAccountAction);
   $('sideLogoutLink').addEventListener('click', e => {
     e.preventDefault();
