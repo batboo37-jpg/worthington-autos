@@ -1366,6 +1366,9 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
   });
 
   function showDetails(id, selectedColor = '') {
+    // Rebuild the lightbox for each selected product so its controls always use that product's gallery.
+    $('photoLightbox')?.remove();
+    document.body.style.overflow = '';
     const p = products.find(x => x.id === id);
     if (!p) return;
     const gallery = getGallery(p);
@@ -1441,7 +1444,9 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     const openPhotoLightbox = index => {
       if (!gallery.length) return;
       showLightboxPhoto(index);
-      ensurePhotoLightbox().classList.add('open');
+      const box = ensurePhotoLightbox();
+      box.classList.add('open');
+      box.focus();
       document.body.style.overflow = 'hidden';
     };
     const closePhotoLightbox = () => {
@@ -1468,9 +1473,9 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     $('detailPrev').addEventListener('click', () => showGalleryImage(activeGalleryIndex - 1));
     $('detailNext').addEventListener('click', () => showGalleryImage(activeGalleryIndex + 1));
     let swipeStartX = null;
-    document.addEventListener('keydown', function photoLightboxKeys(e) {
-      const box = $('photoLightbox');
-      if (!box?.classList.contains('open')) return;
+    const lightbox = ensurePhotoLightbox();
+    lightbox.tabIndex = -1;
+    lightbox.addEventListener('keydown', e => {
       if (e.key === 'Escape') closePhotoLightbox();
       if (e.key === 'ArrowLeft') showLightboxPhoto(lightboxIndex - 1);
       if (e.key === 'ArrowRight') showLightboxPhoto(lightboxIndex + 1);
