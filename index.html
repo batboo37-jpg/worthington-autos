@@ -1290,6 +1290,27 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
 #productGrid > .product:nth-child(6n + 2):nth-last-child(2),
 #productGrid > .product:nth-child(6n + 3):nth-last-child(1) { grid-column:span 4 !important; }
 
+
+/* Definitive product rows: 3, then 2, then 1; the single card fills its row. */
+#productGrid { display:flex !important; flex-direction:column !important; gap:12px !important; width:100%; }
+#productGrid > .product-row { display:grid !important; grid-template-columns:repeat(var(--row-count),minmax(0,1fr)) !important; gap:12px !important; width:100%; min-width:0; }
+#productGrid > .product-row > .product { display:flex !important; flex-direction:column !important; width:100% !important; min-width:0; grid-column:auto !important; border-radius:18px !important; overflow:hidden; }
+#productGrid .product .price { display:block !important; visibility:visible !important; opacity:1 !important; height:auto !important; margin:7px 0 10px !important; font-size:clamp(13px,1.7vw,22px) !important; font-weight:900 !important; }
+#productGrid .product .product-info { display:flex; flex-direction:column; flex:1; min-width:0; padding:12px !important; }
+#productGrid .product h3 { overflow-wrap:anywhere; }
+#productGrid .product .product-photo { height:clamp(120px,20vw,240px); }
+#productGrid .product .meta, #productGrid .product .stock-pill { display:none !important; }
+#productGrid .product .product-actions { margin-top:auto; }
+@media (max-width:700px) {
+  #productGrid, #productGrid > .product-row { gap:8px !important; }
+  #productGrid .product .product-info { padding:7px !important; }
+  #productGrid .product .product-photo { height:clamp(85px,25vw,145px); }
+  #productGrid .product h3 { font-size:clamp(10px,2.8vw,13px) !important; line-height:1.25; }
+  #productGrid .product .price { font-size:clamp(12px,3.4vw,17px) !important; }
+  #productGrid .product .product-actions { grid-template-columns:minmax(0,1fr) !important; gap:4px; }
+  #productGrid .product .product-actions > * { grid-column:1 / -1 !important; min-width:0; font-size:9px; padding:6px 3px !important; min-height:29px; }
+}
+
 </style>
 </head>
 <body>
@@ -1797,7 +1818,7 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
     $('resultCount').textContent = list.length + ' listings';
     $('listingTitle').textContent = category === 'All' ? 'Explore the collection' : category;
 
-    $('productGrid').innerHTML = list.length ? list.map(p => {
+    const cards = list.map(p => {
       const img = getGallery(p)[0] || '';
       return `<article class="product">
         <div class="product-photo" data-details="${esc(p.id)}">
@@ -1819,7 +1840,21 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
           </div>
         </div>
       </article>`;
-    }).join('') : '<p style="grid-column:1/-1;text-align:center;padding:40px;color:#64748b">No listings match this search.</p>';
+    });
+
+    // Build explicit 3-card, 2-card, 1-card rows. A one-card row always
+    // receives the entire available width; incomplete final rows also fill.
+    const rows = [];
+    let offset = 0;
+    const pattern = [3, 2, 1];
+    let patternIndex = 0;
+    while (offset < cards.length) {
+      const count = Math.min(pattern[patternIndex], cards.length - offset);
+      rows.push(`<div class="product-row" style="--row-count:${count}">${cards.slice(offset, offset + count).join('')}</div>`);
+      offset += count;
+      patternIndex = (patternIndex + 1) % pattern.length;
+    }
+    $('productGrid').innerHTML = rows.length ? rows.join('') : '<p style="text-align:center;padding:40px;color:#64748b">No listings match this search.</p>';
   }
 
   $('productGrid').addEventListener('click', e => {
