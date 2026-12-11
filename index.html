@@ -1656,25 +1656,44 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
 
   $('forgotPasswordBtn').addEventListener('click', async () => {
     const email = $('email').value.trim();
-    if (!email) { authMessage('Enter your email first.', 'error'); return; }
+    const btn = $('forgotPasswordBtn');
+    if (!email) { authMessage('Enter your account email first.', 'error'); $('email').focus(); return; }
+    btn.disabled = true;
+    btn.textContent = 'Sending reset link…';
     try {
-      await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/?reset-password=1' });
-      authMessage('If this email exists, a reset link was sent.', 'ok');
+      const { error } = await db.auth.resetPasswordForEmail(email, {
+        redirectTo: new URL('/?reset-password=1', location.origin).toString()
+      });
+      if (error) throw error;
+      authMessage('If this email is registered, a password reset link has been sent. Open the link on this website to choose a new password.', 'ok');
     } catch (err) {
-      authMessage(err.message || 'Could not send reset link.', 'error');
+      authMessage(err.message || 'Could not send reset link. Please check the email and try again.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Forgot password?';
     }
   });
 
   $('recoveryForm').addEventListener('submit', async e => {
     e.preventDefault();
+    const btn = $('recoveryForm').querySelector('button[type="submit"]');
+    const password = $('newPassword').value;
+    if (password.length < 8) { authMessage('Your new password must be at least 8 characters.', 'error'); return; }
+    btn.disabled = true;
+    btn.textContent = 'Updating password…';
     try {
-      await db.auth.updateUser({ password: $('newPassword').value });
-      authMessage('Password updated. You can now log in.', 'ok');
+      const { error } = await db.auth.updateUser({ password });
+      if (error) throw error;
+      $('newPassword').value = '';
       $('recoveryForm').classList.add('hidden');
       $('authForm').classList.remove('hidden');
       setAuthMode('login');
+      authMessage('Password updated successfully. You can now log in with your new password.', 'ok');
     } catch (err) {
-      authMessage(err.message || 'Could not update password.', 'error');
+      authMessage(err.message || 'Could not update password. Please reopen the latest reset email link.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Save new password';
     }
   });
 
@@ -2057,7 +2076,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
   });
 
   // ===== CUSTOMER SERVICE MESSAGING =====
-  let supportRefreshBusy=false,supportSending=false;
+  let supportRefreshBusy=false,supportSending=false,supportQueuedOptions=null;
   function ensureSupportDashboardNotices(){
     const seller=user?.app_metadata?.role==='seller';
     if(seller){
@@ -2122,17 +2141,26 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
   }
   async function openSupport(){
     if(!user){requireAccount('Please log in or create an account to contact customer service.');return}
-    if(user?.app_metadata?.role==='seller')activeSupportCustomerId=null;
+    const seller=user?.app_metadata?.role==='seller';
+    if(seller)activeSupportCustomerId=null;
     open('supportBackdrop');
     const content=$('supportContent');
-    if(content&&!content.dataset.supportRole) content.innerHTML='<div class="support-loading"><span class="support-spinner"></span><strong>Loading your conversation…</strong><small>This may take a moment.</small></div>';
+    if(content){
+      // Clear the previous thread before loading so an old customer's chat never flashes.
+      delete content.dataset.supportRole;
+      content.innerHTML='<div class="support-loading"><span class="support-spinner"></span><strong>'+(seller?'Loading customer list…':'Loading your conversation…')+'</strong><small>Please wait.</small></div>';
+    }
     await loadSupportMessages({initial:true});
   }
   async function loadSupportMessages(options={}){
     const initial=!!options.initial;
     const seller=user?.app_metadata?.role==='seller';
     const content=$('supportContent'),role=seller?'seller':'customer';
-    if(!user||supportRefreshBusy||(supportSending&&!options.afterSend))return;
+    if(!user||(supportSending&&!options.afterSend))return;
+    if(supportRefreshBusy){
+      if(initial)supportQueuedOptions=options;
+      return;
+    }
     if(!initial&&(!$('supportBackdrop').classList.contains('open')||document.hidden))return;
     supportRefreshBusy=true;
     const refresh=$('supportRefreshBtn');if(refresh)refresh.disabled=true;
@@ -2166,7 +2194,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
         const {data:stockRequests,error:stockError}=await db.from('availability_requests').select('id,user_id,customer_email,customer_name,selected_color,customer_note,status,created_at,vehicles(title)').order('created_at',{ascending:false}).limit(150);
         if(stockError)throw stockError;
         const customers=new Map();
-        (stockRequests||[]).forEach(r=>{if(!customers.has(r.user_id))customers.set(r.user_id,{id:r.user_id,name:r.customer_name||r.customer_email||('Customer '+r.user_id.slice(0,8)),email:r.customer_email||'',latest:r.created_at,unread:0});});
+        (stockRequests||[]).forEach(r=>{if(!customers.has(r.user_id))customers.set(r.user_id,{id:r.user_id,name:r.customer_name||('Customer '+r.user_id.slice(0,8)),email:r.customer_email||'',latest:r.created_at,unread:0});});
         messages.forEach(m=>{if(!customers.has(m.user_id))customers.set(m.user_id,{id:m.user_id,name:'Customer '+m.user_id.slice(0,8),email:'',latest:m.created_at,unread:0});if(!customers.get(m.user_id).latest||new Date(m.created_at)>new Date(customers.get(m.user_id).latest))customers.get(m.user_id).latest=m.created_at;if(m.sender_role==='customer'&&!m.read_at)customers.get(m.user_id).unread++;});
         const customerRows=[...customers.values()].sort((a,b)=>new Date(b.latest||0)-new Date(a.latest||0));
         if(activeSupportCustomerId&&!customers.has(activeSupportCustomerId))activeSupportCustomerId=null;
@@ -2197,6 +2225,11 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
       status.textContent='Could not refresh messages: '+(err.message||'Please try again.');
     }finally{
       supportRefreshBusy=false;if(refresh)refresh.disabled=false;
+      if(supportQueuedOptions){
+        const queued=supportQueuedOptions;
+        supportQueuedOptions=null;
+        setTimeout(()=>loadSupportMessages(queued),0);
+      }
     }
   }
   $('supportContent').addEventListener('click',async e=>{
