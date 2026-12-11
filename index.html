@@ -718,6 +718,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
         <div class="field"><label>Phone / WhatsApp *</label><input id="orderPhone" required></div>
         <div class="field"><label>Delivery country *</label><input id="orderCountry" required placeholder="Country"></div>
         <div class="field"><label>Full delivery address *</label><textarea id="orderAddress" required></textarea></div>
+        <div class="field"><label for="deliveryDate">Preferred delivery date *</label><input id="deliveryDate" type="date" required></div>
         <div id="orderTotals"></div>
         <p class="muted">10% deposit due to confirm; 90% due on delivery.</p>
         <button class="btn primary" style="width:100%" id="continuePaymentBtn" type="button">Continue to payment</button>
@@ -1275,6 +1276,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
       phone: $('orderPhone').value.trim(),
       delivery_address: $('orderAddress').value.trim(),
       delivery_country: $('orderCountry').value.trim(),
+      estimated_delivery: $('deliveryDate').value,
       payment_terms: 'Preferred method: ' + coin + '; 10% deposit via QR/wallet or terminal',
       status: 'pending_deposit'
     };
@@ -1542,6 +1544,8 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
         <article class="seller-order" data-order="${esc(o.id)}">
           <h3>Order #${esc(o.id.slice(0,8).toUpperCase())} · ${esc(o.customer_name)}</h3>
           <p class="muted">${esc(o.customer_email)} · ${esc(o.phone)}</p>
+          <p class="muted"><strong>Order date:</strong> ${o.created_at ? new Date(o.created_at).toLocaleString() : "Not recorded"}</p>
+          <p class="muted"><strong>Requested delivery:</strong> ${o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Not selected"}</p>
           <strong>${fmt(o.subtotal, o.currency)}</strong>
           <span class="order-status">${esc(statusLabel(o.status))}</span>
           ${progressMarkup(o.status)}
@@ -1577,11 +1581,20 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
     target.innerHTML = (data || []).map(o => `
       <article class="order-card">
         <h3>Order #${esc(o.id.slice(0,8).toUpperCase())}</h3>
-        <p class="muted">${new Date(o.created_at).toLocaleString()}</p>
+        <p class="muted"><strong>Order date:</strong> ${o.created_at ? new Date(o.created_at).toLocaleString() : "Not recorded"}</p>
+        <p class="muted"><strong>Delivery date:</strong> ${o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Not selected"}</p>
         <span class="order-status">${esc(statusLabel(o.status))}</span>
         ${progressMarkup(o.status)}
         <p style="font-weight:700;margin:10px 0">${fmt(o.subtotal, o.currency)}</p>
       </article>`).join('') || '<p class="muted">No orders yet.</p>';
+  }
+
+  // Do not allow a requested delivery date in the past.
+  const deliveryDateInput = $('deliveryDate');
+  if (deliveryDateInput) {
+    const today = new Date();
+    const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    deliveryDateInput.min = localToday;
   }
 
   $('year').textContent = new Date().getFullYear();
