@@ -1907,8 +1907,12 @@ body { background: radial-gradient(ellipse at 8% 0%, #e7efff 0, transparent 34%)
     $('accountBtn').textContent = user ? 'Log out' : 'Log in';
     $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideSellerOrders').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
-    if (user?.app_metadata?.role === 'seller') loadSellerOrders();
-    else if (user) { $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
+    $('sideAvailabilityRequests').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
+    if (user?.app_metadata?.role === 'seller') {
+      const oldOrdersPanel = $('sellerOrders');
+      if (oldOrdersPanel) oldOrdersPanel.remove();
+      loadProducts();
+    } else if (user) { $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
     else $('trackOrders').classList.add('hidden');
   });
 
@@ -1917,8 +1921,12 @@ body { background: radial-gradient(ellipse at 8% 0%, #e7efff 0, transparent 34%)
     $('accountBtn').textContent = user ? 'Log out' : 'Log in';
     $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideSellerOrders').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
-    if (user?.app_metadata?.role === 'seller') loadSellerOrders();
-    else if (user) { $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
+    $('sideAvailabilityRequests').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
+    if (user?.app_metadata?.role === 'seller') {
+      const oldOrdersPanel = $('sellerOrders');
+      if (oldOrdersPanel) oldOrdersPanel.remove();
+      loadProducts();
+    } else if (user) { $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
   });
 
   loadProducts();
