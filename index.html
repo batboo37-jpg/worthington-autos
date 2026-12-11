@@ -593,8 +593,6 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
       <div><label>Model</label><input id="pModel" placeholder="Camry"></div>
       <div><label>Year</label><input id="pYear" type="number" min="1886" max="2100"></div>
       <div><label>Price (USD) *</label><input id="pPrice" type="number" min="1" step=".01" required></div>
-      <div><label>Available stock quantity *</label><input id="pStock" type="number" min="0" step="1" required value="0"></div>
-      <div class="wide"><label>Available colours *</label><input id="pColors" required placeholder="e.g. Black, White, Silver"><small class="muted">Separate colours with commas. Use Standard if colour selection does not apply.</small></div>
 
       <!-- MAIN PHOTO UPLOAD -->
       <div class="wide">
@@ -969,10 +967,9 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
           <h3>${esc(p.title)}</h3>
           <div class="meta">${esc([p.year, p.make, p.model].filter(Boolean).join(' · '))}</div>
           <div class="price">${displayPrice(p)}</div>
-          <div class="meta">${Number(p.stock_quantity) > 0 ? "In stock: " + Number(p.stock_quantity) : "Out of stock"}</div>
           <div class="product-actions">
             <button class="btn outline" data-details="${esc(p.id)}">View details</button>
-            <button class="btn primary" data-add="${esc(p.id)}" ${Number(p.stock_quantity) > 0 ? '' : 'disabled'}>${Number(p.stock_quantity) > 0 ? 'Add to cart' : 'Out of stock'}</button>
+            <button class="btn primary" data-add="${esc(p.id)}">Add to cart</button>
           </div>
         </div>
       </article>`;
@@ -980,10 +977,14 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
   }
 
   $('productGrid').addEventListener('click', e => {
-    const add = e.target.closest('[data-add]');
-    if (add) { showDetails(add.dataset.add); return; }
     const detail = e.target.closest('[data-details]');
     if (detail) { showDetails(detail.dataset.details); return; }
+    const add = e.target.closest('[data-add]');
+    if (add) {
+      addToCart(add.dataset.add);
+      add.textContent = 'Added';
+      setTimeout(() => { if (add.isConnected) add.textContent = 'Add to cart'; }, 800);
+    }
   });
 
   function showDetails(id) {
@@ -1003,9 +1004,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
           <div class="meta">${esc([p.year, p.make, p.model].filter(Boolean).join(' · '))}</div>
           <div class="detail-price">${displayPrice(p)}</div>
           <p>${esc(p.description || 'Contact WORTHINGTON AUTOS for more details.')}</p>
-          <p class="meta"><strong>${Number(p.stock_quantity) > 0 ? "Available in stock: " + Number(p.stock_quantity) : "Currently out of stock"}</strong></p>
-          <div class="field" style="margin-top:12px"><label for="detailColor">Select colour *</label><select id="detailColor" ${Number(p.stock_quantity) > 0 ? "required" : "disabled"}>${(Array.isArray(p.color_options) && p.color_options.length ? p.color_options : ["Standard"]).map(c => "<option value=\"" + esc(c) + "\">" + esc(c) + "</option>").join("")}</select></div>
-          <button class="btn primary" style="width:100%;margin-top:16px" id="detailAdd" ${Number(p.stock_quantity) > 0 ? "" : "disabled"}>${Number(p.stock_quantity) > 0 ? "Add to cart" : "Out of stock"}</button>
+          <button class="btn primary" style="width:100%;margin-top:16px" id="detailAdd">Add to cart</button>
         </div>
       </div>`;
     if (gallery.length > 1) {
@@ -1020,23 +1019,21 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
         });
       });
     }
-    $('detailAdd').addEventListener('click', () => { const color = $('detailColor').value; if (color && addToCart(id, color)) { close('detailBackdrop'); showCart(); } });
+    $('detailAdd').addEventListener('click', () => { addToCart(id); close('detailBackdrop'); showCart(); });
     open('detailBackdrop');
   }
 
   // ===== CART =====
-  function addToCart(id, color) {
+  function addToCart(id) {
     const p = products.find(x => x.id === id);
-    if (!p) return false;
-    const stock = Math.max(0, Number(p.stock_quantity) || 0);
-    if (stock < 1) { alert('This product is currently out of stock.'); return false; }
-    if (cart.length && cart[0].currency !== p.currency) { alert('Please order products in the same currency.'); return false; }
-    const item = cart.find(x => x.id === id && x.selected_color === color);
-    const totalForProduct = cart.filter(x => x.id === id).reduce((n, x) => n + x.qty, 0);
-    if (totalForProduct >= stock) { alert('You have reached the available stock for this product.'); return false; }
-    if (item) item.qty++; else cart.push({ ...p, qty: 1, selected_color: color });
+    if (!p) return;
+    if (cart.length && cart[0].currency !== p.currency) {
+      alert('Please order products in the same currency.');
+      return;
+    }
+    const item = cart.find(x => x.id === id);
+    if (item) item.qty++; else cart.push({ ...p, qty: 1 });
     updateCartCount();
-    return true;
   }
   function updateCartCount() { $('cartCount').textContent = cart.reduce((n, x) => n + x.qty, 0); }
   function cartTotal() { return cart.reduce((n, x) => n + Number(x.price) * x.qty, 0); }
@@ -1052,7 +1049,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
         <span class="muted">${cart.reduce((n, x) => n + x.qty, 0)} item(s)</span>
         <button class="btn outline" id="clearCartBtn" type="button">Remove all</button>
       </div>
-      ${cart.map((x, i) => {
+      ${cart.map(x => {
         const photo = x.image_url || (Array.isArray(x.image_urls) ? x.image_urls[0] : '') || '';
         return `
           <article class="cart-item-card">
@@ -1060,12 +1057,11 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
             <div class="cart-item-info">
               <strong>${esc(x.title)}</strong>
               <div class="cart-item-price">${displayPrice(x)}</div>
-              <small>Colour: ${esc(x.selected_color || "Standard")}</small>
               <div class="cart-item-controls">
-                <button class="cart-qty-btn" type="button" data-qty-minus="${i}" aria-label="Decrease quantity">−</button>
+                <button class="cart-qty-btn" type="button" data-qty-minus="${esc(x.id)}" aria-label="Decrease quantity">−</button>
                 <span class="cart-qty-value">${x.qty}</span>
-                <button class="cart-qty-btn" type="button" data-qty-plus="${i}" aria-label="Increase quantity">+</button>
-                <button class="cart-remove-btn" type="button" data-remove="${i}">Remove</button>
+                <button class="cart-qty-btn" type="button" data-qty-plus="${esc(x.id)}" aria-label="Increase quantity">+</button>
+                <button class="cart-remove-btn" type="button" data-remove="${esc(x.id)}">Remove</button>
               </div>
               <small>Line total: ${fmt(Number(x.price) * x.qty, x.currency)}</small>
             </div>
@@ -1074,25 +1070,22 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
       <div class="total">Subtotal: ${fmt(cartTotal(), cart[0].currency)}</div>
       <button class="btn primary" style="width:100%" id="checkoutBtn">Continue to checkout</button>`;
     $('cartContent').querySelectorAll('[data-qty-plus]').forEach(b => b.addEventListener('click', () => {
-      const item = cart[Number(b.dataset.qtyPlus)];
-      const stock = item ? Math.max(0, Number(products.find(p => p.id === item.id)?.stock_quantity) || 0) : 0;
-      if (item && cart.filter(x => x.id === item.id).reduce((n, x) => n + x.qty, 0) < stock) item.qty++;
-      else if (item) alert('Available stock limit reached.');
+      const item = cart.find(x => x.id === b.dataset.qtyPlus);
+      if (item) item.qty++;
       updateCartCount();
       showCart();
     }));
     $('cartContent').querySelectorAll('[data-qty-minus]').forEach(b => b.addEventListener('click', () => {
-      const index = Number(b.dataset.qtyMinus);
-      const item = cart[index];
+      const item = cart.find(x => x.id === b.dataset.qtyMinus);
       if (item) {
         item.qty--;
-        if (item.qty <= 0) cart.splice(index, 1);
+        if (item.qty <= 0) cart = cart.filter(x => x.id !== item.id);
       }
       updateCartCount();
       showCart();
     }));
     $('cartContent').querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => {
-      cart.splice(Number(b.dataset.remove), 1);
+      cart = cart.filter(x => x.id !== b.dataset.remove);
       updateCartCount();
       showCart();
     }));
@@ -1323,23 +1316,11 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
     const deposit = Math.round(total * 0.1 * 100) / 100;
     const cur = cart[0]?.currency || 'USD';
     const coin = $('paymentMethod').value;
-    const stockIssue = cart.find(item => {
-      const current = products.find(p => p.id === item.id);
-      return !current || item.qty > Math.max(0, Number(current.stock_quantity) || 0);
-    });
-    if (stockIssue) {
-      $('orderMessage').textContent = 'The available stock for ' + stockIssue.title + ' has changed. Please return to your cart and adjust the quantity.';
-      $('orderMessage').className = 'message show error';
-      btn.disabled = false;
-      btn.textContent = 'Place order';
-      return;
-    }
 
     const payload = {
       user_id: user.id,
       items: cart.map(x => ({
         vehicle_id: x.id, title: x.title, quantity: x.qty,
-        selected_color: x.selected_color || 'Standard',
         unit_price: x.price, currency: x.currency
       })),
       currency: cur,
@@ -1392,7 +1373,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
       <div style="display:grid;gap:10px;margin-top:12px">
         ${products.map(p => `
           <div class="cart-line" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <span style="flex:1;min-width:140px">${esc(p.title)} · Stock: ${Math.max(0, Number(p.stock_quantity) || 0)} · Colours: ${esc((p.color_options || ['Standard']).join(', '))}</span>
+            <span style="flex:1;min-width:140px">${esc(p.title)}</span>
             <button class="btn outline" type="button" data-edit-listing="${esc(p.id)}">Edit</button>
             <button class="btn outline" style="color:#b91c1c;border-color:#fecaca" type="button" data-delete-listing="${esc(p.id)}">Delete</button>
           </div>`).join('')}
@@ -1412,8 +1393,6 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
     $('pYear').value = p.year || '';
     $('pPrice').value = p.price || '';
     $('pDescription').value = p.description || '';
-    $('pStock').value = Number(p.stock_quantity) || 0;
-    $('pColors').value = (Array.isArray(p.color_options) && p.color_options.length ? p.color_options : ['Standard']).join(', ');
 
     // Reset file state
     mainFile = null;
@@ -1530,8 +1509,6 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
         price: Number($('pPrice').value),
         currency: 'USD',
         description: $('pDescription').value.trim(),
-        color_options: [...new Set($('pColors').value.split(',').map(c => c.trim()).filter(Boolean))],
-        stock_quantity: Math.max(0, Math.floor(Number($('pStock').value) || 0)),
         image_url: mainUrl,
         image_urls: [mainUrl, ...galleryUrls],
         status: 'available'
@@ -1626,7 +1603,6 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
           <p class="muted">${esc(o.customer_email)} · ${esc(o.phone)}</p>
           <p class="muted"><strong>Order date:</strong> ${o.created_at ? new Date(o.created_at).toLocaleString() : "Not recorded"}</p>
           <p class="muted"><strong>Estimated delivery:</strong> ${o.delivery_working_days ? `${esc(o.delivery_working_days)} working days · ${o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Date pending"}` : (o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Not selected")}</p>
-        <div class="muted" style="margin:8px 0">${(o.items || []).map(item => `<div>${esc(item.title)} × ${Number(item.quantity) || 1} · Colour: ${esc(item.selected_color || "Standard")}</div>`).join("")}</div>
           <strong>${fmt(o.subtotal, o.currency)}</strong>
           <span class="order-status">${esc(statusLabel(o.status))}</span>
           ${progressMarkup(o.status)}
@@ -1664,7 +1640,6 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
         <h3>Order #${esc(o.id.slice(0,8).toUpperCase())}</h3>
         <p class="muted"><strong>Order date:</strong> ${o.created_at ? new Date(o.created_at).toLocaleString() : "Not recorded"}</p>
         <p class="muted"><strong>Estimated delivery:</strong> ${o.delivery_working_days ? `${esc(o.delivery_working_days)} working days · ${o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Date pending"}` : (o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Not selected")}</p>
-        <div class="muted" style="margin:8px 0">${(o.items || []).map(item => `<div>${esc(item.title)} × ${Number(item.quantity) || 1} · Colour: ${esc(item.selected_color || "Standard")}</div>`).join("")}</div>
         <span class="order-status">${esc(statusLabel(o.status))}</span>
         ${progressMarkup(o.status)}
         <p style="font-weight:700;margin:10px 0">${fmt(o.subtotal, o.currency)}</p>
