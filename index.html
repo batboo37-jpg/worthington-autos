@@ -1555,6 +1555,19 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     <p>Browse a vehicle, submit an order, pay 10% deposit via crypto (QR / wallet / NOWPayments terminal). Remaining 90% is due on delivery. Orders stay Pending Approval until the seller confirms payment.</p>
   </section>
 
+
+  <section id="accountPanel" class="seller-panel hidden">
+    <h2>My account</h2>
+    <p class="muted">Your WORTHINGTON AUTOS account details.</p>
+    <div class="cart-line"><span>Account name</span><strong id="accountName">—</strong></div>
+    <div class="cart-line"><span>Email address</span><strong id="accountEmail">—</strong></div>
+    <div class="cart-line"><span>Account type</span><strong id="accountType">Customer</strong></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+      <button class="btn outline" id="accountTrackOrders" type="button">Track my orders</button>
+      <button class="btn outline" id="accountLogout" type="button">Log out</button>
+    </div>
+  </section>
+
   <section id="trackOrders" class="seller-panel hidden">
     <h2>My orders & delivery tracking</h2>
     <p class="muted">View order approval and delivery progress here.</p>
@@ -2411,14 +2424,22 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     $('sideOverlay').classList.remove('open');
     openSupport();
   });
+  function openAccountPanel() {
+    if (!user) { openAuth('login'); return; }
+    $('accountName').textContent = user.user_metadata?.full_name || 'Not provided';
+    $('accountEmail').textContent = user.email || 'Not available';
+    $('accountType').textContent = user.app_metadata?.role === 'seller' ? 'Seller' : 'Customer';
+    $('accountPanel').classList.remove('hidden');
+    $('accountPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  }
   $('sideAccountLink').addEventListener('click', e => {
     e.preventDefault();
     $('sideMenu').classList.remove('open');
     $('sideOverlay').classList.remove('open');
-    if (!user) openAuth('login');
-    else if (user.app_metadata?.role === 'seller') $('sellerPanel')?.scrollIntoView({behavior:'smooth',block:'start'});
-    else $('trackOrders')?.scrollIntoView({behavior:'smooth',block:'start'});
+    openAccountPanel();
   });
+  $('accountTrackOrders')?.addEventListener('click', () => $('trackOrders')?.scrollIntoView({behavior:'smooth',block:'start'}));
+  $('accountLogout')?.addEventListener('click', handleAccountAction);
   $('sideLogoutLink').addEventListener('click', e => {
     e.preventDefault();
     handleAccountAction();
