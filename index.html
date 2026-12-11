@@ -1367,6 +1367,34 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
 }
 </style>
 
+
+<style id="worthington-product-reviews">
+.product-rating{display:flex;align-items:center;gap:8px;align-self:flex-start;border:0;background:transparent;padding:2px 0 9px;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
+.rating-stars{color:#c58b28;letter-spacing:1px;font-size:15px;white-space:nowrap}
+.product-rating:hover span:last-child{text-decoration:underline}
+.product-reviews{margin-top:28px;padding-top:22px;border-top:2px solid #d8ad62}
+.reviews-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.reviews-heading h3{margin:0 0 4px;font-size:21px}
+.reviews-heading p{margin:0;font-size:13px}
+.reviews-average{font-size:15px;font-weight:900;color:#9a6a16;white-space:nowrap}
+.reviews-list{display:grid;gap:10px}
+.review-item{border:1px solid var(--line);border-left:3px solid #d8ad62;border-radius:12px;padding:12px 14px;background:rgba(216,173,98,.045)}
+.review-item-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.review-item time,.review-own,.review-form small{font-size:11px;color:var(--muted)}
+.review-item p{margin:8px 0 0;line-height:1.55;overflow-wrap:anywhere}
+.review-empty{padding:14px;border:1px dashed var(--line);border-radius:12px}
+.review-form-wrap{margin-top:18px}
+.review-form,.review-signin{display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface,#fff)}
+.review-form h4{margin:0 0 4px;font-size:17px}
+.review-form label{font-size:13px;font-weight:800}
+.review-form select,.review-form textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--surface,#fff);color:inherit}
+.review-form textarea{resize:vertical;min-height:90px}
+.review-form button{justify-self:start}
+.review-status{margin:0;font-size:12px;color:var(--muted)}
+.review-signin p{margin:0;font-size:13px}
+@media(max-width:600px){.reviews-heading{align-items:flex-start}.reviews-average{font-size:13px}.review-item{padding:10px}}
+</style>
+
 </head>
 <body>
 <header class="topbar">
@@ -1704,7 +1732,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   const POS_URL = 'https://nowpayments.io/pos-terminal/worthinghton';
   const STORAGE_BUCKET = 'vehicle-images';
 
-  let products = [], cart = [], user = null, authMode = 'login', category = 'All', search = '', editingId = null, lastSignupEmail = '';
+  let products = [], productReviews = [], cart = [], user = null, authMode = 'login', category = 'All', search = '', editingId = null, lastSignupEmail = '';
   let activeSupportCustomerId = null;
   let mainFile = null;          // File object for main photo
   let galleryFiles = [];        // Array of File objects
@@ -1859,8 +1887,16 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       return;
     }
     products = data || [];
+    const { data: reviewRows, error: reviewError } = await db.from('product_reviews').select('id,vehicle_id,user_id,rating,comment,created_at').in('vehicle_id', products.map(p => p.id)).order('created_at', { ascending: false }).limit(2000);
+    productReviews = reviewError ? [] : (reviewRows || []);
     renderProducts();
     if (user?.app_metadata?.role === 'seller') renderSellerInventory();
+  }
+
+  function getProductReviewStats(vehicleId) {
+    const rows = productReviews.filter(r => r.vehicle_id === vehicleId);
+    const average = rows.length ? rows.reduce((sum, r) => sum + Number(r.rating || 0), 0) / rows.length : 0;
+    return { count: rows.length, average };
   }
 
   function renderProducts() {
@@ -1875,6 +1911,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
 
     const cards = list.map(p => {
       const img = getGallery(p)[0] || '';
+      const stats = getProductReviewStats(p.id);
       return `<article class="product">
         <div class="product-photo" data-details="${esc(p.id)}">
           <span class="product-category">${esc(p.category)}</span>
@@ -1884,6 +1921,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
           <h3>${esc(p.title)}</h3>
           <div class="meta">${esc([p.year, p.make, p.model].filter(Boolean).join(' · '))}</div>
           <div class="price">${displayPrice(p)}</div>
+          <button class="product-rating" type="button" data-details="${esc(p.id)}" aria-label="${stats.count ? stats.average.toFixed(1) + ' out of 5 from ' + stats.count + ' reviews' : 'No reviews yet. Open product details to review'}"><span class="rating-stars">${'★'.repeat(Math.round(stats.average))}${'☆'.repeat(5-Math.round(stats.average))}</span><span>${stats.count ? stats.average.toFixed(1) + ' · ' + stats.count + ' review' + (stats.count===1?'':'s') : 'Be the first to review'}</span></button>
           <span class="stock-pill ${p.is_in_stock === false ? 'out' : ''}">${p.is_in_stock === false ? 'Out of stock' : 'In stock'}</span>
           <div class="product-actions">
             <button class="btn details-btn" data-details="${esc(p.id)}">View details</button>
@@ -1972,7 +2010,13 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
           <button class="btn add-gold" style="width:100%;margin-top:16px" id="detailAdd" ${!initialColor ? 'disabled' : ''}>${inStock ? 'Add to cart' : 'Request this item'}</button>
           <p id="availabilityRequestStatus" class="status" role="status"></p>
         </div>
-      </div>`;
+      </div>
+      <section class="product-reviews" id="productReviews" aria-label="Customer reviews">
+        <div class="reviews-heading"><div><h3>Customer reviews</h3><p class="muted" id="reviewsSummary">Loading reviews…</p></div><span class="reviews-average" id="reviewsAverage">—</span></div>
+        <div class="reviews-list" id="reviewsList"><p class="muted">Loading customer feedback…</p></div>
+        <div class="review-form-wrap" id="reviewFormWrap"></div>
+      </section>`;
+    renderProductReviews(id);
     let activeGalleryIndex = 0;
     let lightboxIndex = 0;
     const ensurePhotoLightbox = () => {
@@ -2113,6 +2157,47 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       showCart();
     });
     open('detailBackdrop');
+  }
+
+  async function renderProductReviews(vehicleId) {
+    const list = $('reviewsList'), summary = $('reviewsSummary'), averageEl = $('reviewsAverage'), formWrap = $('reviewFormWrap');
+    if (!list || !summary || !averageEl || !formWrap) return;
+    const { data, error } = await db.from('product_reviews')
+      .select('id,vehicle_id,user_id,rating,comment,created_at')
+      .eq('vehicle_id', vehicleId).order('created_at', { ascending: false }).limit(100);
+    if (error) {
+      summary.textContent = 'Reviews are temporarily unavailable.';
+      list.innerHTML = '<p class="muted">Could not load reviews. Please try again later.</p>';
+      return;
+    }
+    const rows = data || [];
+    const average = rows.length ? rows.reduce((sum, r) => sum + Number(r.rating), 0) / rows.length : 0;
+    summary.textContent = rows.length ? rows.length + ' verified account review' + (rows.length === 1 ? '' : 's') : 'No reviews yet — be the first to share your experience.';
+    averageEl.textContent = rows.length ? average.toFixed(1) + ' / 5 ★' : 'No rating';
+    list.innerHTML = rows.length ? rows.map(r => {
+      const date = r.created_at ? new Date(r.created_at).toLocaleDateString() : '';
+      return '<article class="review-item"><div class="review-item-top"><span class="rating-stars" aria-label="' + Number(r.rating) + ' out of 5 stars">' + '★'.repeat(Number(r.rating)) + '☆'.repeat(5-Number(r.rating)) + '</span><time>' + esc(date) + '</time></div><p>' + esc(r.comment) + '</p>' + (user?.id === r.user_id ? '<small class="review-own">Your review · you can update it below</small>' : '') + '</article>';
+    }).join('') : '<p class="muted review-empty">No customer reviews have been submitted for this product yet.</p>';
+    const own = rows.find(r => user?.id && r.user_id === user.id);
+    if (!user) {
+      formWrap.innerHTML = '<div class="review-signin"><p>Have you viewed or purchased this vehicle? Sign in to leave an honest rating and comment.</p><button class="btn outline" type="button" id="reviewLoginBtn">Log in to review</button></div>';
+      $('reviewLoginBtn')?.addEventListener('click', () => { close('detailBackdrop'); openAuth('login'); });
+      return;
+    }
+    formWrap.innerHTML = '<form id="productReviewForm" class="review-form"><h4>' + (own ? 'Update your review' : 'Write a review') + '</h4><label for="reviewRating">Your star rating</label><select id="reviewRating" required><option value="">Choose a rating</option><option value="5">★★★★★ — 5 stars</option><option value="4">★★★★☆ — 4 stars</option><option value="3">★★★☆☆ — 3 stars</option><option value="2">★★☆☆☆ — 2 stars</option><option value="1">★☆☆☆☆ — 1 star</option></select><label for="reviewComment">Your comment</label><textarea id="reviewComment" rows="4" maxlength="1000" minlength="3" required placeholder="Share your honest experience with this product…">' + esc(own?.comment || '') + '</textarea><button class="btn primary" type="submit">' + (own ? 'Update review' : 'Submit review') + '</button><p class="review-status" id="reviewStatus" role="status"></p><small>One review per account for each product. You can update your review later.</small></form>';
+    if (own) $('reviewRating').value = String(own.rating);
+    $('productReviewForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const rating = Number($('reviewRating').value), comment = $('reviewComment').value.trim(), button = event.currentTarget.querySelector('button[type="submit"]'), status = $('reviewStatus');
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5 || comment.length < 3) { status.textContent = 'Please choose a star rating and write at least 3 characters.'; return; }
+      button.disabled = true; status.textContent = 'Saving your review…';
+      const { error: saveError } = await db.from('product_reviews').upsert({ vehicle_id: vehicleId, user_id: user.id, rating, comment, updated_at: new Date().toISOString() }, { onConflict: 'vehicle_id,user_id' });
+      if (saveError) { status.textContent = 'Your review could not be saved. Please try again.'; button.disabled = false; return; }
+      const { data: refreshed } = await db.from('product_reviews').select('id,vehicle_id,user_id,rating,comment,created_at').eq('vehicle_id', vehicleId).order('created_at', { ascending: false }).limit(100);
+      productReviews = productReviews.filter(r => r.vehicle_id !== vehicleId).concat(refreshed || []);
+      renderProducts();
+      await renderProductReviews(vehicleId);
+    });
   }
 
   // ===== CART =====
