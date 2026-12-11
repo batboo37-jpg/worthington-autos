@@ -1719,7 +1719,32 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     if (item) item.qty++; else cart.push({ ...p, selected_color: color, qty: 1 });
     updateCartCount();
   }
-  function updateCartCount() { $('cartCount').textContent = cart.reduce((n, x) => n + x.qty, 0); }
+  // Keep each signed-in customer's cart on this device across navigation and reloads.
+  function cartStorageKey() { return user?.id ? 'worthingtonAutosCart:' + user.id : null; }
+  function restoreCart() {
+    const key = cartStorageKey();
+    if (!key) { cart = []; updateCartCount(); return; }
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || '[]');
+      cart = Array.isArray(saved) ? saved.filter(x =>
+        x && x.id && Number.isFinite(Number(x.price)) &&
+        Number.isInteger(Number(x.qty)) && Number(x.qty) > 0
+      ) : [];
+    } catch (e) { cart = []; }
+    updateCartCount();
+  }
+  function saveCart() {
+    const key = cartStorageKey();
+    if (!key) return;
+    try {
+      if (cart.length) localStorage.setItem(key, JSON.stringify(cart));
+      else localStorage.removeItem(key);
+    } catch (e) { console.warn('Cart could not be saved on this device:', e); }
+  }
+  function updateCartCount() {
+    $('cartCount').textContent = cart.reduce((n, x) => n + x.qty, 0);
+    saveCart();
+  }
   function cartTotal() { return cart.reduce((n, x) => n + Number(x.price) * x.qty, 0); }
 
   function showCart() {
@@ -2741,7 +2766,9 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
   }
 
   db.auth.onAuthStateChange((event, session) => {
+    const previousUserId = user?.id || null;
     user = session?.user || null;
+    if (previousUserId !== (user?.id || null)) restoreCart();
     if (event === 'PASSWORD_RECOVERY') {
       showPasswordRecoveryForm();
     }
@@ -2761,6 +2788,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
   db.auth.getSession().then(({ data, error }) => {
     if (error) console.warn('Could not restore authentication session:', error.message);
     user = data?.session?.user || null;
+    restoreCart();
     // Some browsers restore the recovery session after the initial auth event.
     // The redirect flag lets us reveal the form once that session is available.
     if (new URLSearchParams(location.search).get('reset-password') === '1' && data?.session) {
