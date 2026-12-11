@@ -1186,7 +1186,6 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
   </form>
   <div class="nav-actions">
     <button class="nav-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode">☀ Light mode</button>
-    <button class="nav-btn" id="supportBtn" type="button">Customer service</button>
     <button class="nav-btn light" id="cartBtn" type="button">Cart (<span id="cartCount">0</span>)</button>
   </div>
 </header>
@@ -1217,6 +1216,9 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
   <a href="#" id="sideAvailabilityRequests" class="hidden">✉ <span>Stock requests</span></a>
   <a href="#about">◈ <span>About us</span></a>
   <a href="#contact">✉ <span>Contact & support</span></a>
+  <a href="#" id="sideCustomerService">✉ <span>Customer service</span></a>
+  <a href="#" id="sideAccountLink">♙ <span>Log in / Sign up</span></a>
+  <a href="#" id="sideLogoutLink" class="hidden">↪ <span>Log out</span></a>
   <div class="side-menu-bottom">
     <span>WORTHINGTON AUTOS</span>
     <small>Drive your next chapter.</small>
@@ -2062,23 +2064,30 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
     return false;
   }
 
+  function syncSideAccountControls() {
+    const accountLink = $('sideAccountLink');
+    const logoutLink = $('sideLogoutLink');
+    if (accountLink) accountLink.innerHTML = user ? '♙ <span>My account</span>' : '♙ <span>Log in / Sign up</span>';
+    if (logoutLink) logoutLink.classList.toggle('hidden', !user);
+  }
   async function handleAccountAction() {
     if (!user) { openAuth('login'); return; }
-    const btn = $('accountBtn');
-    btn.disabled = true;
+    const logoutLink = $('sideLogoutLink');
+    if (logoutLink) logoutLink.style.pointerEvents = 'none';
     try {
-      await db.auth.signOut({ scope: 'local' });
+      const { error } = await db.auth.signOut({ scope: 'local' });
+      if (error) throw error;
       user = null;
-      btn.textContent = 'Log in';
+      syncSideAccountControls();
       $('sellerPanel').classList.add('hidden');
       const orders = $('sellerOrders');
       if (orders) orders.remove();
       close('authBackdrop');
       close('checkoutBackdrop');
     } catch (err) {
-      alert('Could not log out');
+      alert(err?.message || 'Could not log out');
     } finally {
-      btn.disabled = false;
+      if (logoutLink) logoutLink.style.pointerEvents = '';
     }
   }
   $('sideTrackLink').addEventListener('click', e => {
@@ -2106,7 +2115,24 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
     $('sideOverlay').classList.remove('open');
     await loadAvailabilityRequests();
   });
-  $('supportBtn').addEventListener('click', openSupport);
+  $('sideCustomerService').addEventListener('click', e => {
+    e.preventDefault();
+    $('sideMenu').classList.remove('open');
+    $('sideOverlay').classList.remove('open');
+    openSupport();
+  });
+  $('sideAccountLink').addEventListener('click', e => {
+    e.preventDefault();
+    $('sideMenu').classList.remove('open');
+    $('sideOverlay').classList.remove('open');
+    if (!user) openAuth('login');
+    else if (user.app_metadata?.role === 'seller') $('sellerPanel')?.scrollIntoView({behavior:'smooth',block:'start'});
+    else $('trackOrders')?.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  $('sideLogoutLink').addEventListener('click', e => {
+    e.preventDefault();
+    handleAccountAction();
+  });
   $('sellerSupportBtn')?.addEventListener('click', openSupport);
   $('supportRefreshBtn')?.addEventListener('click', () => loadSupportMessages());
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshSupportUnreadCount();if($('supportBackdrop').classList.contains('open'))loadSupportMessages();}});
@@ -2195,7 +2221,7 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
       authMessage('Password saved successfully. You can now log in using your new password.', 'ok');
       await db.auth.signOut({ scope: 'local' });
       user = null;
-      $('accountBtn')?.textContent = 'Log in';
+      syncSideAccountControls();
     } catch (err) {
       authMessage(err.message || 'Password was not saved. Request a fresh reset email and try again.', 'error');
     } finally {
@@ -2205,7 +2231,7 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
   });
 
   function afterLogin() {
-    $('accountBtn')?.textContent = 'Log out';
+    syncSideAccountControls();
     $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideSellerOrders').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideAvailabilityRequests').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
@@ -2612,7 +2638,7 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
   async function refreshSupportUnreadCount(){
     const seller=user?.app_metadata?.role==='seller';
     if(!user){
-      paintUnreadBadge($('supportBtn'),0);paintUnreadBadge($('sellerSupportBtn'),0);
+      paintUnreadBadge($('sideCustomerService'),0);paintUnreadBadge($('sellerSupportBtn'),0);
       return;
     }
     let query=db.from('support_messages').select('id',{count:'exact',head:true}).is('read_at',null).eq('sender_role',seller?'customer':'seller');
@@ -2620,7 +2646,7 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
     const {count,error}=await query;
     if(error){console.warn('Could not check customer service notifications:',error.message);return;}
     const total=count||0;
-    paintUnreadBadge($('supportBtn'),total);paintUnreadBadge($('sellerSupportBtn'),total);
+    paintUnreadBadge($('sideCustomerService'),total);paintUnreadBadge($('sellerSupportBtn'),total);
     ensureSupportDashboardNotices();
     const notice=$(seller?'sellerSupportDashboardNotice':'customerSupportDashboardNotice');
     if(notice){
@@ -2991,7 +3017,7 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
     if (event === 'PASSWORD_RECOVERY') {
       showPasswordRecoveryForm();
     }
-    $('accountBtn')?.textContent = user ? 'Log out' : 'Log in';
+    syncSideAccountControls();
     $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideSellerOrders').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideAvailabilityRequests').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
@@ -3013,7 +3039,7 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
     if (new URLSearchParams(location.search).get('reset-password') === '1' && data?.session) {
       showPasswordRecoveryForm();
     }
-    $('accountBtn').textContent = user ? 'Log out' : 'Log in';
+    syncSideAccountControls();
     $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideSellerOrders').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideAvailabilityRequests').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
