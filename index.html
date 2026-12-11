@@ -1051,7 +1051,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
         <span class="muted">${cart.reduce((n, x) => n + x.qty, 0)} item(s)</span>
         <button class="btn outline" id="clearCartBtn" type="button">Remove all</button>
       </div>
-      ${cart.map(x => {
+      ${cart.map((x, i) => {
         const photo = x.image_url || (Array.isArray(x.image_urls) ? x.image_urls[0] : '') || '';
         return `
           <article class="cart-item-card">
@@ -1059,11 +1059,12 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
             <div class="cart-item-info">
               <strong>${esc(x.title)}</strong>
               <div class="cart-item-price">${displayPrice(x)}</div>
+              <small>Colour: ${esc(x.selected_color || "Standard")}</small>
               <div class="cart-item-controls">
-                <button class="cart-qty-btn" type="button" data-qty-minus="${esc(x.id)}" aria-label="Decrease quantity">−</button>
+                <button class="cart-qty-btn" type="button" data-qty-minus="${i}" aria-label="Decrease quantity">−</button>
                 <span class="cart-qty-value">${x.qty}</span>
-                <button class="cart-qty-btn" type="button" data-qty-plus="${esc(x.id)}" aria-label="Increase quantity">+</button>
-                <button class="cart-remove-btn" type="button" data-remove="${esc(x.id)}">Remove</button>
+                <button class="cart-qty-btn" type="button" data-qty-plus="${i}" aria-label="Increase quantity">+</button>
+                <button class="cart-remove-btn" type="button" data-remove="${i}">Remove</button>
               </div>
               <small>Line total: ${fmt(Number(x.price) * x.qty, x.currency)}</small>
             </div>
@@ -1072,22 +1073,25 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
       <div class="total">Subtotal: ${fmt(cartTotal(), cart[0].currency)}</div>
       <button class="btn primary" style="width:100%" id="checkoutBtn">Continue to checkout</button>`;
     $('cartContent').querySelectorAll('[data-qty-plus]').forEach(b => b.addEventListener('click', () => {
-      const item = cart.find(x => x.id === b.dataset.qtyPlus);
-      if (item) item.qty++;
+      const item = cart[Number(b.dataset.qtyPlus)];
+      const stock = item ? Math.max(0, Number(products.find(p => p.id === item.id)?.stock_quantity) || 0) : 0;
+      if (item && cart.filter(x => x.id === item.id).reduce((n, x) => n + x.qty, 0) < stock) item.qty++;
+      else if (item) alert('Available stock limit reached.');
       updateCartCount();
       showCart();
     }));
     $('cartContent').querySelectorAll('[data-qty-minus]').forEach(b => b.addEventListener('click', () => {
-      const item = cart.find(x => x.id === b.dataset.qtyMinus);
+      const index = Number(b.dataset.qtyMinus);
+      const item = cart[index];
       if (item) {
         item.qty--;
-        if (item.qty <= 0) cart = cart.filter(x => x.id !== item.id);
+        if (item.qty <= 0) cart.splice(index, 1);
       }
       updateCartCount();
       showCart();
     }));
     $('cartContent').querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => {
-      cart = cart.filter(x => x.id !== b.dataset.remove);
+      cart.splice(Number(b.dataset.remove), 1);
       updateCartCount();
       showCart();
     }));
