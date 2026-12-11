@@ -1343,6 +1343,10 @@ body.site-page-view main > .page-visible{display:block!important}
 /* Keep the vehicle catalogue and ordering interface exclusive to Home. */
 body.site-page-view main > #marketplaceHome{display:none!important}
 
+/* Keep the main navigation accessible while the visitor scrolls. */
+header.topbar{position:sticky!important;top:0!important;z-index:55!important;width:100%;}
+
+
 </style>
 
 <style id="worthington-motion-effects">
@@ -2428,22 +2432,34 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     await loadAvailabilityRequests();
   });
   $('sideCustomerService').addEventListener('click', e => { e.preventDefault(); showSitePage('customerService'); });
-  function showSitePage(page) {
+  function saveCurrentPage(page) {
+    const url = new URL(window.location.href);
+    if (page === 'home') url.searchParams.delete('view');
+    else url.searchParams.set('view', page);
+    history.replaceState({}, '', url.pathname + url.search + url.hash);
+  }
+  function showSitePage(page, options = {}) {
     const pageIds = { 'how-it-works':'how-it-works', trackOrders:'trackOrders', about:'about', account:'accountPanel', customerService:'contact' };
     const targetId = pageIds[page];
+    if (page === 'trackOrders' && !user) {
+      saveCurrentPage('home');
+      requireAccount('Please log in or create an account to track your orders.');
+      return;
+    }
     document.body.classList.remove('account-view');
     ['how-it-works','trackOrders','about','contact','accountPanel'].forEach(id => {
       const el = $(id);
       if (el) { el.classList.add('hidden'); el.classList.remove('page-visible'); }
     });
     if (page === 'home') {
+      saveCurrentPage('home');
       document.body.classList.remove('site-page-view');
-      $('home')?.scrollIntoView({behavior:'smooth',block:'start'});
+      if (!options.skipScroll) $('home')?.scrollIntoView({behavior:'smooth',block:'start'});
       return;
     }
     const target = targetId && $(targetId);
     if (!target) return;
-    if (page === 'trackOrders' && !user) { requireAccount('Please log in or create an account to track your orders.'); return; }
+    saveCurrentPage(page);
     document.body.classList.add('site-page-view');
     target.classList.remove('hidden');
     target.classList.add('page-visible');
@@ -3391,6 +3407,12 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       if (oldOrdersPanel) oldOrdersPanel.remove();
       loadProducts();
     } else if (user) { $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
+    const savedPage = new URLSearchParams(window.location.search).get('view');
+    if (savedPage && ['how-it-works','trackOrders','about','account','customerService'].includes(savedPage)) {
+      showSitePage(savedPage, { skipScroll: true });
+    } else {
+      showSitePage('home', { skipScroll: true });
+    }
   });
 
   loadProducts();
