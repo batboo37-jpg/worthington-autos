@@ -1247,6 +1247,33 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
   #productGrid > .product .product-actions > * { min-height:29px; }
 }
 
+
+/* Final product layout: repeat 3 cards, 2 cards, then 1 full-width card. */
+#productGrid { display:grid !important; grid-template-columns:repeat(12,minmax(0,1fr)) !important; grid-auto-flow:row; gap:12px !important; }
+#productGrid > .product { grid-column:span 4 !important; min-width:0; border-radius:18px !important; overflow:hidden; }
+#productGrid > .product:nth-child(6n + 4),
+#productGrid > .product:nth-child(6n + 5) { grid-column:span 6 !important; }
+#productGrid > .product:nth-child(6n + 6) { grid-column:span 12 !important; }
+#productGrid > .product .meta,
+#productGrid > .product .stock-pill { display:none !important; }
+#productGrid > .product .price { display:block !important; margin:5px 0 8px !important; }
+#productGrid > .product .product-info { padding:10px !important; }
+#productGrid > .product h3 { margin:0 0 5px; line-height:1.3; }
+#productGrid > .product .product-photo { border-radius:14px 14px 0 0; }
+@media (max-width:700px) {
+  #productGrid { gap:8px !important; }
+  #productGrid > .product .product-info { padding:7px !important; }
+  #productGrid > .product .product-photo { height:clamp(85px,25vw,135px); }
+  #productGrid > .product:nth-child(6n + 6) .product-photo { height:clamp(130px,42vw,210px); }
+  #productGrid > .product h3 { font-size:clamp(10px,2.8vw,13px); }
+  #productGrid > .product .price { font-size:clamp(12px,3.4vw,17px); }
+  #productGrid > .product .product-actions { grid-template-columns:minmax(0,1fr); gap:4px; }
+  #productGrid > .product .product-actions > * { grid-column:1 / -1 !important; min-width:0; font-size:9px; padding:6px 3px !important; min-height:29px; }
+}
+@media (min-width:701px) and (max-width:1100px) {
+  #productGrid > .product .product-photo { height:180px; }
+}
+
 </style>
 </head>
 <body>
