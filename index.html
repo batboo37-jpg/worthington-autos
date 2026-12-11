@@ -1614,6 +1614,8 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
           <p class="muted">${esc(o.customer_email)} · ${esc(o.phone)}</p>
           <p class="muted"><strong>Order date:</strong> ${o.created_at ? new Date(o.created_at).toLocaleString() : "Not recorded"}</p>
           <p class="muted"><strong>Estimated delivery:</strong> ${o.delivery_working_days ? `${esc(o.delivery_working_days)} working days · ${o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Date pending"}` : (o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Not selected")}</p>
+        <div class="muted" style="margin:8px 0">${(o.items || []).map(item => `<div>${esc(item.title)} × ${Number(item.quantity) || 1} · Colour: ${esc(item.selected_color || "Standard")}</div>`).join("")}</div>
+          <div class="muted" style="margin:8px 0">${(o.items || []).map(item => `<div>${esc(item.title)} × ${Number(item.quantity) || 1} · Colour: ${esc(item.selected_color || "Standard")}</div>`).join("")}</div>
           <strong>${fmt(o.subtotal, o.currency)}</strong>
           <span class="order-status">${esc(statusLabel(o.status))}</span>
           ${progressMarkup(o.status)}
