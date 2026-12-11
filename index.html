@@ -593,6 +593,8 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
       <div><label>Model</label><input id="pModel" placeholder="Camry"></div>
       <div><label>Year</label><input id="pYear" type="number" min="1886" max="2100"></div>
       <div><label>Price (USD) *</label><input id="pPrice" type="number" min="1" step=".01" required></div>
+      <div><label>Available stock quantity *</label><input id="pStock" type="number" min="0" step="1" required value="0"></div>
+      <div class="wide"><label>Available colours *</label><input id="pColors" required placeholder="e.g. Black, White, Silver"><small class="muted">Separate colours with commas. Use Standard if colour selection does not apply.</small></div>
 
       <!-- MAIN PHOTO UPLOAD -->
       <div class="wide">
