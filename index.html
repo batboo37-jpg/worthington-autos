@@ -698,6 +698,29 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
  .product:hover,.category:hover,.btn:hover{transform:none}
 }
 
+
+/* Compact category tiles and keep cart in the upper-right corner */
+.category{padding:11px 12px;border-radius:14px}
+.category .emoji{font-size:23px;display:block;margin-bottom:5px}
+.category strong{display:block;font-size:13px;line-height:1.25}
+.category small{display:block;font-size:10px;line-height:1.3;margin-top:4px}
+@media(max-width:980px){
+ .topbar{position:relative;padding-right:112px}
+ .topbar .logo{padding-right:0}
+ .nav-actions{grid-template-columns:repeat(2,minmax(0,1fr));padding-right:0}
+ #cartBtn.nav-btn{position:absolute;top:11px;right:13px;z-index:5;min-width:88px;padding:10px 9px;white-space:nowrap}
+}
+@media(max-width:560px){
+ .topbar{padding-right:108px}
+ .topbar .logo{max-width:100%;font-size:13px}
+ #cartBtn.nav-btn{top:10px;right:12px;min-width:84px;font-size:11px}
+ .nav-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .category{padding:9px 8px}
+ .category .emoji{font-size:20px;margin-bottom:3px}
+ .category strong{font-size:12px}
+ .category small{font-size:9px}
+}
+
 </style>
 </head>
 <body>
@@ -749,13 +772,6 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     </div>
     <div class="hero-mark" aria-hidden="true">🚘</div>
   </section>
-
-  <div class="trust-strip">
-    <span>🌍 Global browsing</span>
-    <span>🔐 Account-secured ordering</span>
-    <span>🚚 Delivery arrangements</span>
-    <span>⭐ One dedicated seller</span>
-  </div>
 
   <div class="section-head">
     <div>
