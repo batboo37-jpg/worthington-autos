@@ -1164,6 +1164,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
   const STORAGE_BUCKET = 'vehicle-images';
 
   let products = [], cart = [], user = null, authMode = 'login', category = 'All', search = '', editingId = null, lastSignupEmail = '';
+  let activeSupportCustomerId = null;
   let mainFile = null;          // File object for main photo
   let galleryFiles = [];        // Array of File objects
   let existingMainUrl = '';     // When editing
@@ -2155,29 +2156,32 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
       if(rebuild){
         content.dataset.supportRole=role;
         if(seller){
-          const ids=[...new Set(messages.map(m=>m.user_id))];
-          content.innerHTML=ids.map(id=>'<section class="seller-panel" data-support-thread="'+esc(id)+'"><h3>Customer conversation · '+esc(id.slice(0,8))+'</h3><div data-support-history="'+esc(id)+'" style="max-height:230px;overflow:auto"></div><form data-reply-user="'+esc(id)+'" class="field"><label>Reply to this customer</label><textarea name="reply" maxlength="4000" placeholder="Write your reply…"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send reply</button></form></section>').join('')||'<p class="muted">No customer service messages yet.</p>';
+          content.innerHTML='<div class="seller-support-layout" style="display:grid;grid-template-columns:minmax(180px,0.75fr) minmax(0,1.6fr);gap:14px;align-items:start"><aside><h3 style="margin:0 0 10px">Customers</h3><div id="sellerSupportCustomerList"></div></aside><section id="sellerSupportActiveConversation"><p class="muted">Choose a customer to open the conversation.</p></section></div>';
         }else{
           content.innerHTML='<div id="customerStockRequestStatus"></div><div id="supportMessageHistory" style="max-height:360px;overflow:auto"></div><form id="customerSupportForm" class="field"><label>Send a message</label><textarea id="customerSupportText" maxlength="4000" placeholder="How can we help?"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send message</button></form>';
         }
       }
       if(seller){
-        const groups={};messages.forEach(m=>(groups[m.user_id]??=[]).push(m));
-        if(!Object.keys(groups).length&&!content.querySelector('[data-support-history]'))content.innerHTML='<p class="muted">No customer service messages yet.</p>';
-        for(const [id,items] of Object.entries(groups)){
-          let history=content.querySelector('[data-support-history="'+CSS.escape(id)+'"]');
-          if(!history){
-            const section=document.createElement('section');section.className='seller-panel';section.dataset.supportThread=id;
-            section.innerHTML='<h3>Customer conversation · '+esc(id.slice(0,8))+'</h3><div data-support-history="'+esc(id)+'" style="max-height:230px;overflow:auto"></div><form data-reply-user="'+esc(id)+'" class="field"><label>Reply to this customer</label><textarea name="reply" maxlength="4000" placeholder="Write your reply…"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send reply</button></form>';
-            content.appendChild(section);history=section.querySelector('[data-support-history]');
-          }
-          supportScrollUpdate(history,supportHistoryMarkup(items,true),initial);
+        const {data:stockRequests,error:stockError}=await db.from('availability_requests').select('id,user_id,customer_email,customer_name,selected_color,customer_note,status,created_at,vehicles(title)').order('created_at',{ascending:false}).limit(150);
+        if(stockError)throw stockError;
+        const customers=new Map();
+        (stockRequests||[]).forEach(r=>{if(!customers.has(r.user_id))customers.set(r.user_id,{id:r.user_id,name:r.customer_name||r.customer_email||('Customer '+r.user_id.slice(0,8)),email:r.customer_email||'',latest:r.created_at,unread:0});});
+        messages.forEach(m=>{if(!customers.has(m.user_id))customers.set(m.user_id,{id:m.user_id,name:'Customer '+m.user_id.slice(0,8),email:'',latest:m.created_at,unread:0});if(!customers.get(m.user_id).latest||new Date(m.created_at)>new Date(customers.get(m.user_id).latest))customers.get(m.user_id).latest=m.created_at;if(m.sender_role==='customer'&&!m.read_at)customers.get(m.user_id).unread++;});
+        const customerRows=[...customers.values()].sort((a,b)=>new Date(b.latest||0)-new Date(a.latest||0));
+        if(!activeSupportCustomerId||!customers.has(activeSupportCustomerId))activeSupportCustomerId=customerRows[0]?.id||null;
+        const list=$('sellerSupportCustomerList'),active=$('sellerSupportActiveConversation');
+        if(list)list.innerHTML=customerRows.map(c=>'<button type="button" data-select-support-customer="'+esc(c.id)+'" class="btn outline" style="display:block;width:100%;text-align:left;margin:0 0 8px;white-space:normal;border-color:'+(c.id===activeSupportCustomerId?'#d8ad62':'#e2e8f0')+'"><strong>'+esc(c.name)+'</strong><small style="display:block;color:#64748b;margin-top:3px">'+esc(c.email||'Customer account')+(c.unread?' · '+c.unread+' new':'')+'</small></button>').join('')||'<p class="muted">No customers have contacted customer service yet.</p>';
+        if(active){
+          const selectedRequests=(stockRequests||[]).filter(r=>r.user_id===activeSupportCustomerId);
+          const selectedMessages=messages.filter(m=>m.user_id===activeSupportCustomerId);
+          const selectedCustomer=customers.get(activeSupportCustomerId);
+          active.innerHTML=activeSupportCustomerId?'<h3 style="margin:0 0 10px">Conversation · '+esc(selectedCustomer?.name||activeSupportCustomerId.slice(0,8))+'</h3><div id="sellerSelectedStockRequests">'+selectedRequests.map(r=>{const attended=r.status==='contacted';return '<article class="seller-order" style="margin:0 0 10px;padding:12px"><strong>Stock request · '+(attended?'Attended to':'Pending')+'</strong><p class="muted">'+esc(r.vehicles?.title||'Requested vehicle')+' · '+esc(r.selected_color||'Standard')+'</p>'+(r.customer_note?'<p class="muted">'+esc(r.customer_note)+'</p>':'')+(attended?'<span class="status ok">Attended to</span>':'<button class="btn primary" type="button" data-attend-request="'+esc(r.id)+'">Mark as attended to</button>')+'</article>';}).join('')+'</div><div id="sellerSelectedSupportHistory" style="max-height:300px;overflow:auto">'+supportHistoryMarkup(selectedMessages,true)+'</div><form data-reply-user="'+esc(activeSupportCustomerId)+'" class="field"><label>Reply to this customer</label><textarea name="reply" maxlength="4000" placeholder="Write your reply…"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send reply</button></form>':'<p class="muted">Choose a customer to open the conversation.</p>';
         }
       }else{
         const stockHost=$('customerStockRequestStatus');
         if(stockHost){
           stockHost.innerHTML=customerStockRequests.map(r=>{
-            const attended=['attended_to','attended to','attended'].includes(String(r.status||'').toLowerCase());
+            const attended=['contacted','attended_to','attended to','attended'].includes(String(r.status||'').toLowerCase());
             return '<div class="support-stock-status '+(attended?'is-attended':'is-pending')+'"><strong>Stock request · '+(attended?'Attended to':'Pending')+'</strong><span>'+esc(r.vehicles?.title||'Requested vehicle')+' · '+esc(r.selected_color||'Standard')+'</span></div>';
           }).join('');
         }
@@ -2316,7 +2320,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
         <button class="btn outline" type="button" id="closeAvailabilityRequests">Close</button>
       </div>
       ${(data || []).map(r => {
-        const attended = ['attended_to','attended to','attended'].includes(String(r.status||'').toLowerCase());
+        const attended = ['contacted','attended_to','attended to','attended'].includes(String(r.status||'').toLowerCase());
         return `
         <article class="seller-order" style="margin-top:12px">
           <h3>${esc(r.vehicles?.title || 'Product listing')}</h3>
@@ -2331,17 +2335,21 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     if(!panel.dataset.requestActions){
       panel.dataset.requestActions='true';
       panel.addEventListener('click',async e=>{
+        const selected=e.target.closest('[data-select-support-customer]');
+        if(selected){activeSupportCustomerId=selected.dataset.selectSupportCustomer;await loadSupportMessages({initial:true});return;}
         const button=e.target.closest('[data-attend-request]');
         if(!button)return;
         const requestId=button.dataset.attendRequest;
         button.disabled=true;button.textContent='Updating…';
-        const {data:requestRow,error:updateError}=await db.from('availability_requests').update({status:'attended_to'}).eq('id',requestId).select('id,user_id,vehicles(title)').single();
+        const {data:requestRow,error:updateError}=await db.from('availability_requests').update({status:'contacted'}).eq('id',requestId).select('id,user_id,vehicles(title)').single();
         if(updateError){alert('Could not update this request: '+updateError.message);button.disabled=false;button.textContent='Mark as attended to';return;}
         const vehicleTitle=requestRow?.vehicles?.title||'your requested vehicle';
         const {error:noticeError}=await db.from('support_messages').insert({user_id:requestRow.user_id,sender_role:'seller',message:'Update: Your stock request for '+vehicleTitle+' has been attended to by WORTHINGTON AUTOS customer service.'});
         if(noticeError)console.warn('Stock request status was updated, but the customer notification could not be sent:',noticeError.message);
+        activeSupportCustomerId=requestRow.user_id;
         await refreshSupportUnreadCount();
         await loadAvailabilityRequests();
+        await loadSupportMessages({initial:true});
       });
     }
     $('closeAvailabilityRequests').addEventListener('click', () => { panel.remove(); });
