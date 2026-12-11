@@ -1003,7 +1003,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
           <div class="detail-price">${displayPrice(p)}</div>
           <p>${esc(p.description || 'Contact WORTHINGTON AUTOS for more details.')}</p>
           <p class="meta"><strong>${Number(p.stock_quantity) > 0 ? "Available in stock: " + Number(p.stock_quantity) : "Currently out of stock"}</strong></p>
-          <div class="field" style="margin-top:12px"><label for="detailColor">Select colour *</label><select id="detailColor" ${Number(p.stock_quantity) > 0 ? "required" : "disabled"}>${(Array.isArray(p.color_options) && p.color_options.length ? p.color_options : ["Standard"]).map(c => '<option value="${esc(c)}">${esc(c)}</option>').join('')}</select></div>
+          <div class="field" style="margin-top:12px"><label for="detailColor">Select colour *</label><select id="detailColor" ${Number(p.stock_quantity) > 0 ? "required" : "disabled"}>${(Array.isArray(p.color_options) && p.color_options.length ? p.color_options : ["Standard"]).map(c => "<option value=\"" + esc(c) + "\">" + esc(c) + "</option>").join("")}</select></div>
           <button class="btn primary" style="width:100%;margin-top:16px" id="detailAdd" ${Number(p.stock_quantity) > 0 ? "" : "disabled"}>${Number(p.stock_quantity) > 0 ? "Add to cart" : "Out of stock"}</button>
         </div>
       </div>`;
@@ -1615,7 +1615,6 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
           <p class="muted"><strong>Order date:</strong> ${o.created_at ? new Date(o.created_at).toLocaleString() : "Not recorded"}</p>
           <p class="muted"><strong>Estimated delivery:</strong> ${o.delivery_working_days ? `${esc(o.delivery_working_days)} working days · ${o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Date pending"}` : (o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Not selected")}</p>
         <div class="muted" style="margin:8px 0">${(o.items || []).map(item => `<div>${esc(item.title)} × ${Number(item.quantity) || 1} · Colour: ${esc(item.selected_color || "Standard")}</div>`).join("")}</div>
-          <div class="muted" style="margin:8px 0">${(o.items || []).map(item => `<div>${esc(item.title)} × ${Number(item.quantity) || 1} · Colour: ${esc(item.selected_color || "Standard")}</div>`).join("")}</div>
           <strong>${fmt(o.subtotal, o.currency)}</strong>
           <span class="order-status">${esc(statusLabel(o.status))}</span>
           ${progressMarkup(o.status)}
@@ -1653,6 +1652,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
         <h3>Order #${esc(o.id.slice(0,8).toUpperCase())}</h3>
         <p class="muted"><strong>Order date:</strong> ${o.created_at ? new Date(o.created_at).toLocaleString() : "Not recorded"}</p>
         <p class="muted"><strong>Estimated delivery:</strong> ${o.delivery_working_days ? `${esc(o.delivery_working_days)} working days · ${o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Date pending"}` : (o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Not selected")}</p>
+        <div class="muted" style="margin:8px 0">${(o.items || []).map(item => `<div>${esc(item.title)} × ${Number(item.quantity) || 1} · Colour: ${esc(item.selected_color || "Standard")}</div>`).join("")}</div>
         <span class="order-status">${esc(statusLabel(o.status))}</span>
         ${progressMarkup(o.status)}
         <p style="font-weight:700;margin:10px 0">${fmt(o.subtotal, o.currency)}</p>
