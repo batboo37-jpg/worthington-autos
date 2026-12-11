@@ -1337,7 +1337,7 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
 
 body.account-view main>:not(#accountPanel){display:none!important}
 body.account-view #accountPanel{display:block!important}
-</style>
+\nbody.site-page-view main > *:not(.page-visible){display:none!important}\nbody.site-page-view main > .page-visible{display:block!important}\n</style>
 
 <style id="worthington-motion-effects">
 /* Polished motion layer: energetic, restrained, and accessible. */
@@ -1431,13 +1431,13 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     <button class="close" id="sideClose" type="button">✕</button>
   </div>
   <p class="side-kicker">YOUR MARKETPLACE</p>
-  <a href="#home">⌂ <span>Home</span></a>
-  <a href="#categories">▦ <span>Browse vehicles</span></a>
-  <a href="#how-it-works">↗ <span>How it works</span></a>
+  <a href="#home" id="sideHomeLink">⌂ <span>Home</span></a>
+  <a href="#categories" id="sideBrowseLink">▦ <span>Browse vehicles</span></a>
+  <a href="#how-it-works" id="sideHowItWorks">↗ <span>How it works</span></a>
   <a href="#trackOrders" id="sideTrackLink">◎ <span>Track my orders</span></a>
   <a href="#" id="sideSellerOrders" class="hidden">▤ <span>Order management</span></a>
   <a href="#" id="sideAvailabilityRequests" class="hidden">✉ <span>Stock requests</span></a>
-  <a href="#about">◈ <span>About us</span></a>
+  <a href="#about" id="sideAboutLink">◈ <span>About us</span></a>
   <a href="#" id="sideCustomerService">✉ <span>Customer service</span></a>
   <a href="#" id="sideAccountLink">♙ <span>Log in / Sign up</span></a>
   <a href="#" id="sideLogoutLink" class="hidden">↪ <span>Log out</span></a>
@@ -2397,14 +2397,11 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       if (logoutLink) logoutLink.style.pointerEvents = '';
     }
   }
-  $('sideTrackLink').addEventListener('click', e => {
-    if (!user) {
-      e.preventDefault();
-      $('sideMenu').classList.remove('open');
-      $('sideOverlay').classList.remove('open');
-      requireAccount('Please log in or create an account to track your orders.');
-    }
-  });
+  $('sideTrackLink').addEventListener('click', e => { e.preventDefault(); showSitePage('trackOrders'); });
+  $('sideHomeLink')?.addEventListener('click', e => { e.preventDefault(); showSitePage('home'); });
+  $('sideBrowseLink')?.addEventListener('click', e => { e.preventDefault(); showSitePage('home'); $('listingTitle')?.scrollIntoView({behavior:'smooth',block:'start'}); });
+  $('sideHowItWorks')?.addEventListener('click', e => { e.preventDefault(); showSitePage('how-it-works'); });
+  $('sideAboutLink')?.addEventListener('click', e => { e.preventDefault(); showSitePage('about'); });
   $('sideSellerOrders').addEventListener('click', async e => {
     e.preventDefault();
     $('sideMenu').classList.remove('open');
@@ -2422,19 +2419,40 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     $('sideOverlay').classList.remove('open');
     await loadAvailabilityRequests();
   });
-  $('sideCustomerService').addEventListener('click', e => {
-    e.preventDefault();
-    $('sideMenu').classList.remove('open');
-    $('sideOverlay').classList.remove('open');
-    openSupport();
-  });
+  $('sideCustomerService').addEventListener('click', e => { e.preventDefault(); showSitePage('customerService'); });
+  function showSitePage(page) {
+    const pageIds = { 'how-it-works':'how-it-works', trackOrders:'trackOrders', about:'about', account:'accountPanel', customerService:'contact' };
+    const targetId = pageIds[page];
+    document.body.classList.remove('account-view');
+    ['how-it-works','trackOrders','about','contact','accountPanel'].forEach(id => {
+      const el = $(id);
+      if (el) { el.classList.add('hidden'); el.classList.remove('page-visible'); }
+    });
+    if (page === 'home') {
+      document.body.classList.remove('site-page-view');
+      $('home')?.scrollIntoView({behavior:'smooth',block:'start'});
+      return;
+    }
+    const target = targetId && $(targetId);
+    if (!target) return;
+    if (page === 'trackOrders' && !user) { requireAccount('Please log in or create an account to track your orders.'); return; }
+    document.body.classList.add('site-page-view');
+    target.classList.remove('hidden');
+    target.classList.add('page-visible');
+    if (page === 'trackOrders') loadCustomerOrders();
+    if (page === 'account') {
+      $('accountName').textContent = user?.user_metadata?.full_name || 'Not provided';
+      $('accountEmail').textContent = user?.email || 'Not available';
+      $('accountType').textContent = user?.app_metadata?.role === 'seller' ? 'Seller' : 'Customer';
+    }
+    target.scrollIntoView({behavior:'smooth',block:'start'});
+  }
   function openAccountPanel() {
     if (!user) { openAuth('login'); return; }
     $('accountName').textContent = user.user_metadata?.full_name || 'Not provided';
     $('accountEmail').textContent = user.email || 'Not available';
     $('accountType').textContent = user.app_metadata?.role === 'seller' ? 'Seller' : 'Customer';
-    $('accountPanel').classList.remove('hidden');
-    $('accountPanel').scrollIntoView({behavior:'smooth',block:'start'});
+    showSitePage('account');
   }
   $('sideAccountLink').addEventListener('click', e => {
     e.preventDefault();
@@ -2442,8 +2460,8 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     $('sideOverlay').classList.remove('open');
     openAccountPanel();
   });
-  $('accountTrackOrders')?.addEventListener('click', () => { document.body.classList.remove('account-view'); $('trackOrders')?.scrollIntoView({behavior:'smooth',block:'start'}); });
-  $('accountBackToShop')?.addEventListener('click', () => { document.body.classList.remove('account-view'); $('accountPanel').classList.add('hidden'); $('home')?.scrollIntoView({behavior:'smooth',block:'start'}); });
+  $('accountTrackOrders')?.addEventListener('click', () => showSitePage('trackOrders'));
+  $('accountBackToShop')?.addEventListener('click', () => showSitePage('home'));
   $('accountLogout')?.addEventListener('click', handleAccountAction);
   $('sideLogoutLink').addEventListener('click', e => {
     e.preventDefault();
