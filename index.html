@@ -25,10 +25,7 @@
   --red: #dc2626;
   --shadow: 0 10px 40px -10px rgba(11, 23, 38, 0.12);
   --shadow-lg: 0 25px 50px -12px rgba(11, 23, 38, 0.18);
-  --radius: 16px;
-  --radius-sm: 10px;
 }
-
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body {
@@ -42,503 +39,179 @@ button, input, select, textarea { font: inherit; }
 button { cursor: pointer; border: none; background: none; }
 .hidden { display: none !important; }
 
-/* ========== TOP BAR ========== */
+/* Topbar */
 .topbar {
-  position: sticky;
-  top: 0;
-  z-index: 50;
+  position: sticky; top: 0; z-index: 50;
   background: rgba(11, 23, 38, 0.92);
   backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   color: white;
   padding: 14px clamp(16px, 4vw, 48px);
-  display: flex;
-  align-items: center;
-  gap: 16px;
+  display: flex; align-items: center; gap: 16px;
   box-shadow: 0 4px 30px rgba(0,0,0,0.15);
 }
-.logo {
-  font-size: 17px;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-}
+.logo { font-size: 17px; font-weight: 900; letter-spacing: 0.08em; white-space: nowrap; }
 .logo b { color: var(--gold); }
-.search {
-  flex: 1;
-  display: flex;
-  max-width: 520px;
-}
+.search { flex: 1; display: flex; max-width: 520px; }
 .search input {
-  width: 100%;
-  border: 1px solid rgba(255,255,255,0.15);
-  border-right: 0;
-  border-radius: 12px 0 0 12px;
-  padding: 12px 16px;
-  outline: none;
-  background: rgba(255,255,255,0.95);
-  color: var(--ink);
-  transition: border-color 0.2s;
+  width: 100%; border: 1px solid rgba(255,255,255,0.15); border-right: 0;
+  border-radius: 12px 0 0 12px; padding: 12px 16px; outline: none;
+  background: rgba(255,255,255,0.95); color: var(--ink);
 }
-.search input:focus { border-color: var(--gold); }
 .search button {
-  border: 0;
-  border-radius: 0 12px 12px 0;
-  background: var(--gold);
-  color: #1a1408;
-  font-weight: 700;
-  padding: 0 20px;
-  transition: background 0.2s;
+  border: 0; border-radius: 0 12px 12px 0; background: var(--gold);
+  color: #1a1408; font-weight: 700; padding: 0 20px;
 }
-.search button:hover { background: var(--gold-light); }
-.nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-left: auto;
-}
+.nav-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
 .nav-btn {
-  border: 1px solid rgba(255,255,255,0.25);
-  background: transparent;
-  color: white;
-  border-radius: 10px;
-  padding: 9px 14px;
-  font-weight: 600;
-  font-size: 13px;
-  transition: all 0.2s;
+  border: 1px solid rgba(255,255,255,0.25); background: transparent; color: white;
+  border-radius: 10px; padding: 9px 14px; font-weight: 600; font-size: 13px;
 }
-.nav-btn:hover { background: rgba(255,255,255,0.1); }
-.nav-btn.light {
-  background: white;
-  color: var(--navy);
-  border-color: white;
-}
-.nav-btn.light:hover { background: #f1f5f9; }
+.nav-btn.light { background: white; color: var(--navy); border-color: white; }
 .menu-toggle {
-  width: 42px;
-  height: 42px;
-  border: 1px solid rgba(255,255,255,0.2);
-  border-radius: 11px;
-  background: rgba(255,255,255,0.08);
-  color: #fff;
-  font-size: 20px;
-  display: grid;
-  place-items: center;
-  transition: background 0.2s;
+  width: 42px; height: 42px; border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 11px; background: rgba(255,255,255,0.08); color: #fff;
+  font-size: 20px; display: grid; place-items: center;
 }
-.menu-toggle:hover { background: rgba(255,255,255,0.15); }
 
-/* ========== SIDE MENU ========== */
+/* Side menu */
 .side-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(7, 17, 29, 0.7);
-  z-index: 60;
-  opacity: 0;
-  visibility: hidden;
-  transition: 0.3s;
+  position: fixed; inset: 0; background: rgba(7, 17, 29, 0.7); z-index: 60;
+  opacity: 0; visibility: hidden; transition: 0.3s;
 }
 .side-menu {
-  position: fixed;
-  z-index: 61;
-  inset: 0 auto 0 0;
-  width: min(300px, 85vw);
-  padding: 28px 22px;
-  background: linear-gradient(165deg, #0b1726 0%, #1a3350 100%);
-  color: #fff;
-  transform: translateX(-105%);
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 20px 0 60px rgba(0,0,0,0.3);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  position: fixed; z-index: 61; inset: 0 auto 0 0; width: min(300px, 85vw);
+  padding: 28px 22px; background: linear-gradient(165deg, #0b1726, #1a3350);
+  color: #fff; transform: translateX(-105%); transition: transform 0.3s;
+  box-shadow: 20px 0 60px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 6px;
 }
 .side-menu.open { transform: translateX(0); }
 .side-overlay.open { opacity: 1; visibility: visible; }
 .side-menu-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 24px;
-  border-bottom: 1px solid rgba(255,255,255,0.12);
-  margin-bottom: 12px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.12); margin-bottom: 12px;
 }
 .side-menu .close {
-  background: rgba(255,255,255,0.1);
-  color: white;
-  border: 1px solid rgba(255,255,255,0.15);
-  border-radius: 8px;
-  padding: 8px 11px;
+  background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 8px; padding: 8px 11px;
 }
-.side-kicker {
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  color: var(--gold);
-  font-weight: 800;
-  margin: 8px 0 6px;
-}
+.side-kicker { font-size: 10px; letter-spacing: 0.2em; color: var(--gold); font-weight: 800; margin: 8px 0 6px; }
 .side-menu > a {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 13px 14px;
-  border-radius: 12px;
-  color: #e2e8f0;
-  text-decoration: none;
-  font-size: 15px;
-  font-weight: 600;
-  transition: all 0.2s;
+  display: flex; align-items: center; gap: 14px; padding: 13px 14px; border-radius: 12px;
+  color: #e2e8f0; text-decoration: none; font-size: 15px; font-weight: 600;
 }
-.side-menu > a:hover {
-  background: rgba(255,255,255,0.1);
-  color: var(--gold);
-}
-.side-menu-bottom {
-  margin-top: auto;
-  padding: 20px 14px;
-  border-top: 1px solid rgba(255,255,255,0.1);
-}
-.side-menu-bottom span {
-  font-size: 11px;
-  letter-spacing: 0.15em;
-  color: var(--gold);
-  font-weight: 800;
-  display: block;
-}
+.side-menu > a:hover { background: rgba(255,255,255,0.1); color: var(--gold); }
+.side-menu-bottom { margin-top: auto; padding: 20px 14px; border-top: 1px solid rgba(255,255,255,0.1); }
+.side-menu-bottom span { font-size: 11px; letter-spacing: 0.15em; color: var(--gold); font-weight: 800; display: block; }
 .side-menu-bottom small { color: #94a3b8; font-size: 12px; }
 
-/* ========== MAIN ========== */
-main {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 28px clamp(16px, 3vw, 40px) 80px;
-}
+/* Main */
+main { max-width: 1400px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 40px) 80px; }
 
-/* ========== HERO ========== */
+/* Hero */
 .hero {
-  position: relative;
-  min-height: 340px;
-  border-radius: 28px;
-  overflow: hidden;
-  padding: clamp(36px, 6vw, 72px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  color: white;
-  background:
-    radial-gradient(ellipse at 85% 15%, rgba(216, 173, 98, 0.25) 0%, transparent 45%),
-    linear-gradient(125deg, #081522 0%, #142d47 55%, #1e3a5f 100%);
+  position: relative; min-height: 340px; border-radius: 28px; overflow: hidden;
+  padding: clamp(36px, 6vw, 72px); display: flex; align-items: center; justify-content: space-between;
+  gap: 24px; color: white;
+  background: radial-gradient(ellipse at 85% 15%, rgba(216,173,98,0.25) 0%, transparent 45%),
+              linear-gradient(125deg, #081522 0%, #142d47 55%, #1e3a5f 100%);
   box-shadow: var(--shadow-lg);
 }
-.hero::after {
-  content: "";
-  position: absolute;
-  width: 420px;
-  height: 420px;
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 50%;
-  right: 5%;
-  top: 50%;
-  transform: translateY(-50%);
-  box-shadow: 0 0 0 40px rgba(255,255,255,0.03), 0 0 0 80px rgba(255,255,255,0.02);
-  pointer-events: none;
-}
 .hero > div { position: relative; z-index: 1; }
-.eyebrow {
-  font-size: 11px;
-  letter-spacing: 0.25em;
-  color: var(--gold);
-  font-weight: 800;
-  text-transform: uppercase;
-}
+.eyebrow { font-size: 11px; letter-spacing: 0.25em; color: var(--gold); font-weight: 800; text-transform: uppercase; }
 .hero h1 {
-  font-size: clamp(36px, 5.5vw, 64px);
-  line-height: 1.05;
-  letter-spacing: -0.035em;
-  max-width: 680px;
-  margin: 16px 0 18px;
-  font-weight: 900;
+  font-size: clamp(36px, 5.5vw, 64px); line-height: 1.05; letter-spacing: -0.035em;
+  max-width: 680px; margin: 16px 0 18px; font-weight: 900;
 }
-.hero p {
-  max-width: 540px;
-  color: #cbd5e1;
-  line-height: 1.7;
-  margin: 0 0 28px;
-  font-size: 16px;
-}
+.hero p { max-width: 540px; color: #cbd5e1; line-height: 1.7; margin: 0 0 28px; font-size: 16px; }
 .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .hero-actions button {
-  border-radius: 12px;
-  padding: 14px 22px;
-  font-weight: 700;
-  font-size: 15px;
-  transition: all 0.2s;
+  border-radius: 12px; padding: 14px 22px; font-weight: 700; font-size: 15px;
 }
-.hero-actions .browse {
-  background: var(--gold);
-  color: #1a1408;
-  border: none;
-}
-.hero-actions .browse:hover {
-  background: var(--gold-light);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(216, 173, 98, 0.35);
-}
+.hero-actions .browse { background: var(--gold); color: #1a1408; }
 .hero-actions .learn {
-  background: rgba(255,255,255,0.08);
-  color: white;
-  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.08); color: white; border: 1px solid rgba(255,255,255,0.2);
 }
-.hero-actions .learn:hover { background: rgba(255,255,255,0.15); }
-.hero-mark {
-  font-size: clamp(90px, 14vw, 160px);
-  opacity: 0.85;
-  filter: drop-shadow(0 20px 30px rgba(0,0,0,0.3));
-  z-index: 1;
-}
+.hero-mark { font-size: clamp(90px, 14vw, 160px); opacity: 0.85; }
 
-/* ========== TRUST ========== */
+/* Trust */
 .trust-strip {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin: 24px 0 36px;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0 36px;
 }
 .trust-strip span {
-  font-size: 13px;
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 16px 14px;
-  color: #475569;
-  box-shadow: 0 2px 10px rgba(11, 23, 38, 0.04);
-  font-weight: 500;
-  text-align: center;
+  font-size: 13px; background: white; border: 1px solid var(--line); border-radius: 14px;
+  padding: 16px 14px; color: #475569; text-align: center; font-weight: 500;
 }
 
-/* ========== SECTIONS ========== */
-.section-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 16px;
-  margin: 40px 0 20px;
-}
-.section-head h2 {
-  font-size: clamp(22px, 2.6vw, 28px);
-  letter-spacing: -0.03em;
-  font-weight: 800;
-}
-.section-head p {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-}
+/* Sections */
+.section-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin: 40px 0 20px; }
+.section-head h2 { font-size: clamp(22px, 2.6vw, 28px); letter-spacing: -0.03em; font-weight: 800; }
+.section-head p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
 
-/* ========== CATEGORIES ========== */
-.categories {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
-}
+/* Categories */
+.categories { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
 .category {
-  border: 1px solid var(--line);
-  background: white;
-  border-radius: 18px;
-  padding: 20px 16px;
-  text-align: left;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 2px 12px rgba(11, 23, 38, 0.04);
-  cursor: pointer;
+  border: 1px solid var(--line); background: white; border-radius: 18px; padding: 20px 16px;
+  text-align: left; transition: 0.25s; box-shadow: 0 2px 12px rgba(11,23,38,0.04); cursor: pointer;
 }
-.category:hover,
-.category.active {
-  border-color: var(--gold);
-  box-shadow: 0 12px 28px rgba(216, 173, 98, 0.15);
-  transform: translateY(-3px);
+.category:hover, .category.active {
+  border-color: var(--gold); box-shadow: 0 12px 28px rgba(216,173,98,0.15); transform: translateY(-3px);
 }
-.category.active {
-  background: linear-gradient(145deg, #fff, #fffbf0);
-}
+.category.active { background: linear-gradient(145deg, #fff, #fffbf0); }
 .category .emoji { font-size: 32px; display: block; margin-bottom: 10px; }
-.category strong {
-  display: block;
-  font-size: 15px;
-  font-weight: 700;
-  margin-bottom: 4px;
-}
-.category small {
-  color: var(--muted);
-  font-size: 12px;
-}
+.category strong { display: block; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.category small { color: var(--muted); font-size: 12px; }
 
-/* ========== TOOLBAR & GRID ========== */
-.toolbar {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
-  margin: 20px 0;
-}
+/* Toolbar & Grid */
+.toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 20px 0; }
 .toolbar select {
-  border: 1px solid var(--line);
-  background: white;
-  border-radius: 12px;
-  padding: 12px 16px;
-  font-weight: 500;
-  color: var(--ink);
-  outline: none;
+  border: 1px solid var(--line); background: white; border-radius: 12px; padding: 12px 16px; font-weight: 500;
 }
-.result-count {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 500;
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
-}
+.result-count { margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 500; }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .product {
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 16px rgba(11, 23, 38, 0.05);
+  background: white; border: 1px solid var(--line); border-radius: 22px; overflow: hidden;
+  transition: 0.3s; box-shadow: 0 4px 16px rgba(11,23,38,0.05);
 }
-.product:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 20px 40px rgba(11, 23, 38, 0.12);
-  border-color: #cbd5e1;
-}
+.product:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(11,23,38,0.12); }
 .product-photo {
-  height: 220px;
-  background: linear-gradient(145deg, #f1f5f9, #e2e8f0);
-  position: relative;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
+  height: 220px; background: linear-gradient(145deg, #f1f5f9, #e2e8f0);
+  position: relative; overflow: hidden; display: grid; place-items: center;
 }
-.product-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-}
+.product-photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .product-category {
-  position: absolute;
-  left: 14px;
-  top: 14px;
-  background: rgba(11, 23, 38, 0.9);
-  color: white;
-  border-radius: 20px;
-  padding: 6px 12px;
-  font-size: 11px;
-  font-weight: 700;
-  z-index: 1;
-  letter-spacing: 0.02em;
+  position: absolute; left: 14px; top: 14px; background: rgba(11,23,38,0.9); color: white;
+  border-radius: 20px; padding: 6px 12px; font-size: 11px; font-weight: 700; z-index: 1;
 }
 .product-info { padding: 20px; }
-.product h3 {
-  font-size: 16px;
-  line-height: 1.35;
-  margin: 0 0 6px;
-  font-weight: 700;
-}
-.meta {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
-.price {
-  font-size: 22px;
-  font-weight: 900;
-  margin: 14px 0;
-  color: var(--navy);
-  letter-spacing: -0.02em;
-}
-.product-actions {
-  display: flex;
-  gap: 10px;
-}
+.product h3 { font-size: 16px; line-height: 1.35; margin: 0 0 6px; font-weight: 700; }
+.meta { color: var(--muted); font-size: 13px; }
+.price { font-size: 22px; font-weight: 900; margin: 14px 0; color: var(--navy); }
+.product-actions { display: flex; gap: 10px; }
 .btn {
-  border: 0;
-  border-radius: 11px;
-  padding: 12px 16px;
-  font-weight: 700;
-  font-size: 13px;
-  transition: all 0.2s;
+  border: 0; border-radius: 11px; padding: 12px 16px; font-weight: 700; font-size: 13px; transition: 0.2s;
 }
-.btn.primary {
-  background: var(--navy);
-  color: white;
-}
-.btn.primary:hover {
-  background: #0f2236;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(11, 23, 38, 0.25);
-}
-.btn.outline {
-  border: 1px solid #cbd5e1;
-  background: white;
-  color: var(--navy);
-}
-.btn.outline:hover {
-  border-color: var(--navy);
-  background: #f8fafc;
-}
+.btn.primary { background: var(--navy); color: white; }
+.btn.primary:hover { background: #0f2236; transform: translateY(-1px); }
+.btn.outline { border: 1px solid #cbd5e1; background: white; color: var(--navy); }
+.btn.outline:hover { border-color: var(--navy); background: #f8fafc; }
 .product-actions .btn { flex: 1; }
 
-/* ========== SELLER / PANELS ========== */
+/* Seller panel */
 .seller-panel {
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 28px;
-  margin: 28px 0;
-  box-shadow: var(--shadow);
+  background: white; border: 1px solid var(--line); border-radius: 20px; padding: 28px;
+  margin: 28px 0; box-shadow: var(--shadow);
 }
-.seller-panel h2 {
-  margin: 0 0 8px;
-  font-size: 22px;
-  font-weight: 800;
-}
-.seller-panel > p {
-  color: var(--muted);
-  font-size: 14px;
-  margin-bottom: 20px;
-}
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
+.seller-panel h2 { margin: 0 0 8px; font-size: 22px; font-weight: 800; }
+.seller-panel > p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .form-grid label {
-  font-size: 12px;
-  font-weight: 700;
-  display: block;
-  margin-bottom: 6px;
-  color: #334155;
+  font-size: 12px; font-weight: 700; display: block; margin-bottom: 6px; color: #334155;
 }
-.form-grid input,
-.form-grid select,
-.form-grid textarea {
-  width: 100%;
-  padding: 12px 14px;
-  border: 1px solid #e2e8f0;
-  border-radius: 11px;
-  background: white;
-  transition: border-color 0.2s;
+.form-grid input, .form-grid select, .form-grid textarea {
+  width: 100%; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 11px; background: white;
 }
-.form-grid input:focus,
-.form-grid select:focus,
-.form-grid textarea:focus {
-  outline: none;
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(216, 173, 98, 0.15);
+.form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus {
+  outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(216,173,98,0.15);
 }
 .form-grid textarea { min-height: 100px; resize: vertical; }
 .wide { grid-column: 1 / -1; }
@@ -546,412 +219,230 @@ main {
 .status.error { color: var(--red); }
 .status.ok { color: var(--green); }
 
-/* ========== NOTICE ========== */
-.notice {
-  margin: 36px 0 0;
-  border: 1px solid #f0e0b8;
-  background: linear-gradient(135deg, #fffbeb, #fef3c7);
-  color: #92400e;
-  border-radius: 16px;
-  padding: 18px 20px;
-  font-size: 13px;
-  line-height: 1.65;
-}
-
-/* ========== FOOTER ========== */
-footer {
+/* File upload UI */
+.upload-box {
+  border: 2px dashed #cbd5e1;
+  border-radius: 14px;
+  padding: 18px;
   text-align: center;
-  padding: 40px 20px;
-  color: #94a3b8;
-  font-size: 13px;
+  background: #f8fafc;
+  transition: 0.2s;
+  cursor: pointer;
+}
+.upload-box:hover, .upload-box.dragover {
+  border-color: var(--gold);
+  background: #fffbeb;
+}
+.upload-box input[type="file"] {
+  display: none;
+}
+.upload-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 6px;
+}
+.upload-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+.preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.preview-item {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #f1f5f9;
+}
+.preview-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.preview-item .remove-preview {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.7);
+  color: white;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
 }
 
-/* ========== DIALOGS ========== */
+/* Notice */
+.notice {
+  margin: 36px 0 0; border: 1px solid #f0e0b8;
+  background: linear-gradient(135deg, #fffbeb, #fef3c7); color: #92400e;
+  border-radius: 16px; padding: 18px 20px; font-size: 13px; line-height: 1.65;
+}
+
+footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px; }
+
+/* Dialogs */
 .backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(7, 17, 29, 0.75);
-  z-index: 80;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
+  position: fixed; inset: 0; background: rgba(7,17,29,0.75); z-index: 80;
+  display: none; align-items: center; justify-content: center; padding: 16px;
   backdrop-filter: blur(8px);
 }
 .backdrop.open { display: flex; }
 .dialog {
-  width: min(100%, 780px);
-  max-height: 92vh;
-  overflow: auto;
-  background: white;
-  border-radius: 24px;
-  padding: 28px;
-  box-shadow: 0 30px 80px rgba(0,0,0,0.3);
-  border: 1px solid #e2e8f0;
+  width: min(100%, 780px); max-height: 92vh; overflow: auto; background: white;
+  border-radius: 24px; padding: 28px; box-shadow: 0 30px 80px rgba(0,0,0,0.3);
 }
 .dialog.small { width: min(100%, 460px); }
 .dialog-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 20px;
 }
-.dialog-head h2 {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 800;
-}
+.dialog-head h2 { margin: 0; font-size: 22px; font-weight: 800; }
 .close {
-  border: 0;
-  background: #f1f5f9;
-  border-radius: 10px;
-  padding: 9px 12px;
-  font-weight: 600;
-  color: #475569;
-  transition: background 0.2s;
+  border: 0; background: #f1f5f9; border-radius: 10px; padding: 9px 12px; font-weight: 600; color: #475569;
 }
-.close:hover { background: #e2e8f0; }
 
 /* Detail */
-.detail-layout {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 24px;
-}
+.detail-layout { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; }
 .main-image {
-  width: 100%;
-  height: 340px;
-  object-fit: contain;
-  border-radius: 16px;
-  background: #f1f5f9;
+  width: 100%; height: 340px; object-fit: contain; border-radius: 16px; background: #f1f5f9;
 }
 .thumbs {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-  gap: 10px;
-  margin-top: 12px;
-  max-height: 200px;
-  overflow: auto;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px;
+  margin-top: 12px; max-height: 200px; overflow: auto;
 }
 .thumbs img {
-  width: 100%;
-  height: 76px;
-  object-fit: cover;
-  border-radius: 10px;
-  cursor: pointer;
+  width: 100%; height: 76px; object-fit: cover; border-radius: 10px; cursor: pointer;
   border: 2px solid transparent;
-  transition: border-color 0.2s;
 }
-.thumbs img.active,
-.thumbs img:hover { border-color: var(--gold); }
-.detail-copy h2 {
-  margin: 6px 0 8px;
-  font-size: 26px;
-  font-weight: 800;
-}
-.detail-copy p {
-  color: #475569;
-  line-height: 1.65;
-  font-size: 15px;
-}
-.detail-price {
-  font-size: 28px;
-  font-weight: 900;
-  margin: 16px 0;
-  color: var(--navy);
-}
+.thumbs img.active, .thumbs img:hover { border-color: var(--gold); }
+.detail-copy h2 { margin: 6px 0 8px; font-size: 26px; font-weight: 800; }
+.detail-copy p { color: #475569; line-height: 1.65; font-size: 15px; }
+.detail-price { font-size: 28px; font-weight: 900; margin: 16px 0; color: var(--navy); }
 
-/* Cart / Checkout fields */
+/* Cart / fields */
 .cart-line {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  border-bottom: 1px solid var(--line);
-  padding: 14px 0;
+  display: flex; justify-content: space-between; gap: 12px;
+  border-bottom: 1px solid var(--line); padding: 14px 0;
 }
-.cart-line small {
-  display: block;
-  color: var(--muted);
-  margin-top: 4px;
-  font-size: 13px;
-}
-.cart-line button {
-  border: 0;
-  background: none;
-  color: var(--red);
-  text-decoration: underline;
-  font-size: 13px;
-  font-weight: 600;
-}
-.total {
-  font-size: 22px;
-  font-weight: 900;
-  margin: 18px 0;
-  color: var(--navy);
-}
+.cart-line small { display: block; color: var(--muted); margin-top: 4px; font-size: 13px; }
+.cart-line button { border: 0; background: none; color: var(--red); text-decoration: underline; font-size: 13px; font-weight: 600; }
+.total { font-size: 22px; font-weight: 900; margin: 18px 0; color: var(--navy); }
 .field { margin: 14px 0; }
-.field label {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  margin-bottom: 6px;
-  color: #334155;
+.field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: #334155; }
+.field input, .field textarea, .field select {
+  width: 100%; padding: 13px 14px; border: 1px solid #e2e8f0; border-radius: 11px; background: white;
 }
-.field input,
-.field textarea,
-.field select {
-  width: 100%;
-  padding: 13px 14px;
-  border: 1px solid #e2e8f0;
-  border-radius: 11px;
-  background: white;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-.field input:focus,
-.field textarea:focus,
-.field select:focus {
-  outline: none;
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(216, 173, 98, 0.15);
+.field input:focus, .field textarea:focus, .field select:focus {
+  outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(216,173,98,0.15);
 }
 .field textarea { min-height: 80px; resize: vertical; }
 
 /* Auth */
 .auth-tabs {
-  display: flex;
-  background: #f1f5f9;
-  padding: 5px;
-  border-radius: 12px;
-  margin-bottom: 18px;
+  display: flex; background: #f1f5f9; padding: 5px; border-radius: 12px; margin-bottom: 18px;
 }
 .auth-tabs button {
-  flex: 1;
-  border: 0;
-  background: transparent;
-  border-radius: 9px;
-  padding: 11px;
-  font-weight: 700;
-  color: #64748b;
-  transition: all 0.2s;
+  flex: 1; border: 0; background: transparent; border-radius: 9px; padding: 11px;
+  font-weight: 700; color: #64748b;
 }
-.auth-tabs button.active {
-  background: white;
-  color: var(--navy);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-}
+.auth-tabs button.active { background: white; color: var(--navy); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
 .message {
-  font-size: 13px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  margin-top: 12px;
-  display: none;
-  font-weight: 500;
+  font-size: 13px; padding: 12px 14px; border-radius: 10px; margin-top: 12px; display: none; font-weight: 500;
 }
 .message.show { display: block; }
 .message.error { background: #fef2f2; color: var(--red); }
 .message.ok { background: #ecfdf5; color: var(--green); }
-.muted {
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.55;
-}
+.muted { font-size: 13px; color: var(--muted); line-height: 1.55; }
 
-/* ========== PAYMENT CONFIRM (QR) ========== */
-.pay-confirm-header {
-  text-align: center;
-  margin-bottom: 20px;
-}
-.pay-confirm-header h3 {
-  font-size: 20px;
-  font-weight: 800;
-  margin-bottom: 8px;
-}
+/* Payment QR */
+.pay-confirm-header { text-align: center; margin-bottom: 20px; }
+.pay-confirm-header h3 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
 .qr-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  margin: 20px 0;
-  padding: 24px;
-  background: linear-gradient(145deg, #f8fafc, #f1f5f9);
-  border-radius: 20px;
-  border: 1px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  margin: 20px 0; padding: 24px; background: linear-gradient(145deg, #f8fafc, #f1f5f9);
+  border-radius: 20px; border: 1px solid var(--line);
 }
 .qr-code {
-  width: 200px;
-  height: 200px;
-  border-radius: 16px;
-  background: white;
-  padding: 12px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-  display: grid;
-  place-items: center;
+  width: 200px; height: 200px; border-radius: 16px; background: white; padding: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08); display: grid; place-items: center;
 }
-.qr-code img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  border-radius: 8px;
-}
+.qr-code img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
 .wallet-box {
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 16px;
-  width: 100%;
-  word-break: break-all;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 13px;
-  line-height: 1.5;
-  text-align: center;
+  background: white; border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+  width: 100%; word-break: break-all; font-family: ui-monospace, monospace; font-size: 13px; text-align: center;
 }
 .wallet-box strong {
-  display: block;
-  font-family: 'Inter', sans-serif;
-  font-size: 12px;
-  margin-bottom: 8px;
-  color: var(--navy);
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  display: block; font-family: 'Inter', sans-serif; font-size: 12px; margin-bottom: 8px;
+  color: var(--navy); font-weight: 700;
 }
-.pay-actions {
-  display: grid;
-  gap: 10px;
-  margin-top: 8px;
-}
-.pay-actions .btn {
-  padding: 14px;
-  font-size: 14px;
-}
+.pay-actions { display: grid; gap: 10px; margin-top: 8px; }
+.pay-actions .btn { padding: 14px; font-size: 14px; }
 
-/* ========== ORDERS ========== */
+/* Orders */
 .order-card {
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 18px;
-  margin: 14px 0;
-  background: white;
-  box-shadow: 0 2px 10px rgba(11,23,38,0.04);
+  border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin: 14px 0; background: white;
 }
 .order-card h3 { margin: 0 0 6px; font-size: 16px; }
 .order-status {
-  display: inline-block;
-  border-radius: 20px;
-  padding: 5px 12px;
-  background: #f1f5f9;
-  color: #334155;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+  display: inline-block; border-radius: 20px; padding: 5px 12px; background: #f1f5f9;
+  color: #334155; font-size: 11px; font-weight: 800;
 }
 .order-progress {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0;
-  margin: 22px 0 16px;
-  position: relative;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin: 22px 0 16px; position: relative;
 }
 .progress-step {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 8px;
-  min-width: 0;
-  padding: 0 4px;
+  position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; min-width: 0; padding: 0 4px;
 }
 .progress-step::before {
-  content: '';
-  position: absolute;
-  top: 9px;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: #e2e8f0;
-  z-index: 0;
+  content: ''; position: absolute; top: 9px; left: 0; width: 100%; height: 3px; background: #e2e8f0; z-index: 0;
 }
 .progress-step:first-child::before { left: 50%; width: 50%; }
 .progress-step:last-child::before { width: 50%; }
 .progress-dot {
-  position: relative;
-  z-index: 1;
-  width: 18px;
-  height: 18px;
-  border: 3px solid #cbd5e1;
-  border-radius: 50%;
-  background: #fff;
+  position: relative; z-index: 1; width: 18px; height: 18px; border: 3px solid #cbd5e1;
+  border-radius: 50%; background: #fff;
 }
 .progress-step.done::before { background: #10b981; }
 .progress-step.done .progress-dot {
-  border-color: #10b981;
-  background: #10b981;
-  box-shadow: 0 0 0 4px #d1fae5;
+  border-color: #10b981; background: #10b981; box-shadow: 0 0 0 4px #d1fae5;
 }
-.progress-step small {
-  font-size: 10px;
-  line-height: 1.3;
-  color: #64748b;
-  font-weight: 600;
-}
+.progress-step small { font-size: 10px; line-height: 1.3; color: #64748b; font-weight: 600; }
 .progress-step.done small { color: #059669; }
 .order-progress-cancelled {
-  margin: 14px 0;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: #fef2f2;
-  color: #dc2626;
-  font-size: 13px;
-  font-weight: 700;
+  margin: 14px 0; padding: 12px 14px; border-radius: 10px; background: #fef2f2;
+  color: #dc2626; font-size: 13px; font-weight: 700;
 }
 .seller-order {
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 18px;
-  margin: 14px 0;
-  background: #fafbfc;
+  border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin: 14px 0; background: #fafbfc;
 }
-.seller-order select,
-.seller-order input {
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  margin: 6px 6px 6px 0;
+.seller-order select, .seller-order input {
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; margin: 6px 6px 6px 0;
 }
 .seller-order button { margin: 8px 6px 0 0; }
 
 /* Reviews */
 .review-summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 14px 16px;
-  background: #f8fafc;
-  border-radius: 14px;
-  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px;
+  background: #f8fafc; border-radius: 14px; margin-bottom: 12px;
 }
-.review-card {
-  border-bottom: 1px solid var(--line);
-  padding: 14px 0;
-}
+.review-card { border-bottom: 1px solid var(--line); padding: 14px 0; }
 .stars { color: #d97706; letter-spacing: 2px; }
-.review-buyer {
-  font-size: 10px;
-  color: #059669;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-}
+.review-buyer { font-size: 10px; color: #059669; font-weight: 800; }
 .review-form {
-  background: #f8fafc;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 18px;
-  margin-top: 16px;
+  background: #f8fafc; border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-top: 16px;
 }
 
-/* ========== RESPONSIVE ========== */
+/* Responsive */
 @media (max-width: 1050px) {
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .categories { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -991,10 +482,10 @@ footer {
 </head>
 <body>
 <header class="topbar">
-  <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+  <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu">☰</button>
   <div class="logo">WORTHINGTON <b>AUTOS</b></div>
   <form class="search" id="searchForm">
-    <input id="searchInput" placeholder="Search cars, bikes, trucks..." aria-label="Search products">
+    <input id="searchInput" placeholder="Search cars, bikes, trucks..." aria-label="Search">
     <button type="submit">Search</button>
   </form>
   <div class="nav-actions">
@@ -1005,10 +496,10 @@ footer {
 </header>
 
 <div class="side-overlay" id="sideOverlay"></div>
-<aside class="side-menu" id="sideMenu" aria-label="Site navigation">
+<aside class="side-menu" id="sideMenu">
   <div class="side-menu-head">
     <div class="logo">WORTHINGTON <b>AUTOS</b></div>
-    <button class="close" id="sideClose" type="button" aria-label="Close menu">✕</button>
+    <button class="close" id="sideClose" type="button">✕</button>
   </div>
   <p class="side-kicker">YOUR MARKETPLACE</p>
   <a href="#home">⌂ <span>Home</span></a>
@@ -1028,7 +519,7 @@ footer {
     <div>
       <div class="eyebrow">THE WORTHINGTON COLLECTION · GLOBAL VEHICLE MARKETPLACE</div>
       <h1>Drive your next chapter.</h1>
-      <p>Discover cars, motorcycles, trucks and commercial vehicles in one refined marketplace. Explore the collection, compare details and connect with our dedicated seller.</p>
+      <p>Discover cars, motorcycles, trucks and commercial vehicles in one refined marketplace.</p>
       <div class="hero-actions">
         <button class="browse" id="browseBtn" type="button">Explore vehicles ↓</button>
         <button class="learn" id="accountHeroBtn" type="button">Customer login / sign up</button>
@@ -1058,29 +549,65 @@ footer {
     <button class="category" data-category="Commercial vehicles"><span class="emoji">🚐</span><strong>Commercial vehicles</strong><small>Business transport</small></button>
   </section>
 
+  <!-- SELLER DASHBOARD with FILE UPLOAD -->
   <section id="sellerPanel" class="seller-panel hidden">
     <h2>Owner / seller dashboard</h2>
-    <p>Private workspace for the WORTHINGTON AUTOS owner only. Use your seller account to upload vehicles, edit prices, manage stock and review customer orders.</p>
+    <p>Upload real photos from your phone. Publish vehicles, edit prices and manage orders.</p>
+    
     <form id="sellerForm" class="form-grid">
       <div><label>Listing title *</label><input id="pTitle" required maxlength="120" placeholder="2022 Toyota Camry"></div>
-      <div><label>Category *</label><select id="pCategory"><option>Cars</option><option>Motorcycles</option><option>Trucks</option><option>Commercial vehicles</option></select></div>
+      <div>
+        <label>Category *</label>
+        <select id="pCategory">
+          <option>Cars</option>
+          <option>Motorcycles</option>
+          <option>Trucks</option>
+          <option>Commercial vehicles</option>
+        </select>
+      </div>
       <div><label>Make</label><input id="pMake" placeholder="Toyota"></div>
       <div><label>Model</label><input id="pModel" placeholder="Camry"></div>
       <div><label>Year</label><input id="pYear" type="number" min="1886" max="2100"></div>
       <div><label>Price (USD) *</label><input id="pPrice" type="number" min="1" step=".01" required></div>
-      <div class="wide"><label>Main photo URL *</label><input id="pMain" type="url" required placeholder="https://..."></div>
-      <div><label>Gallery photo 1 URL *</label><input id="pImage1" type="url" required placeholder="https://..."></div>
-      <div><label>Gallery photo 2 URL *</label><input id="pImage2" type="url" required placeholder="https://..."></div>
-      <div><label>Gallery photo 3 URL *</label><input id="pImage3" type="url" required placeholder="https://..."></div>
-      <div class="wide"><label>Description *</label><textarea id="pDescription" required maxlength="3000" placeholder="Describe condition, mileage, specifications and features."></textarea></div>
+
+      <!-- MAIN PHOTO UPLOAD -->
       <div class="wide">
-        <button class="btn primary" id="publishBtn">Publish listing</button>
+        <label>Main photo *</label>
+        <div class="upload-box" id="mainUploadBox">
+          <div class="upload-label">📷 Tap to choose main photo</div>
+          <div class="upload-hint">From gallery or camera (max 5MB)</div>
+          <input type="file" id="pMainFile" accept="image/*" capture="environment">
+        </div>
+        <div class="preview-row" id="mainPreview"></div>
+      </div>
+
+      <!-- GALLERY UPLOAD -->
+      <div class="wide">
+        <label>Gallery photos (up to 3 more)</label>
+        <div class="upload-box" id="galleryUploadBox">
+          <div class="upload-label">🖼️ Tap to add gallery photos</div>
+          <div class="upload-hint">You can select multiple photos</div>
+          <input type="file" id="pGalleryFiles" accept="image/*" multiple>
+        </div>
+        <div class="preview-row" id="galleryPreview"></div>
+      </div>
+
+      <div class="wide">
+        <label>Description *</label>
+        <textarea id="pDescription" required maxlength="3000" placeholder="Describe condition, mileage, specifications and features."></textarea>
+      </div>
+
+      <div class="wide">
+        <button class="btn primary" id="publishBtn" type="submit">Publish listing</button>
         <button class="btn outline hidden" id="cancelEditBtn" type="button">Cancel edit</button>
         <div id="sellerStatus" class="status" role="status"></div>
       </div>
     </form>
+
     <div id="sellerInventory" class="muted" style="margin-top:20px"></div>
-    <div style="margin-top:18px"><button class="btn outline" id="sellerSupportBtn" type="button">Open customer service inbox</button></div>
+    <div style="margin-top:18px">
+      <button class="btn outline" id="sellerSupportBtn" type="button">Open customer service inbox</button>
+    </div>
   </section>
 
   <div class="section-head">
@@ -1101,7 +628,7 @@ footer {
 
   <section id="how-it-works" class="seller-panel">
     <h2>How ordering works</h2>
-    <p>Browse a vehicle, submit an order request, and follow its status from your account. A 10% deposit is paid via crypto (NOWPayments terminal or direct wallet transfer). The remaining 90% is due on delivery. Orders stay Pending Approval until the seller confirms payment.</p>
+    <p>Browse a vehicle, submit an order, pay 10% deposit via crypto (QR / wallet / NOWPayments terminal). Remaining 90% is due on delivery. Orders stay Pending Approval until the seller confirms payment.</p>
   </section>
 
   <section id="trackOrders" class="seller-panel hidden">
@@ -1112,7 +639,7 @@ footer {
 
   <section id="about" class="seller-panel">
     <h2>About WORTHINGTON AUTOS</h2>
-    <p>One dedicated vehicle seller offering a catalogue of cars, motorcycles, trucks and commercial vehicles. Listing availability and vehicle condition must be confirmed before an order is accepted.</p>
+    <p>One dedicated vehicle seller offering a catalogue of cars, motorcycles, trucks and commercial vehicles.</p>
   </section>
 
   <section id="contact" class="seller-panel">
@@ -1122,13 +649,13 @@ footer {
   </section>
 
   <div class="notice">
-    <strong>Catalogue note:</strong> The initial catalogue is editable starter content. Photos, descriptions, prices and availability should be checked and updated by the seller before accepting a real order. A 10% deposit is collected via crypto (terminal or direct wallet). The remaining balance is due on delivery. Orders remain pending until the seller approves the payment.
+    <strong>Note:</strong> A 10% deposit is collected via crypto. The remaining balance is due on delivery. Orders remain pending until the seller approves the payment.
   </div>
 </main>
 
 <footer>© <span id="year"></span> WORTHINGTON AUTOS · Global vehicle marketplace</footer>
 
-<!-- Dialogs -->
+<!-- Dialogs (same structure as before) -->
 <div class="backdrop" id="detailBackdrop">
   <div class="dialog">
     <div class="dialog-head"><h2>Vehicle details</h2><button class="close" data-close="detailBackdrop">Close</button></div>
@@ -1163,14 +690,13 @@ footer {
     </form>
     <button class="btn outline hidden" style="width:100%;margin-top:10px" id="resendConfirmBtn" type="button">Resend confirmation email</button>
     <div id="authMessage" class="message" role="status"></div>
-    <p class="muted" style="margin-top:14px">Customer accounts are for buyers who want to place orders. One email address can register only once.</p>
   </div>
 </div>
 
 <div class="backdrop" id="supportBackdrop">
   <div class="dialog">
     <div class="dialog-head">
-      <h2 id="supportTitle">Customer service</h2>
+      <h2>Customer service</h2>
       <div style="display:flex;gap:8px">
         <button class="btn outline" id="supportRefreshBtn" type="button">Refresh</button>
         <button class="close" data-close="supportBackdrop">Close</button>
@@ -1186,7 +712,6 @@ footer {
     <div class="dialog-head"><h2>Delivery and order details</h2><button class="close" data-close="checkoutBackdrop">Close</button></div>
     <div id="checkoutSummary"></div>
     <form id="orderForm">
-      <!-- Step 1 -->
       <div id="deliveryStep">
         <div class="field"><label>Full name *</label><input id="orderName" required></div>
         <div class="field"><label>Email *</label><input id="orderEmail" type="email" required></div>
@@ -1194,14 +719,13 @@ footer {
         <div class="field"><label>Delivery country *</label><input id="orderCountry" required placeholder="Country"></div>
         <div class="field"><label>Full delivery address *</label><textarea id="orderAddress" required></textarea></div>
         <div id="orderTotals"></div>
-        <p class="muted">Order terms: 10% deposit is due to confirm the order; the remaining 90% is due on delivery.</p>
+        <p class="muted">10% deposit due to confirm; 90% due on delivery.</p>
         <button class="btn primary" style="width:100%" id="continuePaymentBtn" type="button">Continue to payment</button>
       </div>
 
-      <!-- Step 2 -->
       <div id="paymentStep" class="hidden">
         <h3 style="font-size:18px;font-weight:800;margin-bottom:8px">Select payment method</h3>
-        <p class="muted">Choose your preferred coin. After placing the order you can pay via the NOWPayments terminal or send directly to our wallet.</p>
+        <p class="muted">Choose your preferred coin.</p>
         <div class="field">
           <label for="paymentMethod">Your choice *</label>
           <select id="paymentMethod" required>
@@ -1218,38 +742,30 @@ footer {
         </div>
         <div id="walletInfo" class="message show" style="margin-top:14px">Select a coin, then click Place Order.</div>
         <button class="btn outline" style="width:100%;margin-top:14px" id="copyChoiceBtn" type="button">Copy selected coin</button>
-        <button class="btn outline" style="width:100%;margin-top:10px" id="backToDeliveryBtn" type="button">Back to delivery details</button>
+        <button class="btn outline" style="width:100%;margin-top:10px" id="backToDeliveryBtn" type="button">Back</button>
         <button class="btn primary" style="width:100%;margin-top:10px" id="placeOrderBtn" type="submit">Place Order</button>
       </div>
 
-      <!-- Step 3: Payment confirmation with QR -->
       <div id="payConfirmStep" class="hidden">
         <div class="pay-confirm-header">
           <h3>Complete your 10% deposit</h3>
-          <p class="muted" id="payConfirmIntro">Your order has been submitted and is now <strong>Pending Approval</strong>.</p>
+          <p class="muted" id="payConfirmIntro">Your order is now <strong>Pending Approval</strong>.</p>
         </div>
-
         <div id="payAmountBox" class="total" style="text-align:center;margin:12px 0 8px"></div>
-
         <div class="qr-container">
-          <div class="qr-code" id="qrCodeBox">
-            <!-- QR will be injected here -->
-          </div>
+          <div class="qr-code" id="qrCodeBox"></div>
           <div class="wallet-box">
             <strong id="walletCoinLabel">Wallet address</strong>
             <div id="walletAddressText"></div>
           </div>
         </div>
-
         <div class="pay-actions">
           <button type="button" class="btn outline" id="copyWalletBtn">Copy wallet address</button>
           <button type="button" class="btn outline" id="openTerminalBtn">Pay with NOWPayments terminal</button>
           <button type="button" class="btn primary" id="markPaidBtn">I have paid</button>
         </div>
-
         <p class="muted" style="margin-top:16px;text-align:center">
-          After you pay (scan QR, copy address, or use the terminal), click “I have paid”.  
-          Your order will stay <strong>Pending Approval</strong> until the seller confirms the payment.
+          After paying, click “I have paid”. Order stays Pending until seller confirms.
         </p>
         <div id="orderMessage" class="message" role="status"></div>
       </div>
@@ -1274,10 +790,14 @@ footer {
     USDT: '0x1C0BCD47C1b6A95AED8838CA5984Ff6a6447518d'
   };
   const POS_URL = 'https://nowpayments.io/pos-terminal/worthinghton';
+  const STORAGE_BUCKET = 'vehicle-images';
 
   let products = [], cart = [], user = null, authMode = 'login', category = 'All', search = '', editingId = null, lastSignupEmail = '';
+  let mainFile = null;          // File object for main photo
+  let galleryFiles = [];        // Array of File objects
+  let existingMainUrl = '';     // When editing
+  let existingGalleryUrls = []; // When editing
 
-  const commonsCache = new Map();
   const fmt = (value, currency) => new Intl.NumberFormat('en-US', { style: 'currency', currency: currency || 'USD', maximumFractionDigits: 0 }).format(Number(value) || 0);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1306,82 +826,94 @@ footer {
     return a.filter(Boolean).slice(0, 4);
   }
 
-  // ===== QR Code helper =====
   function generateQR(address) {
-    // Using free QR server API – clean and reliable
     return `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(address)}&color=0b1726&bgcolor=ffffff&margin=8`;
   }
 
-  // ===== Products =====
-  async function searchCommonsPhotos(p, angle) {
-    const key = [p.year, p.make, p.model, angle].join('|').toLowerCase();
-    if (commonsCache.has(key)) return commonsCache.get(key);
-    const task = (async () => {
-      const query = [p.year, p.make, p.model, angle].filter(Boolean).join(' ');
-      const params = new URLSearchParams({
-        action: 'query', format: 'json', origin: '*', generator: 'search',
-        gsrsearch: 'filetype:bitmap ' + query, gsrnamespace: '6', gsrlimit: '8',
-        prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: '1200'
+  // ========== FILE UPLOAD HELPERS ==========
+  function previewFile(file, container, isMain = false) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const div = document.createElement('div');
+      div.className = 'preview-item';
+      div.innerHTML = `
+        <img src="${e.target.result}" alt="preview">
+        <span class="remove-preview" title="Remove">×</span>
+      `;
+      div.querySelector('.remove-preview').addEventListener('click', () => {
+        if (isMain) {
+          mainFile = null;
+          $('pMainFile').value = '';
+          existingMainUrl = '';
+        } else {
+          const idx = Array.from(container.children).indexOf(div);
+          galleryFiles.splice(idx, 1);
+        }
+        div.remove();
       });
-      const response = await fetch('https://commons.wikimedia.org/w/api.php?' + params.toString());
-      if (!response.ok) throw new Error('Photo search unavailable');
-      const data = await response.json();
-      const pages = Object.values(data.query?.pages || {});
-      return pages.map(page => {
-        const info = page.imageinfo?.[0], meta = info?.extmetadata || {};
-        if (!info) return null;
-        const license = String(meta.LicenseShortName?.value || '').replace(/<[^>]*>/g, '').trim();
-        const artist = String(meta.Artist?.value || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
-        if (!/(CC0|Public domain|CC BY|CC BY-SA)/i.test(license) || /(NC|Noncommercial|Fair use|All rights reserved)/i.test(license)) return null;
-        return { url: info.thumburl || info.url, title: page.title, license, artist, source: info.descriptionurl };
-      }).filter(x => x && x.url);
-    })();
-    commonsCache.set(key, task);
-    try { return await task; } catch (e) { commonsCache.delete(key); return []; }
+      container.appendChild(div);
+    };
+    reader.readAsDataURL(file);
   }
 
-  async function loadRealGallery(p) {
-    const views = p.category === 'Motorcycles'
-      ? ['front three-quarter motorcycle', 'motorcycle cockpit dashboard', 'rear view motorcycle', 'motorcycle side view', 'motorcycle engine']
-      : p.category === 'Trucks'
-      ? ['front three-quarter truck exterior', 'truck cab interior dashboard', 'rear view truck', 'truck cargo bed', 'truck engine bay']
-      : p.category === 'Commercial vehicles'
-      ? ['front three-quarter commercial van exterior', 'commercial van interior cabin', 'rear view commercial van', 'cargo area van', 'engine bay commercial van']
-      : ['front three-quarter exterior car', 'car interior dashboard seats', 'rear exterior car', 'car trunk cargo area', 'car engine bay'];
-    const labels = p.category === 'Motorcycles'
-      ? ['Front / side exterior', 'Cockpit / controls', 'Rear view', 'Side profile', 'Engine']
-      : ['Full exterior', 'Interior', 'Rear view', 'Boot / cargo area', 'Engine bay'];
-    const found = await Promise.all(views.map((view, i) => searchCommonsPhotos(p, view).then(list => list[0] ? { ...list[0], label: labels[i] } : null)));
-    const unique = []; const seen = new Set();
-    found.forEach(x => { if (x && !seen.has(x.url)) { seen.add(x.url); unique.push(x); } });
-    return unique;
+  // Main photo
+  $('mainUploadBox').addEventListener('click', () => $('pMainFile').click());
+  $('pMainFile').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Main photo must be under 5MB');
+      return;
+    }
+    mainFile = file;
+    existingMainUrl = '';
+    $('mainPreview').innerHTML = '';
+    previewFile(file, $('mainPreview'), true);
+  });
+
+  // Gallery photos
+  $('galleryUploadBox').addEventListener('click', () => $('pGalleryFiles').click());
+  $('pGalleryFiles').addEventListener('change', e => {
+    const files = Array.from(e.target.files || []);
+    files.forEach(file => {
+      if (file.size > 5 * 1024 * 1024) {
+        alert(`${file.name} is larger than 5MB and was skipped`);
+        return;
+      }
+      if (galleryFiles.length >= 3) {
+        alert('Maximum 3 gallery photos');
+        return;
+      }
+      galleryFiles.push(file);
+      previewFile(file, $('galleryPreview'), false);
+    });
+    e.target.value = ''; // allow re-selecting same files
+  });
+
+  // Upload one file to Supabase Storage
+  async function uploadImage(file, folder = '') {
+    const ext = file.name.split('.').pop() || 'jpg';
+    const fileName = `${folder}${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    const { data, error } = await db.storage
+      .from(STORAGE_BUCKET)
+      .upload(fileName, file, {
+        cacheControl: '3600',
+        upsert: false,
+        contentType: file.type
+      });
+    if (error) throw error;
+    const { data: publicData } = db.storage.from(STORAGE_BUCKET).getPublicUrl(data.path);
+    return publicData.publicUrl;
   }
 
-  async function hydrateCardPhotos(list) {
-    await Promise.all(list.map(async p => {
-      const card = document.querySelector('[data-card-photo="' + p.id + '"]');
-      if (!card) return;
-      const angle = p.category === 'Motorcycles' ? 'front three-quarter motorcycle'
-        : p.category === 'Trucks' ? 'front three-quarter truck'
-        : p.category === 'Commercial vehicles' ? 'front three-quarter commercial van'
-        : 'front three-quarter exterior car';
-      const results = await searchCommonsPhotos(p, angle);
-      if (!results.length) return;
-      const match = String(p.title || '').match(/#(\d+)/);
-      const index = match ? Number(match[1]) % results.length : 0;
-      const photo = results[index];
-      const img = card.querySelector('img');
-      if (img) { img.src = photo.url; img.alt = p.title + ' reference photo'; }
-    }));
-  }
-
+  // ========== PRODUCTS ==========
   async function loadProducts() {
     $('productGrid').innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:40px;color:#64748b">Loading the collection…</p>';
     const { data, error } = await db.from('vehicles')
       .select('id,title,category,make,model,year,price,currency,description,image_url,image_urls,status')
       .eq('status', 'available').order('created_at', { ascending: false });
     if (error) {
-      $('productGrid').innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:40px;color:#dc2626">We could not load listings. Please refresh the page.</p>';
+      $('productGrid').innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:40px;color:#dc2626">Could not load listings.</p>';
       $('resultCount').textContent = 'Unable to load';
       return;
     }
@@ -1399,12 +931,13 @@ footer {
     if ($('sortSelect').value === 'high') list.sort((a, b) => convertedPrice(b) - convertedPrice(a));
     $('resultCount').textContent = list.length + ' listings';
     $('listingTitle').textContent = category === 'All' ? 'Explore the collection' : category;
+
     $('productGrid').innerHTML = list.length ? list.map(p => {
       const img = getGallery(p)[0] || '';
       return `<article class="product">
-        <div class="product-photo" data-details="${esc(p.id)}" data-card-photo="${esc(p.id)}">
+        <div class="product-photo" data-details="${esc(p.id)}">
           <span class="product-category">${esc(p.category)}</span>
-          ${img ? `<img src="${esc(img)}" alt="${esc(p.title)}" loading="lazy" onerror="this.style.display='none'">` : ''}
+          ${img ? `<img src="${esc(img)}" alt="${esc(p.title)}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x400/e2e8f0/64748b?text=Photo+unavailable';this.style.objectFit='cover'">` : ''}
         </div>
         <div class="product-info">
           <h3>${esc(p.title)}</h3>
@@ -1417,7 +950,6 @@ footer {
         </div>
       </article>`;
     }).join('') : '<p style="grid-column:1/-1;text-align:center;padding:40px;color:#64748b">No listings match this search.</p>';
-    hydrateCardPhotos(list.slice(0, 16));
   }
 
   $('productGrid').addEventListener('click', e => {
@@ -1434,14 +966,13 @@ footer {
   function showDetails(id) {
     const p = products.find(x => x.id === id);
     if (!p) return;
-    const fallback = getGallery(p);
-    const main = fallback[0] || '';
+    const gallery = getGallery(p);
+    const main = gallery[0] || '';
     $('detailContent').innerHTML = `
       <div class="detail-layout">
         <div>
-          <img class="main-image" id="detailMain" src="${esc(main)}" alt="${esc(p.title)}">
+          <img class="main-image" id="detailMain" src="${esc(main)}" alt="${esc(p.title)}" onerror="this.src='https://placehold.co/600x400/e2e8f0/64748b?text=No+photo'">
           <div id="detailGallery" class="thumbs"></div>
-          <p id="photoCredit" class="muted">Your original listing photos are shown first.</p>
         </div>
         <div class="detail-copy">
           <span class="meta">${esc(p.category)}</span>
@@ -1449,114 +980,31 @@ footer {
           <div class="meta">${esc([p.year, p.make, p.model].filter(Boolean).join(' · '))}</div>
           <div class="detail-price">${displayPrice(p)}</div>
           <p>${esc(p.description || 'Contact WORTHINGTON AUTOS for more details.')}</p>
-          <p class="muted" style="margin-top:12px">Gallery images are model reference photos. Confirm the actual vehicle with the seller before ordering.</p>
           <button class="btn primary" style="width:100%;margin-top:16px" id="detailAdd">Add to cart</button>
         </div>
       </div>`;
-    $('detailContent').insertAdjacentHTML('beforeend', `
-      <section class="seller-panel" style="margin-top:24px">
-        <h3 style="font-size:18px;margin-bottom:12px">Customer reviews</h3>
-        <div id="vehicleReviews"><p class="muted">Loading reviews…</p></div>
-      </section>`);
+    if (gallery.length > 1) {
+      $('detailGallery').innerHTML = gallery.slice(1).map((url, i) =>
+        `<img src="${esc(url)}" data-gallery="${i+1}" alt="Gallery ${i+1}">`
+      ).join('');
+      $('detailGallery').querySelectorAll('[data-gallery]').forEach(im => {
+        im.addEventListener('click', () => {
+          $('detailMain').src = gallery[Number(im.dataset.gallery)];
+          $('detailGallery').querySelectorAll('img').forEach(x => x.classList.remove('active'));
+          im.classList.add('active');
+        });
+      });
+    }
     $('detailAdd').addEventListener('click', () => { addToCart(id); close('detailBackdrop'); showCart(); });
     open('detailBackdrop');
-    renderVehicleReviews(p);
-
-    const renderGallery = images => {
-      if (!$('detailMain') || !$('detailMain').isConnected) return;
-      const combined = [], seen = new Set();
-      [...fallback.map((url, i) => ({ url, label: 'Your listing photo ' + (i + 1), license: 'Seller-provided', artist: '', source: '' })), ...images]
-        .forEach(im => { if (im?.url && !seen.has(im.url)) { seen.add(im.url); combined.push(im); } });
-      if (!combined.length) { $('photoCredit').textContent = 'No photos available yet.'; return; }
-      $('detailMain').src = combined[0].url;
-      $('detailMain').alt = p.title + ' — ' + combined[0].label;
-      $('detailGallery').innerHTML = combined.slice(1).map((im, i) =>
-        `<img src="${esc(im.url)}" alt="${esc(im.label)}" title="${esc(im.label)}" data-gallery="${i + 1}">`
-      ).join('');
-      $('detailGallery').querySelectorAll('[data-gallery]').forEach(im => im.addEventListener('click', () => {
-        const item = combined[Number(im.dataset.gallery)];
-        $('detailMain').src = item.url;
-        $('detailMain').alt = p.title + ' — ' + item.label;
-        $('detailGallery').querySelectorAll('img').forEach(x => x.classList.remove('active'));
-        im.classList.add('active');
-      }));
-      $('photoCredit').textContent = 'Showing ' + combined.length + ' photos.';
-    };
-    renderGallery([]);
-    loadRealGallery(p).then(renderGallery).catch(() => {});
   }
 
-  async function renderVehicleReviews(p) {
-    const box = $('vehicleReviews');
-    if (!box) return;
-    const { data, error } = await db.from('vehicle_reviews')
-      .select('id,user_id,rating,review,created_at,order_id')
-      .eq('vehicle_id', p.id).order('created_at', { ascending: false }).limit(100);
-    if (error) { box.textContent = 'Reviews temporarily unavailable.'; return; }
-    const reviews = data || [];
-    const avg = reviews.length ? reviews.reduce((n, r) => n + r.rating, 0) / reviews.length : 0;
-    box.innerHTML = `
-      <div class="review-summary">
-        <strong>${reviews.length ? avg.toFixed(1) + ' / 5' : 'No ratings yet'}</strong>
-        <span class="stars">${reviews.length ? '★'.repeat(Math.round(avg)) + '☆'.repeat(5 - Math.round(avg)) : '☆☆☆☆☆'}</span>
-        <span class="muted">(${reviews.length} reviews)</span>
-      </div>
-      ${reviews.length ? reviews.map(r => `
-        <div class="review-card">
-          <span class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
-          ${r.order_id ? '<span class="review-buyer"> · VERIFIED</span>' : ''}
-          <p style="margin:6px 0">${esc(r.review)}</p>
-          <small class="muted">${new Date(r.created_at).toLocaleDateString()}</small>
-        </div>`).join('') : '<p class="muted">No reviews yet.</p>'}`;
-
-    if (!user) {
-      box.insertAdjacentHTML('beforeend', '<p class="muted" style="margin-top:16px">Log in to leave a review.</p><button class="btn outline" id="reviewLoginBtn" type="button">Log in to review</button>');
-      $('reviewLoginBtn')?.addEventListener('click', () => openAuth('login'));
-      return;
-    }
-    if (reviews.some(r => r.user_id === user.id)) {
-      box.insertAdjacentHTML('beforeend', '<p class="muted">You have already reviewed this listing.</p>');
-      return;
-    }
-    const { data: orders } = await db.from('orders').select('id,items,status').eq('user_id', user.id).eq('status', 'delivered');
-    const verifiedOrder = (orders || []).find(o => (o.items || []).some(it => it.vehicle_id === p.id));
-    box.insertAdjacentHTML('beforeend', `
-      <form class="review-form" id="vehicleReviewForm">
-        <strong>Write a review</strong>
-        <div class="field" style="margin-top:12px">
-          <label>Rating</label>
-          <select id="reviewRating">
-            <option value="5">★★★★★ — 5 stars</option>
-            <option value="4">★★★★☆ — 4 stars</option>
-            <option value="3">★★★☆☆ — 3 stars</option>
-            <option value="2">★★☆☆☆ — 2 stars</option>
-            <option value="1">★☆☆☆☆ — 1 star</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Your review</label>
-          <textarea id="reviewText" required minlength="5" maxlength="1500" placeholder="Share your honest opinion…"></textarea>
-        </div>
-        <button class="btn primary">Submit review</button>
-      </form>`);
-    $('vehicleReviewForm')?.addEventListener('submit', async e => {
-      e.preventDefault();
-      const btn = e.submitter;
-      btn.disabled = true;
-      const { error } = await db.from('vehicle_reviews').insert({
-        vehicle_id: p.id, user_id: user.id, order_id: verifiedOrder?.id || null,
-        rating: Number($('reviewRating').value), review: $('reviewText').value.trim()
-      });
-      if (error) { alert('Review not submitted: ' + error.message); btn.disabled = false; return; }
-      await renderVehicleReviews(p);
-    });
-  }
-
+  // ===== CART =====
   function addToCart(id) {
     const p = products.find(x => x.id === id);
     if (!p) return;
     if (cart.length && cart[0].currency !== p.currency) {
-      alert('Please order products in the same currency in one cart.');
+      alert('Please order products in the same currency.');
       return;
     }
     const item = cart.find(x => x.id === id);
@@ -1598,7 +1046,7 @@ footer {
   }
   $('cartBtn').addEventListener('click', showCart);
 
-  // ===== Auth =====
+  // ===== AUTH (same as before) =====
   function setAuthMode(mode) {
     authMode = mode;
     $('authForm').classList.remove('hidden');
@@ -1620,8 +1068,7 @@ footer {
     const btn = $('accountBtn');
     btn.disabled = true;
     try {
-      const { error } = await db.auth.signOut({ scope: 'local' });
-      if (error) throw error;
+      await db.auth.signOut({ scope: 'local' });
       user = null;
       btn.textContent = 'Log in';
       $('sellerPanel').classList.add('hidden');
@@ -1630,7 +1077,7 @@ footer {
       close('authBackdrop');
       close('checkoutBackdrop');
     } catch (err) {
-      alert('Could not log out: ' + (err.message || 'Please try again.'));
+      alert('Could not log out');
     } finally {
       btn.disabled = false;
     }
@@ -1641,7 +1088,7 @@ footer {
   $('supportRefreshBtn')?.addEventListener('click', () => loadSupportMessages());
   $('contactSupportBtn')?.addEventListener('click', openSupport);
   $('accountHeroBtn').addEventListener('click', () => user ? handleAccountAction() : openAuth('login'));
-  $('browseBtn').addEventListener('click', () => $('listingTitle').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  $('browseBtn').addEventListener('click', () => $('listingTitle').scrollIntoView({ behavior: 'smooth' }));
   $('loginTab').addEventListener('click', () => setAuthMode('login'));
   $('signupTab').addEventListener('click', () => setAuthMode('signup'));
 
@@ -1661,15 +1108,9 @@ footer {
         if (!fullName) throw new Error('Enter your full name.');
         const { data, error } = await db.auth.signUp({
           email, password,
-          options: { data: { full_name: fullName }, emailRedirectTo: 'https://worthington-autos-cars-1585.vercel.app/' }
+          options: { data: { full_name: fullName }, emailRedirectTo: location.origin }
         });
         if (error) throw error;
-        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-          lastSignupEmail = email;
-          $('resendConfirmBtn').classList.remove('hidden');
-          authMessage('This email is already registered or pending confirmation.', 'error');
-          return;
-        }
         if (data.session && data.user) { user = data.user; close('authBackdrop'); afterLogin(); return; }
         lastSignupEmail = email;
         $('resendConfirmBtn').classList.remove('hidden');
@@ -1690,56 +1131,25 @@ footer {
 
   $('forgotPasswordBtn').addEventListener('click', async () => {
     const email = $('email').value.trim();
-    if (!email) { authMessage('Enter your account email first.', 'error'); return; }
-    const btn = $('forgotPasswordBtn');
-    btn.disabled = true;
+    if (!email) { authMessage('Enter your email first.', 'error'); return; }
     try {
-      const { error } = await db.auth.resetPasswordForEmail(email, {
-        redirectTo: 'https://worthington-autos-cars-1585.vercel.app/?reset-password=1'
-      });
-      if (error) throw error;
-      authMessage('If this email belongs to an account, a reset link will be sent.', 'ok');
+      await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/?reset-password=1' });
+      authMessage('If this email exists, a reset link was sent.', 'ok');
     } catch (err) {
-      authMessage(err.message || 'Could not request reset link.', 'error');
-    } finally {
-      btn.disabled = false;
+      authMessage(err.message || 'Could not send reset link.', 'error');
     }
   });
 
   $('recoveryForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const password = $('newPassword').value;
     try {
-      const { error } = await db.auth.updateUser({ password });
-      if (error) throw error;
+      await db.auth.updateUser({ password: $('newPassword').value });
       authMessage('Password updated. You can now log in.', 'ok');
       $('recoveryForm').classList.add('hidden');
       $('authForm').classList.remove('hidden');
-      $('forgotPasswordBtn').classList.remove('hidden');
       setAuthMode('login');
     } catch (err) {
       authMessage(err.message || 'Could not update password.', 'error');
-    }
-  });
-
-  $('resendConfirmBtn').addEventListener('click', async () => {
-    const btn = $('resendConfirmBtn');
-    btn.disabled = true;
-    btn.textContent = 'Sending…';
-    try {
-      const email = lastSignupEmail || $('email').value.trim();
-      if (!email) throw new Error('Enter your registration email first.');
-      const { error } = await db.auth.resend({
-        type: 'signup', email,
-        options: { emailRedirectTo: 'https://worthington-autos-cars-1585.vercel.app/' }
-      });
-      if (error) throw error;
-      authMessage('A new confirmation email has been sent.', 'ok');
-    } catch (err) {
-      authMessage(err.message || 'Could not resend email.', 'error');
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Resend confirmation email';
     }
   });
 
@@ -1751,7 +1161,7 @@ footer {
     else { $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
   }
 
-  // ===== CHECKOUT & PAYMENT =====
+  // ===== CHECKOUT + PAYMENT (same logic) =====
   async function showCheckout() {
     if (!user) { openAuth('login'); return; }
     if (!cart.length) return;
@@ -1759,8 +1169,8 @@ footer {
     $('checkoutSummary').innerHTML = `<div class="cart-line"><span>${cart.reduce((n, x) => n + x.qty, 0)} item(s)</span><strong>${fmt(total, cur)}</strong></div>`;
     $('orderTotals').innerHTML = `
       <div class="cart-line"><span>Order total</span><strong>${fmt(total, cur)}</strong></div>
-      <div class="cart-line"><span>10% deposit due</span><strong>${fmt(deposit, cur)}</strong></div>
-      <div class="cart-line"><span>90% balance on delivery</span><strong>${fmt(balance, cur)}</strong></div>`;
+      <div class="cart-line"><span>10% deposit</span><strong>${fmt(deposit, cur)}</strong></div>
+      <div class="cart-line"><span>90% on delivery</span><strong>${fmt(balance, cur)}</strong></div>`;
     $('orderEmail').value = user.email || '';
     $('orderName').value = user.user_metadata?.full_name || '';
     $('orderMessage').className = 'message';
@@ -1768,18 +1178,16 @@ footer {
     $('paymentStep').classList.add('hidden');
     $('payConfirmStep').classList.add('hidden');
     $('paymentMethod').value = '';
-    $('walletInfo').textContent = 'Select a coin, then click Place Order.';
     open('checkoutBackdrop');
   }
 
   $('continuePaymentBtn').addEventListener('click', () => {
-    const fields = [...$('deliveryStep').querySelectorAll('input,textarea,select')];
+    const fields = [...$('deliveryStep').querySelectorAll('input,textarea')];
     const invalid = fields.find(x => !x.checkValidity());
     if (invalid) { invalid.reportValidity(); return; }
     $('paymentMethod').required = true;
     $('deliveryStep').classList.add('hidden');
     $('paymentStep').classList.remove('hidden');
-    $('paymentMethod').focus();
   });
 
   $('backToDeliveryBtn').addEventListener('click', () => {
@@ -1791,30 +1199,16 @@ footer {
   document.querySelectorAll('[data-coin]').forEach(b => b.addEventListener('click', () => {
     $('paymentMethod').value = b.dataset.coin;
     document.querySelectorAll('[data-coin]').forEach(x => x.classList.toggle('primary', x === b));
-    $('walletInfo').textContent = b.dataset.coin + ' selected. Click Place Order to continue.';
+    $('walletInfo').textContent = b.dataset.coin + ' selected. Click Place Order.';
   }));
 
-  $('copyChoiceBtn').addEventListener('click', () => {
-    const v = $('paymentMethod').value;
-    if (!v) { $('walletInfo').textContent = 'Select a coin first.'; return; }
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(v).then(() => $('walletInfo').textContent = v + ' selection copied.')
-        .catch(() => $('walletInfo').textContent = 'Selected coin: ' + v);
-    } else $('walletInfo').textContent = 'Selected coin: ' + v;
-  });
-
-  // Show payment confirmation with QR + wallet
   function showPayConfirmStep(coin, deposit, currency) {
     const address = WALLETS[coin] || '';
     $('walletCoinLabel').textContent = coin + ' wallet address';
     $('walletAddressText').textContent = address;
     $('payAmountBox').textContent = 'Deposit to pay: ' + fmt(deposit, currency);
-    $('payConfirmIntro').innerHTML = `Your order has been submitted and is now <strong>Pending Approval</strong>. Scan the QR code or copy the address below to pay the <strong>${fmt(deposit, currency)}</strong> deposit.`;
-
-    // Generate & show QR
-    const qrBox = $('qrCodeBox');
-    qrBox.innerHTML = `<img src="${generateQR(address)}" alt="${coin} QR Code" width="200" height="200">`;
-
+    $('payConfirmIntro').innerHTML = `Order submitted — status is <strong>Pending Approval</strong>. Pay the <strong>${fmt(deposit, currency)}</strong> deposit.`;
+    $('qrCodeBox').innerHTML = `<img src="${generateQR(address)}" alt="${coin} QR" width="200" height="200">`;
     $('deliveryStep').classList.add('hidden');
     $('paymentStep').classList.add('hidden');
     $('payConfirmStep').classList.remove('hidden');
@@ -1823,29 +1217,22 @@ footer {
 
   $('copyWalletBtn').addEventListener('click', () => {
     const address = $('walletAddressText').textContent.trim();
-    if (!address) return;
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(address).then(() => {
         $('orderMessage').textContent = 'Wallet address copied!';
         $('orderMessage').className = 'message show ok';
-      }).catch(() => {
-        $('orderMessage').textContent = 'Could not copy. Please copy manually.';
-        $('orderMessage').className = 'message show error';
       });
-    } else {
-      $('orderMessage').textContent = 'Please copy the address manually.';
-      $('orderMessage').className = 'message show ok';
     }
   });
 
   $('openTerminalBtn').addEventListener('click', () => {
     window.open(POS_URL, '_blank', 'noopener,noreferrer');
-    $('orderMessage').textContent = 'Payment terminal opened. After paying, return and click “I have paid”.';
+    $('orderMessage').textContent = 'Terminal opened. After paying click “I have paid”.';
     $('orderMessage').className = 'message show ok';
   });
 
   $('markPaidBtn').addEventListener('click', () => {
-    $('orderMessage').textContent = 'Thank you! Your payment claim has been recorded. The order remains Pending Approval until the seller confirms the deposit.';
+    $('orderMessage').textContent = 'Thank you! Payment claim recorded. Order stays Pending until seller confirms.';
     $('orderMessage').className = 'message show ok';
     cart = [];
     updateCartCount();
@@ -1853,19 +1240,17 @@ footer {
       close('checkoutBackdrop');
       $('trackOrders').classList.remove('hidden');
       loadCustomerOrders();
-      $('trackOrders').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 2000);
+      $('trackOrders').scrollIntoView({ behavior: 'smooth' });
+    }, 1800);
   });
 
-  // PLACE ORDER
   $('orderForm').addEventListener('submit', async e => {
     e.preventDefault();
     if (!user) { close('checkoutBackdrop'); openAuth('login'); return; }
     if (!$('paymentMethod').value) {
-      $('walletInfo').textContent = 'Please select a payment method before placing your order.';
+      $('walletInfo').textContent = 'Please select a payment method.';
       return;
     }
-
     const btn = $('placeOrderBtn');
     btn.disabled = true;
     btn.textContent = 'Submitting…';
@@ -1890,7 +1275,7 @@ footer {
       phone: $('orderPhone').value.trim(),
       delivery_address: $('orderAddress').value.trim(),
       delivery_country: $('orderCountry').value.trim(),
-      payment_terms: 'Preferred method: ' + coin + '; 10% deposit via QR/wallet or NOWPayments terminal; remaining 90% on delivery',
+      payment_terms: 'Preferred method: ' + coin + '; 10% deposit via QR/wallet or terminal',
       status: 'pending_deposit'
     };
 
@@ -1899,7 +1284,7 @@ footer {
       if (error) throw error;
       showPayConfirmStep(coin, deposit, cur);
     } catch (err) {
-      $('orderMessage').textContent = err.message || 'Could not submit your order. Please try again.';
+      $('orderMessage').textContent = err.message || 'Could not submit order.';
       $('orderMessage').className = 'message show error';
     } finally {
       btn.disabled = false;
@@ -1907,7 +1292,7 @@ footer {
     }
   });
 
-  // ===== Rest of the app (categories, seller, support, orders) =====
+  // ===== CATEGORIES / SEARCH =====
   $('categories').addEventListener('click', e => {
     const b = e.target.closest('[data-category]');
     if (!b) return;
@@ -1922,6 +1307,7 @@ footer {
   });
   $('sortSelect').addEventListener('change', renderProducts);
 
+  // ===== SELLER FORM WITH REAL UPLOAD =====
   function renderSellerInventory() {
     $('sellerInventory').innerHTML = `
       <strong>Your published listings</strong>
@@ -1939,334 +1325,61 @@ footer {
     if (!p) return;
     editingId = id;
     const imgs = getGallery(p);
+
     $('pTitle').value = p.title || '';
     $('pCategory').value = p.category || 'Cars';
     $('pMake').value = p.make || '';
     $('pModel').value = p.model || '';
     $('pYear').value = p.year || '';
     $('pPrice').value = p.price || '';
-    $('pMain').value = imgs[0] || p.image_url || '';
-    $('pImage1').value = imgs[1] || imgs[0] || '';
-    $('pImage2').value = imgs[2] || imgs[0] || '';
-    $('pImage3').value = imgs[3] || imgs[0] || '';
     $('pDescription').value = p.description || '';
+
+    // Reset file state
+    mainFile = null;
+    galleryFiles = [];
+    existingMainUrl = imgs[0] || '';
+    existingGalleryUrls = imgs.slice(1);
+
+    $('mainPreview').innerHTML = '';
+    $('galleryPreview').innerHTML = '';
+
+    if (existingMainUrl) {
+      const div = document.createElement('div');
+      div.className = 'preview-item';
+      div.innerHTML = `<img src="${esc(existingMainUrl)}"><span class="remove-preview">×</span>`;
+      div.querySelector('.remove-preview').onclick = () => {
+        existingMainUrl = '';
+        div.remove();
+      };
+      $('mainPreview').appendChild(div);
+    }
+
+    existingGalleryUrls.forEach(url => {
+      const div = document.createElement('div');
+      div.className = 'preview-item';
+      div.innerHTML = `<img src="${esc(url)}"><span class="remove-preview">×</span>`;
+      div.querySelector('.remove-preview').onclick = () => {
+        existingGalleryUrls = existingGalleryUrls.filter(u => u !== url);
+        div.remove();
+      };
+      $('galleryPreview').appendChild(div);
+    });
+
     $('publishBtn').textContent = 'Save listing changes';
     $('cancelEditBtn').classList.remove('hidden');
-    $('sellerPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('sellerPanel').scrollIntoView({ behavior: 'smooth' });
   }
+
   $('sellerInventory')?.addEventListener('click', e => {
     const b = e.target.closest('[data-edit-listing]');
     if (b) startEditListing(b.dataset.editListing);
   });
+
   $('cancelEditBtn')?.addEventListener('click', () => {
     editingId = null;
+    mainFile = null;
+    galleryFiles = [];
+    existingMainUrl = '';
+    existingGalleryUrls = [];
     $('sellerForm').reset();
-    $('publishBtn').textContent = 'Publish listing';
-    $('cancelEditBtn').classList.add('hidden');
-    $('sellerStatus').textContent = '';
-  });
-
-  $('sellerForm')?.addEventListener('submit', async e => {
-    e.preventDefault();
-    const btn = $('publishBtn'), status = $('sellerStatus');
-    btn.disabled = true;
-    status.textContent = '';
-    const main = $('pMain').value.trim();
-    const gallery = [$('pImage1').value.trim(), $('pImage2').value.trim(), $('pImage3').value.trim()];
-    const rec = {
-      title: $('pTitle').value.trim(),
-      category: $('pCategory').value,
-      make: $('pMake').value.trim() || null,
-      model: $('pModel').value.trim() || null,
-      year: $('pYear').value ? Number($('pYear').value) : null,
-      price: Number($('pPrice').value),
-      currency: 'USD',
-      description: $('pDescription').value.trim(),
-      image_url: main,
-      image_urls: [main].concat(gallery),
-      status: 'available'
-    };
-    try {
-      const result = editingId
-        ? await db.from('vehicles').update(rec).eq('id', editingId)
-        : await db.from('vehicles').insert(rec);
-      if (result.error) throw result.error;
-      $('sellerForm').reset();
-      editingId = null;
-      $('publishBtn').textContent = 'Publish listing';
-      $('cancelEditBtn').classList.add('hidden');
-      status.textContent = 'Listing saved successfully.';
-      status.className = 'status ok';
-      await loadProducts();
-    } catch (err) {
-      status.textContent = err.message || 'Could not save listing.';
-      status.className = 'status error';
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  // Support (simplified for length)
-  let supportRefreshBusy = false, supportSending = false;
-  function supportHistoryMarkup(messages, seller) {
-    return (messages || []).map(m => `
-      <div class="cart-line">
-        <div>
-          <strong>${esc(m.sender_role === 'seller' ? 'WORTHINGTON AUTOS' : (seller ? 'Customer' : 'You'))}</strong>
-          <small>${esc(m.message)}</small>
-          <small>${new Date(m.created_at).toLocaleString()}</small>
-        </div>
-      </div>`).join('') || '<p class="muted">No messages yet.</p>';
-  }
-  function supportScrollUpdate(el, html, forceBottom) {
-    if (!el) return;
-    const wasNearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 70;
-    const oldTop = el.scrollTop;
-    el.innerHTML = html;
-    if (forceBottom || wasNearBottom) el.scrollTop = el.scrollHeight;
-    else el.scrollTop = Math.min(oldTop, el.scrollHeight - el.clientHeight);
-  }
-
-  async function openSupport() {
-    if (!user) { openAuth('login'); authMessage('Please log in to contact customer service.', 'error'); return; }
-    open('supportBackdrop');
-    await loadSupportMessages({ initial: true });
-  }
-
-  async function loadSupportMessages(options = {}) {
-    const initial = !!options.initial;
-    const seller = user?.app_metadata?.role === 'seller';
-    const content = $('supportContent'), role = seller ? 'seller' : 'customer';
-    if (!user || supportRefreshBusy || supportSending) return;
-    if (!initial && (!$('supportBackdrop').classList.contains('open') || document.hidden)) return;
-    supportRefreshBusy = true;
-    const refresh = $('supportRefreshBtn');
-    if (refresh) refresh.disabled = true;
-    try {
-      const { data, error } = await db.from('support_messages')
-        .select('id,user_id,sender_role,message,created_at')
-        .order('created_at', { ascending: true }).limit(250);
-      if (error) throw error;
-      const messages = (data || []).filter(m => seller || m.user_id === user.id);
-      const rebuild = initial || content.dataset.supportRole !== role;
-      if (rebuild) {
-        content.dataset.supportRole = role;
-        if (seller) {
-          const ids = [...new Set(messages.map(m => m.user_id))];
-          content.innerHTML = ids.map(id => `
-            <section class="seller-panel" data-support-thread="${esc(id)}">
-              <h3>Customer · ${esc(id.slice(0, 8))}</h3>
-              <div data-support-history="${esc(id)}" style="max-height:220px;overflow:auto"></div>
-              <form data-reply-user="${esc(id)}" class="field">
-                <label>Reply</label>
-                <textarea name="reply" required maxlength="4000" placeholder="Write your reply…"></textarea>
-                <button class="btn primary" style="margin-top:8px">Send reply</button>
-              </form>
-            </section>`).join('') || '<p class="muted">No messages yet.</p>';
-        } else {
-          content.innerHTML = `
-            <div id="supportMessageHistory" style="max-height:340px;overflow:auto"></div>
-            <form id="customerSupportForm" class="field">
-              <label>Send a message</label>
-              <textarea id="customerSupportText" required maxlength="4000" placeholder="How can we help?"></textarea>
-              <button class="btn primary" style="margin-top:8px">Send message</button>
-            </form>`;
-        }
-      }
-      if (seller) {
-        const groups = {};
-        messages.forEach(m => (groups[m.user_id] ??= []).push(m));
-        for (const [id, items] of Object.entries(groups)) {
-          let history = content.querySelector('[data-support-history="' + CSS.escape(id) + '"]');
-          if (history) supportScrollUpdate(history, supportHistoryMarkup(items, true), initial);
-        }
-      } else {
-        const history = $('supportMessageHistory');
-        if (history) supportScrollUpdate(history, supportHistoryMarkup(messages, false), initial);
-      }
-    } catch (err) {
-      content.innerHTML = '<p class="message show error">Could not load messages.</p>';
-    } finally {
-      supportRefreshBusy = false;
-      if (refresh) refresh.disabled = false;
-    }
-  }
-
-  $('supportContent')?.addEventListener('submit', async e => {
-    const customer = e.target.id === 'customerSupportForm';
-    const reply = e.target.matches('[data-reply-user]');
-    if (!customer && !reply) return;
-    e.preventDefault();
-    const form = e.target;
-    const field = customer ? $('customerSupportText') : form.elements.reply;
-    const message = field.value.trim();
-    const target = customer ? user.id : form.dataset.replyUser;
-    if (!message || supportSending) return;
-    const btn = form.querySelector('button');
-    supportSending = true;
-    if (btn) btn.disabled = true;
-    try {
-      const { error } = await db.from('support_messages').insert({
-        user_id: target, sender_role: customer ? 'customer' : 'seller', message
-      });
-      if (error) throw error;
-      field.value = '';
-      await loadSupportMessages({ initial: false });
-    } catch (err) {
-      alert('Message could not be sent.');
-    } finally {
-      supportSending = false;
-      if (btn) btn.disabled = false;
-    }
-  });
-
-  // Orders
-  const orderStages = [
-    ['pending_deposit', 'Pending Approval'],
-    ['approved', 'Payment approved'],
-    ['processing', 'Preparing order'],
-    ['shipped', 'On the way'],
-    ['delivered', 'Delivered'],
-    ['cancelled', 'Cancelled']
-  ];
-  function statusLabel(status) {
-    if (status === 'confirmed') return 'Payment approved';
-    if (status === 'dispatched') return 'On the way';
-    return orderStages.find(x => x[0] === status)?.[1] || status;
-  }
-  function progressMarkup(status) {
-    const aliases = { confirmed: 'approved', dispatched: 'shipped' };
-    const normalized = aliases[status] || status;
-    const current = orderStages.findIndex(x => x[0] === normalized);
-    if (normalized === 'cancelled') return '<div class="order-progress-cancelled">Order cancelled</div>';
-    const steps = orderStages.slice(0, 5);
-    return `<div class="order-progress">
-      ${steps.map((x, i) => `
-        <div class="progress-step ${current >= i ? 'done' : ''}">
-          <span class="progress-dot"></span>
-          <small>${x[1]}</small>
-        </div>`).join('')}
-    </div>`;
-  }
-
-  async function loadSellerOrders() {
-    const { data, error } = await db.from('orders')
-      .select('id,customer_name,customer_email,phone,delivery_address,delivery_country,items,subtotal,currency,deposit_amount,payment_terms,status,tracking_number,seller_note,estimated_delivery,created_at')
-      .order('created_at', { ascending: false }).limit(100);
-    if (error) return;
-    let panel = $('sellerOrders');
-    if (!panel) {
-      panel = document.createElement('div');
-      panel.id = 'sellerOrders';
-      panel.className = 'seller-panel';
-      $('sellerPanel').after(panel);
-    }
-    panel.innerHTML = `
-      <h2>Order management</h2>
-      <p class="muted">Review requests and update status. Changes appear in the customer tracking page.</p>
-      ${data?.length ? data.map(o => `
-        <article class="seller-order" data-order="${esc(o.id)}">
-          <h3>Order #${esc(o.id.slice(0, 8).toUpperCase())} · ${esc(o.customer_name)}</h3>
-          <p class="muted">${esc(o.customer_email)} · ${esc(o.phone)}<br>${esc(o.delivery_address)}, ${esc(o.delivery_country)}<br>${new Date(o.created_at).toLocaleString()}</p>
-          <strong>${fmt(o.subtotal, o.currency)}</strong>
-          <span class="order-status">${esc(statusLabel(o.status))}</span>
-          <p class="muted"><strong>Payment method:</strong> ${esc((o.payment_terms || '').replace('Preferred method: ', '').split(';')[0] || 'Not selected')}</p>
-          ${progressMarkup(o.status)}
-          <p class="muted">${(o.items || []).map(it => esc(it.title) + ' × ' + esc(it.quantity)).join('<br>')}</p>
-          <label>Status
-            <select data-status>
-              ${orderStages.map(x => `<option value="${x[0]}" ${o.status === x[0] ? 'selected' : ''}>${x[1]}</option>`).join('')}
-            </select>
-          </label>
-          <label>Tracking <input data-tracking value="${esc(o.tracking_number || '')}" placeholder="Optional"></label>
-          <label>Est. delivery <input data-estimate type="date" value="${esc(o.estimated_delivery || '')}"></label>
-          <label>Note <input data-note value="${esc(o.seller_note || '')}" placeholder="Update for customer"></label>
-          <button class="btn primary" data-save-order>Save update</button>
-          <span class="muted" data-save-status></span>
-        </article>`).join('') : '<p class="muted">No orders yet.</p>'}`;
-  }
-
-  document.addEventListener('click', async e => {
-    const btn = e.target.closest('[data-save-order]');
-    if (!btn) return;
-    const card = btn.closest('[data-order]');
-    const status = card.querySelector('[data-status]').value;
-    const { error } = await db.from('orders').update({
-      status,
-      tracking_number: card.querySelector('[data-tracking]').value.trim() || null,
-      estimated_delivery: card.querySelector('[data-estimate]').value || null,
-      seller_note: card.querySelector('[data-note]').value.trim() || null,
-      status_updated_at: new Date().toISOString()
-    }).eq('id', card.dataset.order);
-    const out = card.querySelector('[data-save-status]');
-    out.textContent = error ? 'Could not save' : 'Updated';
-    if (!error) loadSellerOrders();
-  });
-
-  async function loadCustomerOrders() {
-    if (!user) return;
-    const { data, error } = await db.from('orders')
-      .select('id,items,subtotal,currency,status,tracking_number,seller_note,estimated_delivery,created_at,status_updated_at')
-      .eq('user_id', user.id).order('created_at', { ascending: false }).limit(50);
-    const target = $('customerOrders');
-    if (!target) return;
-    if (error) { target.textContent = 'Could not load orders.'; return; }
-    target.innerHTML = data?.length ? data.map(o => `
-      <article class="order-card">
-        <h3>Order #${esc(o.id.slice(0, 8).toUpperCase())}</h3>
-        <p class="muted">${new Date(o.created_at).toLocaleString()}</p>
-        <span class="order-status">${esc(statusLabel(o.status))}</span>
-        ${progressMarkup(o.status)}
-        <p style="font-weight:700;margin:10px 0">${fmt(o.subtotal, o.currency)}</p>
-        <p class="muted">${(o.items || []).map(it => esc(it.title) + ' × ' + esc(it.quantity)).join('<br>')}</p>
-        ${o.tracking_number ? `<p><strong>Tracking:</strong> ${esc(o.tracking_number)}</p>` : ''}
-        ${o.estimated_delivery ? `<p><strong>Est. delivery:</strong> ${esc(o.estimated_delivery)}</p>` : ''}
-        ${o.seller_note ? `<p><strong>Update:</strong> ${esc(o.seller_note)}</p>` : ''}
-      </article>`).join('') : '<p class="muted">You have not submitted any orders yet.</p>';
-  }
-
-  $('year').textContent = new Date().getFullYear();
-
-  setInterval(() => {
-    if (user && $('supportBackdrop').classList.contains('open') && !document.hidden) loadSupportMessages();
-    if (user?.app_metadata?.role === 'seller') loadSellerOrders();
-    else if (user && !$('trackOrders').classList.contains('hidden')) loadCustomerOrders();
-  }, 15000);
-
-  db.auth.onAuthStateChange((event, session) => {
-    user = session?.user || null;
-    if (event === 'PASSWORD_RECOVERY') {
-      openAuth('login');
-      $('authTitle').textContent = 'Choose a new password';
-      $('authForm').classList.add('hidden');
-      $('forgotPasswordBtn').classList.add('hidden');
-      $('recoveryForm').classList.remove('hidden');
-    }
-    $('accountBtn').textContent = user ? 'Log out' : 'Log in';
-    $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
-    if (user?.app_metadata?.role === 'seller') loadSellerOrders();
-    else if (user) { $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
-    else $('trackOrders').classList.add('hidden');
-  });
-
-  db.auth.getSession().then(({ data }) => {
-    user = data.session?.user || null;
-    $('accountBtn').textContent = user ? 'Log out' : 'Log in';
-    $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
-    if (user?.app_metadata?.role === 'seller') loadSellerOrders();
-    else if (user) { $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
-  });
-
-  loadProducts();
-
-  if (location.hash.includes('type=recovery') || new URLSearchParams(location.search).has('reset-password')) {
-    openAuth('login');
-    $('authTitle').textContent = 'Choose a new password';
-    $('authForm').classList.add('hidden');
-    $('forgotPasswordBtn').classList.add('hidden');
-    $('recoveryForm').classList.remove('hidden');
-  }
-})();
-</script>
-</body>
-</html>
+    $('mainPreview').innerHTML =
