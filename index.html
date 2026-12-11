@@ -336,6 +336,30 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
 }
 .cart-line small { display: block; color: var(--muted); margin-top: 4px; font-size: 13px; }
 .cart-line button { border: 0; background: none; color: var(--red); text-decoration: underline; font-size: 13px; font-weight: 600; }
+.cart-item-card {
+  display: grid; grid-template-columns: 104px minmax(0,1fr); gap: 14px;
+  padding: 14px 0; border-bottom: 1px solid var(--line); align-items: center;
+}
+.cart-item-photo {
+  width: 104px; height: 86px; object-fit: cover; border-radius: 12px;
+  background: #f1f5f9; border: 1px solid var(--line);
+}
+.cart-item-info { min-width: 0; }
+.cart-item-info strong { display: block; font-size: 14px; line-height: 1.4; }
+.cart-item-price { color: var(--navy); font-weight: 800; margin-top: 5px; font-size: 14px; }
+.cart-item-controls { display: flex; align-items: center; gap: 9px; margin-top: 9px; }
+.cart-qty-btn {
+  width: 30px; height: 30px; border: 1px solid #cbd5e1; border-radius: 8px;
+  display: grid; place-items: center; color: var(--navy); background: white;
+  font-size: 18px; font-weight: 700;
+}
+.cart-qty-value { min-width: 18px; text-align: center; font-size: 13px; font-weight: 800; }
+.cart-remove-btn { margin-left: auto; color: var(--red) !important; font-size: 12px !important; }
+.cart-actions-top { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; }
+@media (max-width: 420px) {
+  .cart-item-card { grid-template-columns: 84px minmax(0,1fr); gap: 10px; }
+  .cart-item-photo { width: 84px; height: 76px; }
+}
 .total { font-size: 22px; font-weight: 900; margin: 18px 0; color: var(--navy); }
 .field { margin: 14px 0; }
 .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: #334155; }
@@ -1021,22 +1045,55 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
       return;
     }
     $('cartContent').innerHTML = `
-      <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
-        <button class="btn outline" id="clearCartBtn" type="button">Clear all</button>
+      <div class="cart-actions-top">
+        <span class="muted">${cart.reduce((n, x) => n + x.qty, 0)} item(s)</span>
+        <button class="btn outline" id="clearCartBtn" type="button">Remove all</button>
       </div>
-      ${cart.map(x => `
-        <div class="cart-line">
-          <div><strong>${esc(x.title)}</strong><small>${x.qty} × ${displayPrice(x)}</small></div>
-          <button data-remove="${esc(x.id)}">Remove</button>
-        </div>`).join('')}
+      ${cart.map(x => {
+        const photo = x.image_url || (Array.isArray(x.image_urls) ? x.image_urls[0] : '') || '';
+        return `
+          <article class="cart-item-card">
+            <img class="cart-item-photo" src="${esc(photo)}" alt="${esc(x.title)}" loading="lazy" onerror="this.style.visibility='hidden'">
+            <div class="cart-item-info">
+              <strong>${esc(x.title)}</strong>
+              <div class="cart-item-price">${displayPrice(x)}</div>
+              <div class="cart-item-controls">
+                <button class="cart-qty-btn" type="button" data-qty-minus="${esc(x.id)}" aria-label="Decrease quantity">−</button>
+                <span class="cart-qty-value">${x.qty}</span>
+                <button class="cart-qty-btn" type="button" data-qty-plus="${esc(x.id)}" aria-label="Increase quantity">+</button>
+                <button class="cart-remove-btn" type="button" data-remove="${esc(x.id)}">Remove</button>
+              </div>
+              <small>Line total: ${fmt(Number(x.price) * x.qty, x.currency)}</small>
+            </div>
+          </article>`;
+      }).join('')}
       <div class="total">Subtotal: ${fmt(cartTotal(), cart[0].currency)}</div>
       <button class="btn primary" style="width:100%" id="checkoutBtn">Continue to checkout</button>`;
+    $('cartContent').querySelectorAll('[data-qty-plus]').forEach(b => b.addEventListener('click', () => {
+      const item = cart.find(x => x.id === b.dataset.qtyPlus);
+      if (item) item.qty++;
+      updateCartCount();
+      showCart();
+    }));
+    $('cartContent').querySelectorAll('[data-qty-minus]').forEach(b => b.addEventListener('click', () => {
+      const item = cart.find(x => x.id === b.dataset.qtyMinus);
+      if (item) {
+        item.qty--;
+        if (item.qty <= 0) cart = cart.filter(x => x.id !== item.id);
+      }
+      updateCartCount();
+      showCart();
+    }));
     $('cartContent').querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => {
       cart = cart.filter(x => x.id !== b.dataset.remove);
       updateCartCount();
       showCart();
     }));
-    $('clearCartBtn')?.addEventListener('click', () => { cart = []; updateCartCount(); showCart(); });
+    $('clearCartBtn')?.addEventListener('click', () => {
+      cart = [];
+      updateCartCount();
+      showCart();
+    });
     $('checkoutBtn')?.addEventListener('click', () => {
       close('cartBackdrop');
       if (!user) { openAuth('login'); return; }
