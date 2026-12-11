@@ -1344,7 +1344,8 @@ body.site-page-view main > .page-visible{display:block!important}
 body.site-page-view main > #marketplaceHome{display:none!important}
 
 /* Keep the main navigation accessible while the visitor scrolls. */
-header.topbar{position:sticky!important;top:0!important;z-index:55!important;width:100%;}
+header.topbar{position:sticky!important;top:0!important;z-index:70!important;width:100%;background:var(--surface,#fff)!important;box-shadow:0 5px 18px rgba(5,16,32,.10)!important);}
+header.topbar .menu-toggle{position:relative;z-index:71;}
 
 
 </style>
@@ -1563,6 +1564,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     <span class="result-count" id="resultCount">Loading listings…</span>
   </div>
   <section class="grid" id="productGrid" aria-live="polite"><p>Loading the collection…</p></section>
+  </div>
 
   <section id="how-it-works" class="seller-panel">
     <h2>How ordering works</h2>
@@ -1602,7 +1604,6 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
 
   <div class="notice">
     <strong>Note:</strong> A 10% deposit is collected via crypto. The remaining balance is due on delivery. Orders remain pending until the seller approves the payment.
-  </div>
   </div>
 </main>
 
