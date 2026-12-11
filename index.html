@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1037,6 +1037,109 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
   .progress-step small { font-size:9px; overflow-wrap:anywhere; }
 }
 
+ 
+/* Accessible site-wide theme system. Dark is the first-visit default. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink:#e5edf7; --muted:#9aabc0; --line:#33465d; --bg:#0b1220;
+  --white:#141f30; --surface:#152236; --surface-2:#1b2b41;
+  --shadow:0 10px 40px -10px rgba(0,0,0,.42);
+  --shadow-lg:0 25px 50px -12px rgba(0,0,0,.58);
+}
+html[data-theme="dark"] body { background:#0b1220; color:#e5edf7; }
+html[data-theme="dark"] main { color:#e5edf7; }
+html[data-theme="dark"] .hero { background:linear-gradient(135deg,#111f32,#1c3049 60%,#243b55); color:#f4f8ff; }
+html[data-theme="dark"] .hero p, html[data-theme="dark"] .hero h1,
+html[data-theme="dark"] .hero .eyebrow { color:#f4f8ff; }
+html[data-theme="dark"] .trust-strip,
+html[data-theme="dark"] .category,
+html[data-theme="dark"] .product,
+html[data-theme="dark"] .seller-panel,
+html[data-theme="dark"] .order-card,
+html[data-theme="dark"] .review-card,
+html[data-theme="dark"] .review-summary,
+html[data-theme="dark"] .cart-item-card,
+html[data-theme="dark"] .dialog,
+html[data-theme="dark"] .side-menu,
+html[data-theme="dark"] .modal-card { background:#142136; color:#e5edf7; border-color:#33465d; }
+html[data-theme="dark"] .product-info,
+html[data-theme="dark"] .product-actions,
+html[data-theme="dark"] .detail-copy,
+html[data-theme="dark"] .cart-item-info { background:#142136; color:#e5edf7; }
+html[data-theme="dark"] .product h3,
+html[data-theme="dark"] .category strong,
+html[data-theme="dark"] .section-head h2,
+html[data-theme="dark"] .detail-copy h2,
+html[data-theme="dark"] .dialog-head h2,
+html[data-theme="dark"] .order-card h3,
+html[data-theme="dark"] .seller-panel h2,
+html[data-theme="dark"] .review-card strong { color:#f1f5fb; }
+html[data-theme="dark"] .section-head p,
+html[data-theme="dark"] .category small,
+html[data-theme="dark"] .muted,
+html[data-theme="dark"] .meta,
+html[data-theme="dark"] .cart-line small,
+html[data-theme="dark"] .order-card p,
+html[data-theme="dark"] footer { color:#9aabc0; }
+html[data-theme="dark"] .toolbar select,
+html[data-theme="dark"] .search input,
+html[data-theme="dark"] .field input,
+html[data-theme="dark"] .field textarea,
+html[data-theme="dark"] .field select,
+html[data-theme="dark"] .form-grid input,
+html[data-theme="dark"] .form-grid select,
+html[data-theme="dark"] .form-grid textarea,
+html[data-theme="dark"] .seller-order select,
+html[data-theme="dark"] .seller-order input,
+html[data-theme="dark"] #detailContent select,
+html[data-theme="dark"] #detailContent textarea { background:#0d1929; color:#e5edf7; border-color:#40536b; }
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color:#8496ad; }
+html[data-theme="dark"] .btn.outline,
+html[data-theme="dark"] .close,
+html[data-theme="dark"] .cart-qty-btn,
+html[data-theme="dark"] .cart-remove-btn,
+html[data-theme="dark"] .auth-tabs button,
+html[data-theme="dark"] .side-menu > a { color:#dce7f5; border-color:#40536b; }
+html[data-theme="dark"] .btn.outline:hover,
+html[data-theme="dark"] .side-menu > a:hover,
+html[data-theme="dark"] .auth-tabs button.active { background:#243850; color:#fff; }
+html[data-theme="dark"] .toolbar,
+html[data-theme="dark"] .cart-line,
+html[data-theme="dark"] .total,
+html[data-theme="dark"] .order-card:nth-of-type(2n),
+html[data-theme="dark"] .order-card:nth-of-type(3n),
+html[data-theme="dark"] #checkoutSummary .cart-line,
+html[data-theme="dark"] #orderTotals .cart-line { background:#1a2a40; color:#e5edf7; border-color:#33465d; }
+html[data-theme="dark"] .notice { background:#332b1d; color:#f5dfb6; border-color:#80643a; }
+html[data-theme="dark"] .backdrop { background:rgba(1,7,15,.78); }
+html[data-theme="dark"] .dialog-head { border-color:#33465d; }
+html[data-theme="dark"] .side-menu-head,
+html[data-theme="dark"] .side-menu-bottom { border-color:#33465d; }
+html[data-theme="dark"] .side-menu-bottom span { color:#e5edf7; }
+html[data-theme="dark"] .stock-state,
+html[data-theme="dark"] .stock-pill { background:#123b32; color:#8de2c6; }
+html[data-theme="dark"] .stock-state.out,
+html[data-theme="dark"] .stock-pill.out { background:#48252b; color:#ffb5bd; }
+html[data-theme="dark"] .message { background:#1a2a40; color:#e5edf7; }
+html[data-theme="dark"] .wallet-box,
+html[data-theme="dark"] .qr-container { background:#101d30; color:#e5edf7; border-color:#40536b; }
+html[data-theme="dark"] .pay-confirm-header { color:#e5edf7; }
+html[data-theme="dark"] .progress-step small { color:#9aabc0; }
+html[data-theme="dark"] .support-dashboard-notice { background:#1b2d43; color:#e5edf7; }
+html[data-theme="dark"] .support-bubble { background:#1a2a40; color:#e5edf7; }
+html[data-theme="dark"] .support-bubble.from-customer { background:#173b35; }
+html[data-theme="dark"] .preview-item { background:#1a2a40; border-color:#40536b; }
+html[data-theme="dark"] .upload-box { background:#122137; border-color:#40536b; color:#dce7f5; }
+html[data-theme="dark"] .photo-lightbox { background:rgba(0,0,0,.96); }
+html[data-theme="dark"] .theme-toggle { border-color:#d8ad62; color:#f4d99f; }
+html[data-theme="light"] { color-scheme:light; }
+html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
+.theme-toggle { white-space:nowrap; }
+@media (max-width:700px) {
+  .theme-toggle { font-size:11px !important; padding:8px 9px !important; }
+}
+
 </style>
 </head>
 <body>
@@ -1048,6 +1151,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     <button type="submit">Search</button>
   </form>
   <div class="nav-actions">
+    <button class="nav-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode">☀ Light mode</button>
     <button class="nav-btn" id="supportBtn" type="button">Customer service</button>
     <button class="nav-btn" id="accountBtn" type="button">Log in</button>
     <button class="nav-btn light" id="cartBtn" type="button">Cart (<span id="cartCount">0</span>)</button>
@@ -1349,6 +1453,23 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
   });
 
   const $ = id => document.getElementById(id);
+  const themeToggle = $('themeToggle');
+  function applyTheme(theme) {
+    const selected = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = selected;
+    if (themeToggle) {
+      themeToggle.textContent = selected === 'dark' ? '☀ Light mode' : '☾ Dark mode';
+      themeToggle.setAttribute('aria-label', selected === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+      themeToggle.setAttribute('aria-pressed', String(selected === 'dark'));
+    }
+    try { localStorage.setItem('worthingtonAutosTheme', selected); } catch (_) {}
+  }
+  let savedTheme = 'dark';
+  try { savedTheme = localStorage.getItem('worthingtonAutosTheme') || 'dark'; } catch (_) {}
+  applyTheme(savedTheme);
+  themeToggle?.addEventListener('click', () => {
+    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  });
 
   // Wallets
   const WALLETS = {
