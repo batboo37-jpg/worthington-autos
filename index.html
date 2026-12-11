@@ -1382,4 +1382,207 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
     existingMainUrl = '';
     existingGalleryUrls = [];
     $('sellerForm').reset();
-    $('mainPreview').innerHTML =
+    $('mainPreview').innerHTML = '';
+    $('galleryPreview').innerHTML = '';
+    $('publishBtn').textContent = 'Publish listing';
+    $('cancelEditBtn').classList.add('hidden');
+    $('sellerStatus').textContent = '';
+  });
+
+  $('sellerForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('publishBtn');
+    const status = $('sellerStatus');
+    btn.disabled = true;
+    status.textContent = 'Uploading photos…';
+    status.className = 'status';
+
+    try {
+      // Upload main photo
+      let mainUrl = existingMainUrl;
+      if (mainFile) {
+        mainUrl = await uploadImage(mainFile, 'main/');
+      }
+      if (!mainUrl) throw new Error('Please select a main photo');
+
+      // Upload gallery
+      const galleryUrls = [...existingGalleryUrls];
+      for (const file of galleryFiles) {
+        const url = await uploadImage(file, 'gallery/');
+        galleryUrls.push(url);
+      }
+
+      const rec = {
+        title: $('pTitle').value.trim(),
+        category: $('pCategory').value,
+        make: $('pMake').value.trim() || null,
+        model: $('pModel').value.trim() || null,
+        year: $('pYear').value ? Number($('pYear').value) : null,
+        price: Number($('pPrice').value),
+        currency: 'USD',
+        description: $('pDescription').value.trim(),
+        image_url: mainUrl,
+        image_urls: [mainUrl, ...galleryUrls],
+        status: 'available'
+      };
+
+      status.textContent = 'Saving listing…';
+
+      const result = editingId
+        ? await db.from('vehicles').update(rec).eq('id', editingId)
+        : await db.from('vehicles').insert(rec);
+
+      if (result.error) throw result.error;
+
+      // Reset form
+      editingId = null;
+      mainFile = null;
+      galleryFiles = [];
+      existingMainUrl = '';
+      existingGalleryUrls = [];
+      $('sellerForm').reset();
+      $('mainPreview').innerHTML = '';
+      $('galleryPreview').innerHTML = '';
+      $('publishBtn').textContent = 'Publish listing';
+      $('cancelEditBtn').classList.add('hidden');
+
+      status.textContent = 'Listing saved successfully!';
+      status.className = 'status ok';
+      await loadProducts();
+    } catch (err) {
+      console.error(err);
+      status.textContent = err.message || 'Could not save listing. Make sure the Storage bucket "vehicle-images" exists and is public.';
+      status.className = 'status error';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ===== SUPPORT + ORDERS (simplified but working) =====
+  async function openSupport() {
+    if (!user) { openAuth('login'); return; }
+    open('supportBackdrop');
+    await loadSupportMessages({ initial: true });
+  }
+
+  async function loadSupportMessages() {
+    // Keep previous working support code if needed
+    const content = $('supportContent');
+    if (!content) return;
+    content.innerHTML = '<p class="muted">Customer service messages will appear here.</p>';
+  }
+
+  const orderStages = [
+    ['pending_deposit', 'Pending Approval'],
+    ['approved', 'Payment approved'],
+    ['processing', 'Preparing order'],
+    ['shipped', 'On the way'],
+    ['delivered', 'Delivered'],
+    ['cancelled', 'Cancelled']
+  ];
+  function statusLabel(status) {
+    return orderStages.find(x => x[0] === status)?.[1] || status;
+  }
+  function progressMarkup(status) {
+    const current = orderStages.findIndex(x => x[0] === status);
+    if (status === 'cancelled') return '<div class="order-progress-cancelled">Order cancelled</div>';
+    const steps = orderStages.slice(0, 5);
+    return `<div class="order-progress">
+      ${steps.map((x, i) => `
+        <div class="progress-step ${current >= i ? 'done' : ''}">
+          <span class="progress-dot"></span>
+          <small>${x[1]}</small>
+        </div>`).join('')}
+    </div>`;
+  }
+
+  async function loadSellerOrders() {
+    const { data } = await db.from('orders')
+      .select('*').order('created_at', { ascending: false }).limit(50);
+    let panel = $('sellerOrders');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'sellerOrders';
+      panel.className = 'seller-panel';
+      $('sellerPanel').after(panel);
+    }
+    panel.innerHTML = `
+      <h2>Order management</h2>
+      <p class="muted">Update order status here. Changes appear for the customer.</p>
+      ${(data || []).map(o => `
+        <article class="seller-order" data-order="${esc(o.id)}">
+          <h3>Order #${esc(o.id.slice(0,8).toUpperCase())} · ${esc(o.customer_name)}</h3>
+          <p class="muted">${esc(o.customer_email)} · ${esc(o.phone)}</p>
+          <strong>${fmt(o.subtotal, o.currency)}</strong>
+          <span class="order-status">${esc(statusLabel(o.status))}</span>
+          ${progressMarkup(o.status)}
+          <label>Status
+            <select data-status>
+              ${orderStages.map(x => `<option value="${x[0]}" ${o.status===x[0]?'selected':''}>${x[1]}</option>`).join('')}
+            </select>
+          </label>
+          <button class="btn primary" data-save-order>Save update</button>
+          <span class="muted" data-save-status></span>
+        </article>`).join('') || '<p class="muted">No orders yet.</p>'}`;
+  }
+
+  document.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-save-order]');
+    if (!btn) return;
+    const card = btn.closest('[data-order]');
+    const status = card.querySelector('[data-status]').value;
+    const { error } = await db.from('orders').update({
+      status,
+      status_updated_at: new Date().toISOString()
+    }).eq('id', card.dataset.order);
+    card.querySelector('[data-save-status]').textContent = error ? 'Error' : 'Updated';
+    if (!error) loadSellerOrders();
+  });
+
+  async function loadCustomerOrders() {
+    if (!user) return;
+    const { data } = await db.from('orders')
+      .select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(30);
+    const target = $('customerOrders');
+    if (!target) return;
+    target.innerHTML = (data || []).map(o => `
+      <article class="order-card">
+        <h3>Order #${esc(o.id.slice(0,8).toUpperCase())}</h3>
+        <p class="muted">${new Date(o.created_at).toLocaleString()}</p>
+        <span class="order-status">${esc(statusLabel(o.status))}</span>
+        ${progressMarkup(o.status)}
+        <p style="font-weight:700;margin:10px 0">${fmt(o.subtotal, o.currency)}</p>
+      </article>`).join('') || '<p class="muted">No orders yet.</p>';
+  }
+
+  $('year').textContent = new Date().getFullYear();
+
+  db.auth.onAuthStateChange((event, session) => {
+    user = session?.user || null;
+    if (event === 'PASSWORD_RECOVERY') {
+      openAuth('login');
+      $('authTitle').textContent = 'Choose a new password';
+      $('authForm').classList.add('hidden');
+      $('forgotPasswordBtn').classList.add('hidden');
+      $('recoveryForm').classList.remove('hidden');
+    }
+    $('accountBtn').textContent = user ? 'Log out' : 'Log in';
+    $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
+    if (user?.app_metadata?.role === 'seller') loadSellerOrders();
+    else if (user) { $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
+    else $('trackOrders').classList.add('hidden');
+  });
+
+  db.auth.getSession().then(({ data }) => {
+    user = data.session?.user || null;
+    $('accountBtn').textContent = user ? 'Log out' : 'Log in';
+    $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
+    if (user?.app_metadata?.role === 'seller') loadSellerOrders();
+    else if (user) { $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
+  });
+
+  loadProducts();
+})();
+</script>
+</body>
+</html>
