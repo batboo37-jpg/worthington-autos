@@ -2073,7 +2073,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     const initial=!!options.initial;
     const seller=user?.app_metadata?.role==='seller';
     const content=$('supportContent'),role=seller?'seller':'customer';
-    if(!user||supportRefreshBusy||supportSending)return;
+    if(!user||supportRefreshBusy||(supportSending&&!options.afterSend))return;
     if(!initial&&(!$('supportBackdrop').classList.contains('open')||document.hidden))return;
     supportRefreshBusy=true;
     const refresh=$('supportRefreshBtn');if(refresh)refresh.disabled=true;
@@ -2143,7 +2143,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
       if(error)throw error;
       field.value='';
       if(form.elements.attachment)form.elements.attachment.value='';
-      await loadSupportMessages({initial:false});
+      await loadSupportMessages({initial:false,afterSend:true});
     }catch(err){alert('Message could not be sent: '+(err.message||'Please try again.'))}
     finally{supportSending=false;if(btn){btn.disabled=false;btn.textContent=customer?'Send message':'Send reply';}}
   });
