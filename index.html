@@ -729,6 +729,15 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
 /* Customer service: clear customer/service message separation and resilient loading */
 #supportBackdrop .dialog { width:min(720px,calc(100vw - 24px)); max-height:min(88vh,820px); overflow-y:auto; overscroll-behavior:contain; }
 #supportContent { min-height:150px; }
+.support-unread-badge { display:inline-flex; align-items:center; justify-content:center; min-width:19px; height:19px; padding:0 5px; margin-left:7px; border-radius:999px; background:#c43b35; color:#fff; font-size:11px; font-weight:800; line-height:1; vertical-align:middle; }
+.support-unread-badge[hidden] { display:none; }
+.support-dashboard-notice { display:block; width:100%; margin:0 0 14px; text-align:left; }
+.support-dashboard-notice.has-unread { border-color:#c43b35; color:#b42318; background:#fff4f2; font-weight:800; }
+#supportContent .support-stock-status { display:flex; flex-direction:column; gap:4px; padding:12px 14px; margin:10px 0; border-radius:12px; border:1px solid #d6a744; background:#fff8e8; color:#27364a; }
+#supportContent .support-stock-status strong { font-size:13px; }
+#supportContent .support-stock-status span { font-size:12px; color:#526174; }
+#supportContent .support-stock-status.is-attended { border-color:#26835a; background:#ecfdf3; }
+#supportContent .support-stock-status.is-pending { border-color:#d6a744; }
 #supportContent [data-support-history], #supportMessageHistory { display:flex; flex-direction:column; gap:12px; max-height: min(48vh,440px) !important; overflow-y:auto; overscroll-behavior:contain; padding:14px; margin:12px 0 16px; border:1px solid rgba(148,163,184,.2); border-radius:16px; background:linear-gradient(180deg,#0b1422,#101c2d); }
 #supportContent .support-bubble { width:min(88%,560px); padding:13px 15px; border-radius:15px; box-shadow:0 5px 18px rgba(0,0,0,.18); overflow-wrap:anywhere; }
 #supportContent .support-bubble p { margin:8px 0 0; color:#f8fafc; white-space:pre-wrap; line-height:1.55; font-size:14px; }
@@ -1599,6 +1608,8 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
   $('supportBtn').addEventListener('click', openSupport);
   $('sellerSupportBtn')?.addEventListener('click', openSupport);
   $('supportRefreshBtn')?.addEventListener('click', () => loadSupportMessages());
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshSupportUnreadCount();if($('supportBackdrop').classList.contains('open'))loadSupportMessages();}});
+  setInterval(()=>{if(!document.hidden&&user){refreshSupportUnreadCount();if($('supportBackdrop').classList.contains('open'))loadSupportMessages();}},25000);
   $('contactSupportBtn')?.addEventListener('click', openSupport);
   $('accountHeroBtn').addEventListener('click', () => user ? handleAccountAction() : openAuth('login'));
   $('browseBtn').addEventListener('click', () => $('listingTitle').scrollIntoView({ behavior: 'smooth' }));
@@ -1671,6 +1682,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideSellerOrders').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideAvailabilityRequests').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
+    refreshSupportUnreadCount();
     if (cart.length) showCheckout();
     if (user?.app_metadata?.role === 'seller') {
       const oldOrdersPanel = $('sellerOrders');
@@ -2045,6 +2057,51 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
 
   // ===== CUSTOMER SERVICE MESSAGING =====
   let supportRefreshBusy=false,supportSending=false;
+  function ensureSupportDashboardNotices(){
+    const seller=user?.app_metadata?.role==='seller';
+    if(seller){
+      let notice=$('sellerSupportDashboardNotice');
+      if(!notice){
+        notice=document.createElement('button');notice.id='sellerSupportDashboardNotice';notice.type='button';notice.className='btn outline support-dashboard-notice';
+        notice.addEventListener('click',openSupport);
+        const panel=$('sellerPanel');if(panel)panel.insertBefore(notice,panel.querySelector('form')||panel.firstChild);
+      }
+    }else if(user){
+      let notice=$('customerSupportDashboardNotice');
+      if(!notice){
+        notice=document.createElement('button');notice.id='customerSupportDashboardNotice';notice.type='button';notice.className='btn outline support-dashboard-notice';
+        notice.addEventListener('click',openSupport);
+        const panel=$('trackOrders');if(panel)panel.insertBefore(notice,panel.firstChild);
+      }
+    }
+  }
+  function paintUnreadBadge(button,count){
+    if(!button)return;
+    let badge=button.querySelector('.support-unread-badge');
+    if(!badge){badge=document.createElement('span');badge.className='support-unread-badge';button.appendChild(badge);}
+    badge.textContent=count>99?'99+':String(count);
+    badge.hidden=!count;
+  }
+  async function refreshSupportUnreadCount(){
+    const seller=user?.app_metadata?.role==='seller';
+    if(!user){
+      paintUnreadBadge($('supportBtn'),0);paintUnreadBadge($('sellerSupportBtn'),0);
+      return;
+    }
+    let query=db.from('support_messages').select('id',{count:'exact',head:true}).is('read_at',null).eq('sender_role',seller?'customer':'seller');
+    if(!seller)query=query.eq('user_id',user.id);
+    const {count,error}=await query;
+    if(error){console.warn('Could not check customer service notifications:',error.message);return;}
+    const total=count||0;
+    paintUnreadBadge($('supportBtn'),total);paintUnreadBadge($('sellerSupportBtn'),total);
+    ensureSupportDashboardNotices();
+    const notice=$(seller?'sellerSupportDashboardNotice':'customerSupportDashboardNotice');
+    if(notice){
+      notice.textContent=total?('Customer service · '+total+' new message'+(total===1?'':'s')+' — Open inbox'):'Customer service · No new messages — Open inbox';
+      notice.classList.toggle('has-unread',total>0);
+    }
+  }
+
   function supportHistoryMarkup(messages,seller){
     return (messages||[]).map(m=>{
       const fromService=m.sender_role==='seller';
@@ -2078,11 +2135,22 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     supportRefreshBusy=true;
     const refresh=$('supportRefreshBtn');if(refresh)refresh.disabled=true;
     try{
-      let query=db.from('support_messages').select('id,user_id,sender_role,message,image_url,created_at');
+      let query=db.from('support_messages').select('id,user_id,sender_role,message,image_url,created_at,read_at');
       if(!seller) query=query.eq('user_id',user.id);
       const {data,error}=await query.order('created_at',{ascending:false}).limit(seller?300:150);
       if(error)throw error;
       const messages=(data||[]).reverse();
+      const incomingRole=seller?'customer':'seller';
+      const unreadIds=messages.filter(m=>m.sender_role===incomingRole&&!m.read_at).map(m=>m.id);
+      if(unreadIds.length){
+        const {error:readError}=await db.from('support_messages').update({read_at:new Date().toISOString()}).in('id',unreadIds);
+        if(readError)console.warn('Could not mark support messages as read:',readError.message);
+      }
+      let customerStockRequests=[];
+      if(!seller){
+        const {data:requests}=await db.from('availability_requests').select('id,status,selected_color,created_at,vehicles(title)').eq('user_id',user.id).order('created_at',{ascending:false}).limit(5);
+        customerStockRequests=requests||[];
+      }
       const rebuild=initial||content.dataset.supportRole!==role;
       if(rebuild){
         content.dataset.supportRole=role;
@@ -2090,7 +2158,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
           const ids=[...new Set(messages.map(m=>m.user_id))];
           content.innerHTML=ids.map(id=>'<section class="seller-panel" data-support-thread="'+esc(id)+'"><h3>Customer conversation · '+esc(id.slice(0,8))+'</h3><div data-support-history="'+esc(id)+'" style="max-height:230px;overflow:auto"></div><form data-reply-user="'+esc(id)+'" class="field"><label>Reply to this customer</label><textarea name="reply" maxlength="4000" placeholder="Write your reply…"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send reply</button></form></section>').join('')||'<p class="muted">No customer service messages yet.</p>';
         }else{
-          content.innerHTML='<div id="supportMessageHistory" style="max-height:360px;overflow:auto"></div><form id="customerSupportForm" class="field"><label>Send a message</label><textarea id="customerSupportText" maxlength="4000" placeholder="How can we help?"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send message</button></form>';
+          content.innerHTML='<div id="customerStockRequestStatus"></div><div id="supportMessageHistory" style="max-height:360px;overflow:auto"></div><form id="customerSupportForm" class="field"><label>Send a message</label><textarea id="customerSupportText" maxlength="4000" placeholder="How can we help?"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send message</button></form>';
         }
       }
       if(seller){
@@ -2106,9 +2174,17 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
           supportScrollUpdate(history,supportHistoryMarkup(items,true),initial);
         }
       }else{
+        const stockHost=$('customerStockRequestStatus');
+        if(stockHost){
+          stockHost.innerHTML=customerStockRequests.map(r=>{
+            const attended=['attended_to','attended to','attended'].includes(String(r.status||'').toLowerCase());
+            return '<div class="support-stock-status '+(attended?'is-attended':'is-pending')+'"><strong>Stock request · '+(attended?'Attended to':'Pending')+'</strong><span>'+esc(r.vehicles?.title||'Requested vehicle')+' · '+esc(r.selected_color||'Standard')+'</span></div>';
+          }).join('');
+        }
         const history=$('supportMessageHistory');
         supportScrollUpdate(history,supportHistoryMarkup(messages,false),initial);
       }
+      await refreshSupportUnreadCount();
       const status=content.querySelector('[data-support-status]');if(status)status.remove();
     }catch(err){
       let status=content.querySelector('[data-support-status]');
@@ -2249,7 +2325,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
           <p class="muted">Customer: ${esc(r.customer_name || 'Customer')} · ${esc(r.customer_email || 'Email unavailable')}</p>
           ${r.customer_note ? '<p>' + esc(r.customer_note) + '</p>' : ''}
           <span class="order-status">${attended ? 'Attended to' : 'Pending'}</span>
-          ${attended ? '<span class="status ok" style="display:inline-block;margin-left:8px">Answered</span>' : '<button class="btn primary" type="button" data-attend-request="${esc(r.id)}" style="margin-left:10px">Mark as attended to</button>'}
+          ${attended ? '<span class="status ok" style="display:inline-block;margin-left:8px">Answered</span>' : `<button class="btn primary" type="button" data-attend-request="${esc(r.id)}" style="margin-left:10px">Mark as attended to</button>`}
         </article>`;
       }).join('') || '<p class="muted">No stock requests yet.</p>'}`;
     if(!panel.dataset.requestActions){
@@ -2259,8 +2335,12 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
         if(!button)return;
         const requestId=button.dataset.attendRequest;
         button.disabled=true;button.textContent='Updating…';
-        const {error:updateError}=await db.from('availability_requests').update({status:'attended_to'}).eq('id',requestId);
+        const {data:requestRow,error:updateError}=await db.from('availability_requests').update({status:'attended_to'}).eq('id',requestId).select('id,user_id,vehicles(title)').single();
         if(updateError){alert('Could not update this request: '+updateError.message);button.disabled=false;button.textContent='Mark as attended to';return;}
+        const vehicleTitle=requestRow?.vehicles?.title||'your requested vehicle';
+        const {error:noticeError}=await db.from('support_messages').insert({user_id:requestRow.user_id,sender_role:'seller',message:'Update: Your stock request for '+vehicleTitle+' has been attended to by WORTHINGTON AUTOS customer service.'});
+        if(noticeError)console.warn('Stock request status was updated, but the customer notification could not be sent:',noticeError.message);
+        await refreshSupportUnreadCount();
         await loadAvailabilityRequests();
       });
     }
@@ -2330,6 +2410,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideSellerOrders').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideAvailabilityRequests').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
+    refreshSupportUnreadCount();
     if (user?.app_metadata?.role === 'seller') {
       const oldOrdersPanel = $('sellerOrders');
       if (oldOrdersPanel) oldOrdersPanel.remove();
@@ -2344,6 +2425,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideSellerOrders').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideAvailabilityRequests').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
+    refreshSupportUnreadCount();
     if (user?.app_metadata?.role === 'seller') {
       const oldOrdersPanel = $('sellerOrders');
       if (oldOrdersPanel) oldOrdersPanel.remove();
