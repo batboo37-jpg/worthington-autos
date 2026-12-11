@@ -2122,6 +2122,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
   }
   async function openSupport(){
     if(!user){requireAccount('Please log in or create an account to contact customer service.');return}
+    if(user?.app_metadata?.role==='seller')activeSupportCustomerId=null;
     open('supportBackdrop');
     const content=$('supportContent');
     if(content&&!content.dataset.supportRole) content.innerHTML='<div class="support-loading"><span class="support-spinner"></span><strong>Loading your conversation…</strong><small>This may take a moment.</small></div>';
@@ -2142,7 +2143,7 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
       if(error)throw error;
       const messages=(data||[]).reverse();
       const incomingRole=seller?'customer':'seller';
-      const unreadIds=messages.filter(m=>m.sender_role===incomingRole&&!m.read_at).map(m=>m.id);
+      const unreadIds=messages.filter(m=>m.sender_role===incomingRole&&!m.read_at&&(!seller||m.user_id===activeSupportCustomerId)).map(m=>m.id);
       if(unreadIds.length){
         const {error:readError}=await db.from('support_messages').update({read_at:new Date().toISOString()}).in('id',unreadIds);
         if(readError)console.warn('Could not mark support messages as read:',readError.message);
@@ -2168,9 +2169,9 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
         (stockRequests||[]).forEach(r=>{if(!customers.has(r.user_id))customers.set(r.user_id,{id:r.user_id,name:r.customer_name||r.customer_email||('Customer '+r.user_id.slice(0,8)),email:r.customer_email||'',latest:r.created_at,unread:0});});
         messages.forEach(m=>{if(!customers.has(m.user_id))customers.set(m.user_id,{id:m.user_id,name:'Customer '+m.user_id.slice(0,8),email:'',latest:m.created_at,unread:0});if(!customers.get(m.user_id).latest||new Date(m.created_at)>new Date(customers.get(m.user_id).latest))customers.get(m.user_id).latest=m.created_at;if(m.sender_role==='customer'&&!m.read_at)customers.get(m.user_id).unread++;});
         const customerRows=[...customers.values()].sort((a,b)=>new Date(b.latest||0)-new Date(a.latest||0));
-        if(!activeSupportCustomerId||!customers.has(activeSupportCustomerId))activeSupportCustomerId=customerRows[0]?.id||null;
+        if(activeSupportCustomerId&&!customers.has(activeSupportCustomerId))activeSupportCustomerId=null;
         const list=$('sellerSupportCustomerList'),active=$('sellerSupportActiveConversation');
-        if(list)list.innerHTML=customerRows.map(c=>'<button type="button" data-select-support-customer="'+esc(c.id)+'" class="btn outline" style="display:block;width:100%;text-align:left;margin:0 0 8px;white-space:normal;border-color:'+(c.id===activeSupportCustomerId?'#d8ad62':'#e2e8f0')+'"><strong>'+esc(c.name)+'</strong><small style="display:block;color:#64748b;margin-top:3px">'+esc(c.email||'Customer account')+(c.unread?' · '+c.unread+' new':'')+'</small></button>').join('')||'<p class="muted">No customers have contacted customer service yet.</p>';
+        if(list)list.innerHTML=customerRows.map(c=>'<button type="button" data-select-support-customer="'+esc(c.id)+'" class="btn outline" style="display:block;width:100%;text-align:left;margin:0 0 8px;white-space:normal;border-color:'+(c.id===activeSupportCustomerId?'#d8ad62':'#e2e8f0')+'"><strong>'+esc(c.name)+'</strong>'+(c.unread?'<small style="display:block;color:#b45309;margin-top:3px">'+c.unread+' new message'+(c.unread===1?'':'s')+'</small>':'')+'</button>').join('')||'<p class="muted">No customers have contacted customer service yet.</p>';
         if(active){
           const selectedRequests=(stockRequests||[]).filter(r=>r.user_id===activeSupportCustomerId);
           const selectedMessages=messages.filter(m=>m.user_id===activeSupportCustomerId);
