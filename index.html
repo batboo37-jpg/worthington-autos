@@ -1322,6 +1322,17 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
     const deposit = Math.round(total * 0.1 * 100) / 100;
     const cur = cart[0]?.currency || 'USD';
     const coin = $('paymentMethod').value;
+    const stockIssue = cart.find(item => {
+      const current = products.find(p => p.id === item.id);
+      return !current || item.qty > Math.max(0, Number(current.stock_quantity) || 0);
+    });
+    if (stockIssue) {
+      $('orderMessage').textContent = 'The available stock for ' + stockIssue.title + ' has changed. Please return to your cart and adjust the quantity.';
+      $('orderMessage').className = 'message show error';
+      btn.disabled = false;
+      btn.textContent = 'Place order';
+      return;
+    }
 
     const payload = {
       user_id: user.id,
