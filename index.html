@@ -1204,6 +1204,49 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
   #productGrid > .product .product-actions .card-color { font-size:9px; padding:6px 3px !important; }
 }
 
+
+/* Compact cards in the 3-card and 4-card rows: image, title and actions only. */
+#productGrid > .product:nth-child(9n + 1) .meta,
+#productGrid > .product:nth-child(9n + 1) .price,
+#productGrid > .product:nth-child(9n + 1) .stock-pill,
+#productGrid > .product:nth-child(9n + 2) .meta,
+#productGrid > .product:nth-child(9n + 2) .price,
+#productGrid > .product:nth-child(9n + 2) .stock-pill,
+#productGrid > .product:nth-child(9n + 3) .meta,
+#productGrid > .product:nth-child(9n + 3) .price,
+#productGrid > .product:nth-child(9n + 3) .stock-pill,
+#productGrid > .product:nth-child(9n + 6) .meta,
+#productGrid > .product:nth-child(9n + 6) .price,
+#productGrid > .product:nth-child(9n + 6) .stock-pill,
+#productGrid > .product:nth-child(9n + 7) .meta,
+#productGrid > .product:nth-child(9n + 7) .price,
+#productGrid > .product:nth-child(9n + 7) .stock-pill,
+#productGrid > .product:nth-child(9n + 8) .meta,
+#productGrid > .product:nth-child(9n + 8) .price,
+#productGrid > .product:nth-child(9n + 8) .stock-pill,
+#productGrid > .product:nth-child(9n + 9) .meta,
+#productGrid > .product:nth-child(9n + 9) .price,
+#productGrid > .product:nth-child(9n + 9) .stock-pill { display:none !important; }
+
+/* Give selected cards in the wider rows a softer, rounder silhouette. */
+#productGrid > .product:nth-child(9n + 1),
+#productGrid > .product:nth-child(9n + 3),
+#productGrid > .product:nth-child(9n + 6),
+#productGrid > .product:nth-child(9n + 8) { border-radius:24px !important; overflow:hidden; }
+#productGrid > .product:nth-child(9n + 2),
+#productGrid > .product:nth-child(9n + 7) { border-radius:18px !important; overflow:hidden; }
+#productGrid > .product:nth-child(9n + 1) .product-photo,
+#productGrid > .product:nth-child(9n + 3) .product-photo,
+#productGrid > .product:nth-child(9n + 6) .product-photo,
+#productGrid > .product:nth-child(9n + 8) .product-photo { border-radius:20px 20px 0 0; }
+
+@media (max-width:700px) {
+  #productGrid > .product .product-info { padding:6px !important; }
+  #productGrid > .product h3 { margin:0 0 5px; font-size:clamp(10px,2.8vw,13px); line-height:1.25; }
+  #productGrid > .product .product-actions { gap:4px; }
+  #productGrid > .product .product-actions > * { min-height:29px; }
+}
+
 </style>
 </head>
 <body>
