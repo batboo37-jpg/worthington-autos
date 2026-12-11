@@ -976,7 +976,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
           <span class="stock-pill ${p.is_in_stock === false ? 'out' : ''}">${p.is_in_stock === false ? 'Out of stock' : 'In stock'}</span>
           <div class="product-actions">
             <button class="btn outline" data-details="${esc(p.id)}">View details</button>
-            <button class="btn primary" data-add="${esc(p.id)}">Add to cart</button>
+            <button class="btn primary" data-add="${esc(p.id)}" ${p.is_in_stock === false ? 'disabled' : ''}>${p.is_in_stock === false ? 'Out of stock' : 'Choose colour'}</button>
           </div>
         </div>
       </article>`;
@@ -987,11 +987,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
     const detail = e.target.closest('[data-details]');
     if (detail) { showDetails(detail.dataset.details); return; }
     const add = e.target.closest('[data-add]');
-    if (add) {
-      addToCart(add.dataset.add);
-      add.textContent = 'Added';
-      setTimeout(() => { if (add.isConnected) add.textContent = 'Add to cart'; }, 800);
-    }
+    if (add) showDetails(add.dataset.add);
   });
 
   function showDetails(id) {
@@ -1091,7 +1087,9 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
       <button class="btn primary" style="width:100%" id="checkoutBtn">Continue to checkout</button>`;
     $('cartContent').querySelectorAll('[data-qty-plus]').forEach(b => b.addEventListener('click', () => {
       const item = cart[Number(b.dataset.qtyPlus)];
-      if (item) item.qty++;
+      const currentProduct = item && products.find(p => p.id === item.id);
+      if (item && currentProduct?.is_in_stock !== false) item.qty++;
+      else if (item) alert('This product is currently out of stock.');
       updateCartCount();
       showCart();
     }));
@@ -1325,6 +1323,12 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
   $('orderForm').addEventListener('submit', async e => {
     e.preventDefault();
     if (!user) { close('checkoutBackdrop'); openAuth('login'); return; }
+    const unavailable = cart.find(item => products.find(p => p.id === item.id)?.is_in_stock === false);
+    if (unavailable) {
+      $('orderMessage').textContent = unavailable.title + ' is now out of stock. Remove it from your cart to continue.';
+      $('orderMessage').className = 'message show error';
+      return;
+    }
     if (!$('paymentMethod').value) {
       $('walletInfo').textContent = 'Please select a payment method.';
       return;
