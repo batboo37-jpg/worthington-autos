@@ -1802,7 +1802,11 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
     $('cartContent').querySelectorAll('[data-cart-view]').forEach(card => {
       const view = () => {
         const item = cart.find(x => String(x.id) === card.dataset.cartView);
-        if (item) showDetails(item.id, item.selected_color || '');
+        if (item) {
+          // Close the cart overlay first so the product-details dialog is not hidden behind it.
+          close('cartBackdrop');
+          showDetails(item.id, item.selected_color || '');
+        }
       };
       card.addEventListener('click', event => {
         if (event.target.closest('button')) return;
