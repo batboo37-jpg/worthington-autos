@@ -186,7 +186,10 @@ main { max-width: 1400px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 40px) 8
 .product h3 { font-size: 16px; line-height: 1.35; margin: 0 0 6px; font-weight: 700; }
 .meta { color: var(--muted); font-size: 13px; }
 .price { font-size: 22px; font-weight: 900; margin: 14px 0; color: var(--navy); }
-.product-actions { display: flex; gap: 10px; }
+.product-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.product-actions .card-color { grid-column: 1 / -1; width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 11px; background: #fff; color: var(--navy); font-size: 13px; font-weight: 600; }
+.product-actions .btn { min-width: 0; padding: 11px 10px; }
+.product-actions .btn:disabled { opacity: .55; cursor: not-allowed; }
 .btn {
   border: 0; border-radius: 11px; padding: 12px 16px; font-weight: 700; font-size: 13px; transition: 0.2s;
 }
@@ -975,8 +978,11 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
           <div class="price">${displayPrice(p)}</div>
           <span class="stock-pill ${p.is_in_stock === false ? 'out' : ''}">${p.is_in_stock === false ? 'Out of stock' : 'In stock'}</span>
           <div class="product-actions">
+            <select class="card-color" data-card-color="${esc(p.id)}" aria-label="Choose colour for ${esc(p.title)}" ${p.is_in_stock === false ? 'disabled' : ''}>
+              ${(Array.isArray(p.color_options) && p.color_options.length ? p.color_options : ['Standard']).map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('')}
+            </select>
             <button class="btn outline" data-details="${esc(p.id)}">View details</button>
-            <button class="btn primary" data-add="${esc(p.id)}" ${p.is_in_stock === false ? 'disabled' : ''}>${p.is_in_stock === false ? 'Out of stock' : 'Choose colour'}</button>
+            <button class="btn primary" data-add="${esc(p.id)}" ${p.is_in_stock === false ? 'disabled' : ''}>${p.is_in_stock === false ? 'Out of stock' : 'Add'}</button>
           </div>
         </div>
       </article>`;
@@ -985,12 +991,20 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
 
   $('productGrid').addEventListener('click', e => {
     const detail = e.target.closest('[data-details]');
-    if (detail) { showDetails(detail.dataset.details); return; }
+    if (detail) {
+      const color = detail.closest('.product')?.querySelector('[data-card-color]')?.value || '';
+      showDetails(detail.dataset.details, color);
+      return;
+    }
     const add = e.target.closest('[data-add]');
-    if (add) showDetails(add.dataset.add);
+    if (add) {
+      const color = add.closest('.product')?.querySelector('[data-card-color]')?.value || 'Standard';
+      addToCart(add.dataset.add, color);
+      showCart();
+    }
   });
 
-  function showDetails(id) {
+  function showDetails(id, selectedColor = '') {
     const p = products.find(x => x.id === id);
     if (!p) return;
     const gallery = getGallery(p);
@@ -1012,7 +1026,7 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
           <p class="stock-state ${inStock ? '' : 'out'}">${inStock ? '✓ In stock' : '✕ Out of stock'}</p>
           <label for="detailColor" style="display:block;margin-top:12px;font-weight:700">Choose colour</label>
           <select id="detailColor" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;margin-top:6px" ${!inStock ? 'disabled' : ''}>
-            ${colors.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
+            ${colors.map(c => '<option value="' + esc(c) + '" ' + (selectedColor === c ? 'selected' : '') + '>' + esc(c) + '</option>').join('')}
           </select>
           <button class="btn primary" style="width:100%;margin-top:16px" id="detailAdd" ${!inStock ? 'disabled' : ''}>${inStock ? 'Add to cart' : 'Out of stock'}</button>
         </div>
