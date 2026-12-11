@@ -1369,8 +1369,33 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
   const fmt = (value, currency) => new Intl.NumberFormat('en-US', { style: 'currency', currency: currency || 'USD', maximumFractionDigits: 0 }).format(Number(value) || 0);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  function open(id) { $(id).classList.add('open'); }
-  function close(id) { $(id).classList.remove('open'); }
+  // Keep device/browser Back navigation useful while dialogs are open.
+  // Each dialog adds one same-page history entry; Back closes the top dialog
+  // before the browser leaves the current page.
+  const overlayHistory = [];
+  function open(id) {
+    const el = $(id);
+    if (!el || el.classList.contains('open')) return;
+    el.classList.add('open');
+    overlayHistory.push(id);
+    history.pushState({ ...(history.state || {}), waOverlay: id }, '', location.href);
+  }
+  function close(id) {
+    const el = $(id);
+    if (!el || !el.classList.contains('open')) return;
+    const top = overlayHistory[overlayHistory.length - 1];
+    if (top === id) {
+      history.back();
+    } else {
+      el.classList.remove('open');
+      const index = overlayHistory.lastIndexOf(id);
+      if (index >= 0) overlayHistory.splice(index, 1);
+    }
+  }
+  window.addEventListener('popstate', () => {
+    const id = overlayHistory.pop();
+    if (id) $(id)?.classList.remove('open');
+  });
 
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => close(b.dataset.close)));
   document.querySelectorAll('.backdrop').forEach(el => el.addEventListener('click', e => { if (e.target === el) close(el.id); }));
