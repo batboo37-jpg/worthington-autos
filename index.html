@@ -1744,6 +1744,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
             <strong>Payment Information</strong>
             <p>We currently accept payments through cryptocurrency only. (BTC, ETH, USDT).</p>
             <p>For alternative payment arrangements, payment assistance, or further enquiries, kindly contact our Customer Service Team.</p>
+            <button class="btn primary" type="button" id="paymentContactSupportBtn" style="margin-top:10px;width:100%">Contact Customer Service</button>
           </div>
         </div>
         <h3 style="font-size:18px;font-weight:800;margin-bottom:8px">Select payment method</h3>
@@ -2568,6 +2569,30 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   $('sideLogoutLink').addEventListener('click', e => {
     e.preventDefault();
     handleAccountAction();
+  });
+  $('paymentContactSupportBtn')?.addEventListener('click', async () => {
+    if (!user) {
+      requireAccount('Please log in or create an account before contacting customer service about payment assistance.');
+      return;
+    }
+    if (user?.app_metadata?.role === 'seller') {
+      alert('Please use the customer service inbox from your seller dashboard.');
+      return;
+    }
+    const button = $('paymentContactSupportBtn');
+    if (button) { button.disabled = true; button.textContent = 'Opening customer service…'; }
+    try {
+      await openSupport();
+      const form = $('customerSupportForm');
+      const field = $('customerSupportText');
+      if (!form || !field) throw new Error('The customer service message form is not available. Please try again.');
+      field.value = 'Hello, I am contacting you from the checkout Payment Information section. I need assistance with payment options or an alternative payment arrangement for my order. Please let me know how you can help.';
+      form.requestSubmit();
+    } catch (err) {
+      alert(err?.message || 'Could not open customer service. Please try again.');
+    } finally {
+      if (button) { button.disabled = false; button.textContent = 'Contact Customer Service'; }
+    }
   });
   $('sellerSupportBtn')?.addEventListener('click', openSupport);
   $('supportRefreshBtn')?.addEventListener('click', () => loadSupportMessages());
