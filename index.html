@@ -3063,22 +3063,35 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     if (repostButton) {
       const item = products.find(p => p.id === repostButton.dataset.repostListing);
       if (!item) return;
-      if (!confirm(`Repost "${item.title}" and move it to the top of the homepage?`)) return;
+      if (!confirm(`Create a separate duplicate of "${item.title}" on the homepage?`)) return;
       repostButton.disabled = true;
       const status = $('sellerStatus');
-      status.textContent = 'Reposting listing…';
+      status.textContent = 'Creating repost…';
       status.className = 'status';
       try {
-        const { error } = await db.from('vehicles')
-          .update({ created_at: new Date().toISOString(), status: 'available' })
-          .eq('id', item.id);
+        const duplicate = {
+          title: item.title,
+          category: item.category,
+          make: item.make,
+          model: item.model,
+          year: item.year,
+          price: item.price,
+          currency: item.currency || 'USD',
+          description: item.description,
+          image_url: item.image_url,
+          image_urls: Array.isArray(item.image_urls) ? [...item.image_urls] : (item.image_url ? [item.image_url] : []),
+          color_options: Array.isArray(item.color_options) ? [...item.color_options] : ['Standard'],
+          is_in_stock: item.is_in_stock !== false,
+          status: 'available'
+        };
+        const { error } = await db.from('vehicles').insert(duplicate);
         if (error) throw error;
-        status.textContent = item.title + ' has been reposted and moved to the top of the listings.';
+        status.textContent = item.title + ' has been duplicated as a new homepage listing.';
         status.className = 'status ok';
         await loadProducts();
       } catch (err) {
         console.error(err);
-        status.textContent = err.message || 'Could not repost this listing.';
+        status.textContent = err.message || 'Could not create this repost.';
         status.className = 'status error';
         repostButton.disabled = false;
       }
