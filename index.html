@@ -3126,12 +3126,17 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       return '<article class="support-bubble '+(fromService?'from-service':'from-customer')+'"><div class="support-bubble-head"><strong>'+label+'</strong><time>'+esc(time)+'</time></div>'+body+image+'</article>';
     }).join('')||'<p class="support-empty">No messages yet. Send a message to start the conversation.</p>';
   }
+  function supportScrollToNewest(el){
+    if(!el)return;
+    requestAnimationFrame(()=>{el.scrollTop=el.scrollHeight;});
+  }
   function supportScrollUpdate(el,html,forceBottom){
     if(!el)return;
     const wasNearBottom=el.scrollHeight-el.scrollTop-el.clientHeight<70;
     const oldTop=el.scrollTop;
     el.innerHTML=html;
-    if(forceBottom||wasNearBottom)el.scrollTop=el.scrollHeight;else el.scrollTop=Math.min(oldTop,el.scrollHeight-el.clientHeight);
+    if(forceBottom||wasNearBottom)supportScrollToNewest(el);
+    else el.scrollTop=Math.min(oldTop,el.scrollHeight-el.clientHeight);
   }
   async function openSupport(){
     if(!user){requireAccount('Please log in or create an account to contact customer service.');return}
@@ -3218,6 +3223,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
           const selectedMessages=messages;
           const selectedCustomer=customers.get(activeSupportCustomerId);
           active.innerHTML=activeSupportCustomerId?'<h3 style="margin:0 0 10px">Conversation · '+esc(selectedCustomer?.name||activeSupportCustomerId.slice(0,8))+'</h3><div id="sellerSelectedStockRequests">'+selectedRequests.map(r=>{const attended=r.status==='contacted';return '<article class="seller-order" style="margin:0 0 10px;padding:12px"><strong>Stock request · '+(attended?'Attended to':'Pending')+'</strong><p class="muted">'+esc(r.vehicles?.title||'Requested vehicle')+' · '+esc(r.selected_color||'Standard')+'</p>'+(r.customer_note?'<p class="muted">'+esc(r.customer_note)+'</p>':'')+(attended?'<span class="status ok">Attended to</span>':'<button class="btn primary" type="button" data-attend-request="'+esc(r.id)+'">Mark as attended to</button>')+'</article>';}).join('')+'</div><div id="sellerSelectedSupportHistory" style="max-height:300px;overflow:auto">'+supportHistoryMarkup(selectedMessages,true)+'</div><form data-reply-user="'+esc(activeSupportCustomerId)+'" class="field"><label>Reply to this customer</label><textarea name="reply" maxlength="4000" placeholder="Write your reply…"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send reply</button></form>':'<p class="muted">Choose a customer to open the conversation.</p>';
+          if(initial&&activeSupportCustomerId)supportScrollToNewest(active.querySelector('#sellerSelectedSupportHistory'));
         }
       }else{
         const stockHost=$('customerStockRequestStatus');
