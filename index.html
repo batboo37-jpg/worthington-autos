@@ -3301,6 +3301,12 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     ['delivered', 'Delivered'],
     ['cancelled', 'Cancelled']
   ];
+  function orderItemsMarkup(items) {
+    const orderedItems = Array.isArray(items) ? items : [];
+    if (!orderedItems.length) return '<p class="muted"><strong>Goods ordered:</strong> Item details unavailable for this order.</p>';
+    return '<div class="order-items" style="margin:12px 0;padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc"><strong style="display:block;margin-bottom:7px">Goods ordered</strong><ul style="margin:0;padding-left:20px">' + orderedItems.map(item => '<li style="margin:4px 0">' + esc(item.title || 'Product') + ' <span class="muted">× ' + esc(String(item.quantity || 1)) + (item.selected_color ? ' · ' + esc(item.selected_color) : '') + '</span></li>').join('') + '</ul></div>';
+  }
+
   function statusLabel(status) {
     return orderStages.find(x => x[0] === status)?.[1] || status;
   }
@@ -3334,6 +3340,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
         <article class="seller-order" data-order="${esc(o.id)}">
           <h3>Order #${esc(o.id.slice(0,8).toUpperCase())} · ${esc(o.customer_name)}</h3>
           <p class="muted">${esc(o.customer_email)} · ${esc(o.phone)}</p>
+          ${orderItemsMarkup(o.items)}
           <p class="muted"><strong>Order date:</strong> ${o.created_at ? new Date(o.created_at).toLocaleString() : "Not recorded"}</p>
           <p class="muted"><strong>Estimated delivery:</strong> ${o.delivery_working_days ? `${esc(o.delivery_working_days)} working days · ${o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Date pending"}` : (o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Not selected")}</p>
           <strong>${fmt(o.subtotal, o.currency)}</strong>
@@ -3428,6 +3435,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     target.innerHTML = (data || []).map(o => `
       <article class="order-card">
         <h3>Order #${esc(o.id.slice(0,8).toUpperCase())}</h3>
+        ${orderItemsMarkup(o.items)}
         <p class="muted"><strong>Order date:</strong> ${o.created_at ? new Date(o.created_at).toLocaleString() : "Not recorded"}</p>
         <p class="muted"><strong>Estimated delivery:</strong> ${o.delivery_working_days ? `${esc(o.delivery_working_days)} working days · ${o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Date pending"}` : (o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Not selected")}</p>
         <span class="order-status">${esc(statusLabel(o.status))}</span>
