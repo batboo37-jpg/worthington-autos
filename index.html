@@ -1903,6 +1903,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   const STORAGE_BUCKET = 'vehicle-images';
 
   let products = [], productReviews = [], cart = [], user = null, authMode = 'login', category = 'All', search = '', brandFilter = '', editingId = null, lastSignupEmail = '', sellerInventoryType = 'All';
+  let homepageProductOrder = new Map();
   let activeSupportCustomerId = null;
   let mainFile = null;          // File object for main photo
   let galleryFiles = [];        // Array of File objects
@@ -2057,6 +2058,17 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       return;
     }
     products = data || [];
+    // Randomize the homepage order while keeping identical reposts apart when possible.
+    const shuffledHomepageProducts = [...products];
+    const sameListing = (a, b) => String(a.title || '').trim().toLowerCase() === String(b.title || '').trim().toLowerCase();
+    for (let attempt = 0; attempt < 40; attempt++) {
+      for (let i = shuffledHomepageProducts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffledHomepageProducts[i], shuffledHomepageProducts[j]] = [shuffledHomepageProducts[j], shuffledHomepageProducts[i]];
+      }
+      if (shuffledHomepageProducts.every((item, index) => index === 0 || !sameListing(item, shuffledHomepageProducts[index - 1]))) break;
+    }
+    homepageProductOrder = new Map(shuffledHomepageProducts.map((item, index) => [item.id, index]));
     const { data: reviewRows, error: reviewError } = await db.from('product_reviews').select('id,vehicle_id,user_id,rating,comment,created_at').in('vehicle_id', products.map(p => p.id)).order('created_at', { ascending: false }).limit(2000);
     productReviews = reviewError ? [] : (reviewRows || []);
     renderProducts();
@@ -2092,6 +2104,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     );
     if ($('sortSelect').value === 'low') list.sort((a, b) => convertedPrice(a) - convertedPrice(b));
     if ($('sortSelect').value === 'high') list.sort((a, b) => convertedPrice(b) - convertedPrice(a));
+    if ($('sortSelect').value !== 'low' && $('sortSelect').value !== 'high') list.sort((a, b) => (homepageProductOrder.get(a.id) ?? 0) - (homepageProductOrder.get(b.id) ?? 0));
     $('resultCount').textContent = list.length + ' listings';
     $('listingTitle').textContent = brandFilter ? brandFilter + ' cars' : (category === 'All' ? 'Explore the collection' : category);
 
