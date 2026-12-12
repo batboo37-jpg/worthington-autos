@@ -2049,7 +2049,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   async function loadProducts() {
     $('productGrid').innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:40px;color:#64748b">Loading the collection…</p>';
     const { data, error } = await db.from('vehicles')
-      .select('id,title,category,make,model,year,price,currency,description,image_url,image_urls,status,color_options,is_in_stock')
+      .select('id,title,category,make,model,year,price,currency,description,image_url,image_urls,status,color_options,is_in_stock,created_at')
       .eq('status', 'available').order('created_at', { ascending: false });
     if (error) {
       $('productGrid').innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:40px;color:#dc2626">Could not load listings.</p>';
@@ -2976,6 +2976,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
             <span style="flex:1;min-width:140px">${esc(p.title)} · <small>${esc(p.category || 'Vehicle')}</small> · <strong style="color:${p.is_in_stock === false ? '#b91c1c' : '#15803d'}">${p.is_in_stock === false ? 'Out of stock' : 'In stock'}</strong></span>
             <button class="btn outline" type="button" data-toggle-stock="${esc(p.id)}">${p.is_in_stock === false ? 'Mark in stock' : 'Mark out of stock'}</button>
             <button class="btn outline" type="button" data-edit-listing="${esc(p.id)}">Edit</button>
+            <button class="btn primary" type="button" data-repost-listing="${esc(p.id)}">Repost</button>
             <button class="btn outline" style="color:#b91c1c;border-color:#fecaca" type="button" data-delete-listing="${esc(p.id)}">Delete</button>
           </div>`).join('')}
       </div>` : '<p class="muted">No listings found for this product type.</p>';
@@ -3058,6 +3059,32 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       }
       return;
     }
+    const repostButton = e.target.closest('[data-repost-listing]');
+    if (repostButton) {
+      const item = products.find(p => p.id === repostButton.dataset.repostListing);
+      if (!item) return;
+      if (!confirm(`Repost "${item.title}" and move it to the top of the homepage?`)) return;
+      repostButton.disabled = true;
+      const status = $('sellerStatus');
+      status.textContent = 'Reposting listing…';
+      status.className = 'status';
+      try {
+        const { error } = await db.from('vehicles')
+          .update({ created_at: new Date().toISOString(), status: 'available' })
+          .eq('id', item.id);
+        if (error) throw error;
+        status.textContent = item.title + ' has been reposted and moved to the top of the listings.';
+        status.className = 'status ok';
+        await loadProducts();
+      } catch (err) {
+        console.error(err);
+        status.textContent = err.message || 'Could not repost this listing.';
+        status.className = 'status error';
+        repostButton.disabled = false;
+      }
+      return;
+    }
+
     const editButton = e.target.closest('[data-edit-listing]');
     if (editButton) {
       startEditListing(editButton.dataset.editListing);
