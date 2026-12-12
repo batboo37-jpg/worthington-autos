@@ -1347,6 +1347,11 @@ body.site-page-view main > #marketplaceHome{display:none!important}
 
 
 
+
+.brand-jump{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0;padding:16px 18px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;background:var(--surface,#fff);box-shadow:var(--shadow)}
+.brand-jump strong{display:block;font-size:15px}.brand-jump p{margin:3px 0 0;color:var(--muted);font-size:12px}
+#brandJumpSelect{min-width:190px;max-width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:700}
+@media(max-width:600px){.brand-jump{align-items:stretch;flex-direction:column;gap:10px}#brandJumpSelect{width:100%;min-width:0}}
 </style>
 
 <style id="worthington-motion-effects">
@@ -1535,6 +1540,11 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     <button class="category" data-category="Motorcycles"><span class="emoji">🏍️</span><strong>Motorcycles</strong><small>Bikes and scooters</small></button>
     <button class="category" data-category="Trucks"><span class="emoji">🚚</span><strong>Trucks</strong><small>Heavy-duty transport</small></button>
     <button class="category" data-category="Commercial vehicles"><span class="emoji">🚐</span><strong>Commercial vehicles</strong><small>Business transport</small></button>
+  </section>
+
+  <section class="brand-jump" aria-label="Browse cars by brand">
+    <div><strong>Browse cars by brand</strong><p>Select a manufacturer to jump straight to its available cars.</p></div>
+    <select id="brandJumpSelect" aria-label="Jump to car brand"><option value="">All car brands</option></select>
   </section>
 
   <!-- SELLER DASHBOARD with FILE UPLOAD -->
@@ -1831,7 +1841,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   const POS_URL = 'https://nowpayments.io/pos-terminal/worthinghton';
   const STORAGE_BUCKET = 'vehicle-images';
 
-  let products = [], productReviews = [], cart = [], user = null, authMode = 'login', category = 'All', search = '', editingId = null, lastSignupEmail = '';
+  let products = [], productReviews = [], cart = [], user = null, authMode = 'login', category = 'All', search = '', brandFilter = '', editingId = null, lastSignupEmail = '';
   let activeSupportCustomerId = null;
   let mainFile = null;          // File object for main photo
   let galleryFiles = [];        // Array of File objects
@@ -1998,15 +2008,26 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     return { count: rows.length, average };
   }
 
+  function refreshBrandJumpOptions() {
+    const select = $('brandJumpSelect');
+    if (!select) return;
+    const brands = [...new Set(products.filter(p => String(p.category || '').toLowerCase() === 'cars' && p.make)
+      .map(p => String(p.make).trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+    select.innerHTML = '<option value="">All car brands</option>' + brands.map(make => '<option value="' + esc(make) + '">' + esc(make) + '</option>').join('');
+    select.value = brands.includes(brandFilter) ? brandFilter : '';
+  }
+
   function renderProducts() {
+    refreshBrandJumpOptions();
     let list = products.filter(p =>
       (category === 'All' || p.category === category) &&
+      (!brandFilter || (String(p.category || '').toLowerCase() === 'cars' && String(p.make || '').trim().toLowerCase() === brandFilter.toLowerCase())) &&
       (!search || [p.title, p.make, p.model, p.category, p.description].join(' ').toLowerCase().includes(search))
     );
     if ($('sortSelect').value === 'low') list.sort((a, b) => convertedPrice(a) - convertedPrice(b));
     if ($('sortSelect').value === 'high') list.sort((a, b) => convertedPrice(b) - convertedPrice(a));
     $('resultCount').textContent = list.length + ' listings';
-    $('listingTitle').textContent = category === 'All' ? 'Explore the collection' : category;
+    $('listingTitle').textContent = brandFilter ? brandFilter + ' cars' : (category === 'All' ? 'Explore the collection' : category);
 
     const cards = list.map(p => {
       const img = getGallery(p)[0] || '';
@@ -2854,6 +2875,8 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     const b = e.target.closest('[data-category]');
     if (!b) return;
     category = b.dataset.category;
+    brandFilter = '';
+    if ($('brandJumpSelect')) $('brandJumpSelect').value = '';
     document.querySelectorAll('.category').forEach(x => x.classList.toggle('active', x === b));
     renderProducts();
     // Move directly to the filtered listings after a category is selected.
@@ -2865,6 +2888,15 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     e.preventDefault();
     search = $('searchInput').value.trim().toLowerCase();
     renderProducts();
+  });
+  $('brandJumpSelect')?.addEventListener('change', e => {
+    brandFilter = e.target.value || '';
+    if (brandFilter) {
+      category = 'Cars';
+      document.querySelectorAll('.category').forEach(x => x.classList.toggle('active', x.dataset.category === 'Cars'));
+    }
+    renderProducts();
+    requestAnimationFrame(() => $('listingTitle').scrollIntoView({ behavior: 'smooth', block: 'start' }));
   });
   $('sortSelect').addEventListener('change', renderProducts);
 
