@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1726">
 <title>WORTHINGTON AUTOS | Global Vehicle Marketplace</title>
-<meta name="description" content="Explore cars, motorcycles, trucks and commercial vehicles at WORTHINGTON AUTOS.">
+<meta name="description" content="Explore cars, motorcycles and trucks at WORTHINGTON AUTOS.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1510,6 +1510,11 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   }
 }
 
+
+/* Owner inventory type selector */
+.seller-inventory-toolbar label{font-weight:700;color:var(--ink)}
+#sellerInventoryType{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);max-width:100%}
+@media(max-width:560px){.seller-inventory-toolbar{align-items:stretch!important}.seller-inventory-toolbar label{width:100%;justify-content:space-between}#sellerInventoryType{flex:1;min-width:0!important}}
 </style>
 </head>
 <body>
@@ -1530,7 +1535,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
 <div class="header-motion" aria-label="WORTHINGTON AUTOS featured vehicle collection">
   <div class="header-motion-track" aria-hidden="true">
     <div class="header-motion-card"><span class="motion-icon">🚘</span><strong>WORTHINGTON AUTOS</strong><span>Premium vehicles. Exceptional choice.</span></div>
-    <div class="header-motion-card"><span class="motion-icon">🏍️</span><strong>EXPLORE THE COLLECTION</strong><span>Cars · Motorcycles · Trucks · Commercial vehicles</span></div>
+    <div class="header-motion-card"><span class="motion-icon">🏍️</span><strong>EXPLORE THE COLLECTION</strong><span>Cars · Motorcycles · Trucks</span></div>
     <div class="header-motion-card"><span class="motion-icon">🚚</span><strong>YOUR NEXT VEHICLE</strong><span>Find it at WORTHINGTON AUTOS.</span></div>
     <div class="header-motion-card"><span class="motion-icon">🚘</span><strong>WORTHINGTON AUTOS</strong><span>Premium vehicles. Exceptional choice.</span></div>
     <div class="header-motion-card"><span class="motion-icon">🏍️</span><strong>EXPLORE THE COLLECTION</strong><span>Cars · Motorcycles · Trucks · Commercial vehicles</span></div>
@@ -1567,7 +1572,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     <div>
       <div class="eyebrow">THE WORTHINGTON COLLECTION · GLOBAL VEHICLE MARKETPLACE</div>
       <h1>Drive your next chapter.</h1>
-      <p>Discover cars, motorcycles, trucks and commercial vehicles in one refined marketplace.</p>
+      <p>Discover cars, motorcycles and trucks in one refined marketplace.</p>
       <div class="hero-actions">
         <button class="browse" id="browseBtn" type="button">Explore vehicles ↓</button>
       </div>
@@ -1586,7 +1591,6 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     <button class="category" data-category="Cars"><span class="emoji">🚗</span><strong>Cars</strong><small>Passenger vehicles</small></button>
     <button class="category" data-category="Motorcycles"><span class="emoji">🏍️</span><strong>Motorcycles</strong><small>Bikes and scooters</small></button>
     <button class="category" data-category="Trucks"><span class="emoji">🚚</span><strong>Trucks</strong><small>Heavy-duty transport</small></button>
-    <button class="category" data-category="Commercial vehicles"><span class="emoji">🚐</span><strong>Commercial vehicles</strong><small>Business transport</small></button>
   </section>
 
   <section class="brand-jump" aria-label="Browse cars by brand">
@@ -1607,7 +1611,6 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
           <option>Cars</option>
           <option>Motorcycles</option>
           <option>Trucks</option>
-          <option>Commercial vehicles</option>
         </select>
       </div>
       <div><label>Make</label><input id="pMake" placeholder="Toyota"></div>
@@ -1651,7 +1654,18 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       </div>
     </form>
 
-    <div id="sellerInventory" class="muted" style="margin-top:20px"></div>
+    <div class="seller-inventory-toolbar" style="margin-top:22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <strong>Manage published listings</strong>
+      <label style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Product type
+        <select id="sellerInventoryType" aria-label="Filter your listings by product type" style="min-width:170px">
+          <option value="All">All product types</option>
+          <option value="Cars">Cars</option>
+          <option value="Motorcycles">Motorcycles</option>
+          <option value="Trucks">Trucks</option>
+        </select>
+      </label>
+    </div>
+    <div id="sellerInventory" class="muted" style="margin-top:12px"></div>
     <div style="margin-top:18px">
       <button class="btn outline" id="sellerSupportBtn" type="button">Open customer service inbox</button>
     </div>
@@ -1701,7 +1715,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
 
   <section id="about" class="seller-panel">
     <h2>About WORTHINGTON AUTOS</h2>
-    <p>One dedicated vehicle seller offering a catalogue of cars, motorcycles, trucks and commercial vehicles.</p>
+    <p>One dedicated vehicle seller offering a catalogue of cars, motorcycles and trucks.</p>
   </section>
 
   <section id="contact" class="seller-panel">
@@ -1888,7 +1902,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   const POS_URL = 'https://nowpayments.io/pos-terminal/worthinghton';
   const STORAGE_BUCKET = 'vehicle-images';
 
-  let products = [], productReviews = [], cart = [], user = null, authMode = 'login', category = 'All', search = '', brandFilter = '', editingId = null, lastSignupEmail = '';
+  let products = [], productReviews = [], cart = [], user = null, authMode = 'login', category = 'All', search = '', brandFilter = '', editingId = null, lastSignupEmail = '', sellerInventoryType = 'All';
   let activeSupportCustomerId = null;
   let mainFile = null;          // File object for main photo
   let galleryFiles = [];        // Array of File objects
@@ -2949,18 +2963,23 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
 
   // ===== SELLER FORM WITH REAL UPLOAD =====
   function renderSellerInventory() {
-    $('sellerInventory').innerHTML = `
-      <strong>Your published listings</strong>
-      <div style="display:grid;gap:10px;margin-top:12px">
-        ${products.map(p => `
+    const visibleProducts = products.filter(p => sellerInventoryType === 'All' || p.category === sellerInventoryType);
+    $('sellerInventory').innerHTML = visibleProducts.length ? `
+      <div style="display:grid;gap:10px">
+        ${visibleProducts.map(p => `
           <div class="cart-line" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <span style="flex:1;min-width:140px">${esc(p.title)} · <strong style="color:${p.is_in_stock === false ? '#b91c1c' : '#15803d'}">${p.is_in_stock === false ? 'Out of stock' : 'In stock'}</strong></span>
+            <span style="flex:1;min-width:140px">${esc(p.title)} · <small>${esc(p.category || 'Vehicle')}</small> · <strong style="color:${p.is_in_stock === false ? '#b91c1c' : '#15803d'}">${p.is_in_stock === false ? 'Out of stock' : 'In stock'}</strong></span>
             <button class="btn outline" type="button" data-toggle-stock="${esc(p.id)}">${p.is_in_stock === false ? 'Mark in stock' : 'Mark out of stock'}</button>
             <button class="btn outline" type="button" data-edit-listing="${esc(p.id)}">Edit</button>
             <button class="btn outline" style="color:#b91c1c;border-color:#fecaca" type="button" data-delete-listing="${esc(p.id)}">Delete</button>
           </div>`).join('')}
-      </div>`;
+      </div>` : '<p class="muted">No listings found for this product type.</p>';
   }
+
+  $('sellerInventoryType')?.addEventListener('change', e => {
+    sellerInventoryType = e.target.value;
+    renderSellerInventory();
+  });
 
   function startEditListing(id) {
     const p = products.find(x => x.id === id);
