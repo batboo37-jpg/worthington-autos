@@ -2078,9 +2078,14 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     select.value = brands.includes(brandFilter) ? brandFilter : '';
   }
 
+  function isRemovedProductCategory(p) {
+    return String(p?.category || '').trim().toLowerCase() === 'commercial vehicles';
+  }
+
   function renderProducts() {
     refreshBrandJumpOptions();
     let list = products.filter(p =>
+      !isRemovedProductCategory(p) &&
       (category === 'All' || p.category === category) &&
       (!brandFilter || (String(p.category || '').toLowerCase() === 'cars' && String(p.make || '').trim().toLowerCase() === brandFilter.toLowerCase())) &&
       (!search || [p.title, p.make, p.model, p.category, p.description].join(' ').toLowerCase().includes(search))
@@ -2963,7 +2968,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
 
   // ===== SELLER FORM WITH REAL UPLOAD =====
   function renderSellerInventory() {
-    const visibleProducts = products.filter(p => sellerInventoryType === 'All' || p.category === sellerInventoryType);
+    const visibleProducts = products.filter(p => !isRemovedProductCategory(p) && (sellerInventoryType === 'All' || p.category === sellerInventoryType));
     $('sellerInventory').innerHTML = visibleProducts.length ? `
       <div style="display:grid;gap:10px">
         ${visibleProducts.map(p => `
