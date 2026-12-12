@@ -1430,6 +1430,35 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
 @media(prefers-reduced-motion:reduce){#backToTopButton{transition:none}}
 </style>
 
+<style id="worthington-payment-envelope">
+.payment-envelope-notice{
+ display:flex;align-items:flex-start;gap:14px;
+ width:100%;margin:0 0 18px;padding:17px;
+ border:1px solid rgba(184,137,62,.48);border-left:5px solid #d8ad62;
+ border-radius:16px;
+ background:linear-gradient(135deg,#fffaf0 0%,#fff 58%,#f8f2e7 100%);
+ box-shadow:0 8px 24px rgba(11,23,38,.08);
+}
+.payment-envelope-icon{
+ flex:0 0 52px;width:52px;height:52px;display:grid;place-items:center;
+ border-radius:14px;background:#f5e7c9;
+}
+.payment-envelope-icon svg{display:block;width:42px;height:42px}
+.payment-envelope-copy{min-width:0}
+.payment-envelope-copy strong{
+ display:block;margin:0 0 7px;color:#172538;font-size:15px;font-weight:900;
+ letter-spacing:.02em;
+}
+.payment-envelope-copy p{
+ color:#435166;font-size:13px;line-height:1.6;margin:0 0 7px;
+}
+.payment-envelope-copy p:last-child{margin-bottom:0}
+@media(max-width:420px){
+ .payment-envelope-notice{gap:10px;padding:13px}
+ .payment-envelope-icon{flex-basis:44px;width:44px;height:44px}
+ .payment-envelope-icon svg{width:36px;height:36px}
+}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -1703,6 +1732,20 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       </div>
 
       <div id="paymentStep" class="hidden">
+        <div class="payment-envelope-notice" role="note" aria-label="Payment information">
+          <div class="payment-envelope-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <rect x="5" y="10" width="38" height="28" rx="5" fill="#fff" stroke="#b8893e" stroke-width="2"/>
+              <path d="M7 14L24 27L41 14" stroke="#b8893e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M7 35L19 24M41 35L29 24" stroke="#d8ad62" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="payment-envelope-copy">
+            <strong>Payment Information</strong>
+            <p>We currently accept payments through cryptocurrency only. (BTC, ETH, USDT).</p>
+            <p>For alternative payment arrangements, payment assistance, or further enquiries, kindly contact our Customer Service Team.</p>
+          </div>
+        </div>
         <h3 style="font-size:18px;font-weight:800;margin-bottom:8px">Select payment method</h3>
         <p class="muted">Choose your preferred coin.</p>
         <div class="field">
