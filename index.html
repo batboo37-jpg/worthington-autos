@@ -1463,6 +1463,53 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
  .payment-envelope-icon{flex-basis:44px;width:44px;height:44px}
  .payment-envelope-icon svg{width:36px;height:36px}
 }
+
+/* ===== Universal dialog positioning and mobile viewport safety =====
+   Keep every modal/page reachable from the top and allow its full content
+   and action buttons to scroll into view on short screens and mobile browsers. */
+.backdrop{
+  align-items:flex-start !important;
+  justify-content:center;
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  padding-top:max(14px,env(safe-area-inset-top,0px));
+  padding-right:max(12px,env(safe-area-inset-right,0px));
+  padding-bottom:max(14px,env(safe-area-inset-bottom,0px));
+  padding-left:max(12px,env(safe-area-inset-left,0px));
+}
+.backdrop .dialog{
+  flex:0 0 auto;
+  min-height:0;
+  max-height:calc(100vh - 28px);
+  max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 28px);
+  margin:0 auto;
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  scroll-padding-top:12px;
+  scroll-padding-bottom:20px;
+}
+#checkoutBackdrop .dialog-head{
+  top:0;
+}
+@media(max-width:600px){
+  .backdrop{
+    padding-top:max(10px,env(safe-area-inset-top,0px));
+    padding-bottom:max(10px,env(safe-area-inset-bottom,0px));
+  }
+  .backdrop .dialog{
+    width:100%;
+    max-height:calc(100vh - 20px);
+    max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 20px);
+  }
+  #checkoutBackdrop .dialog-head{
+    top:0;
+    margin:-18px -18px 16px;
+  }
+}
+
 </style>
 </head>
 <body>
