@@ -1469,6 +1469,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     <button type="submit">Search</button>
   </form>
   <div class="nav-actions">
+    <button class="nav-btn light" id="topAccountBtn" type="button">Log in / Sign up</button>
     <button class="nav-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode">☀ Light mode</button>
     <button class="nav-btn light" id="cartBtn" type="button">Cart (<span id="cartCount">0</span>)</button>
   </div>
@@ -2456,6 +2457,8 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     const accountLink = $('sideAccountLink');
     const logoutLink = $('sideLogoutLink');
     if (accountLink) accountLink.innerHTML = user ? '♙ <span>My account</span>' : '♙ <span>Log in / Sign up</span>';
+    const topAccountButton = $('topAccountBtn');
+    if (topAccountButton) topAccountButton.textContent = user ? 'My account' : 'Log in / Sign up';
     if (logoutLink) logoutLink.classList.toggle('hidden', !user);
   }
   async function handleAccountAction() {
@@ -2557,6 +2560,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     $('accountType').textContent = user.app_metadata?.role === 'seller' ? 'Seller' : 'Customer';
     showSitePage('account');
   }
+  $('topAccountBtn')?.addEventListener('click', () => openAccountPanel());
   $('sideAccountLink').addEventListener('click', e => {
     e.preventDefault();
     $('sideMenu').classList.remove('open');
