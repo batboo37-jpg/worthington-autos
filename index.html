@@ -2482,10 +2482,21 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   $('sideBrowseLink')?.addEventListener('click', e => { e.preventDefault(); showSitePage('home'); $('listingTitle')?.scrollIntoView({behavior:'smooth',block:'start'}); });
   $('sideHowItWorks')?.addEventListener('click', e => { e.preventDefault(); showSitePage('how-it-works'); });
   $('sideAboutLink')?.addEventListener('click', e => { e.preventDefault(); showSitePage('about'); });
-  $('sideSellerOrders').addEventListener('click', async e => {
+  function prepareSellerMenuDestination() {
+    // Seller tools live inside #marketplaceHome. Restore Home view first,
+    // otherwise the site-page-view rule hides the seller tools with their parent.
+    document.body.classList.remove('site-page-view', 'account-view');
+    document.querySelectorAll('main > .page-visible').forEach(el => {
+      el.classList.remove('page-visible');
+    });
+    $('sideMenu')?.classList.remove('open');
+    $('sideOverlay')?.classList.remove('open');
+    document.body.style.overflow = '';
+    $('menuToggle')?.setAttribute('aria-expanded', 'false');
+  }
+  $('sideSellerOrders')?.addEventListener('click', async e => {
     e.preventDefault();
-    $('sideMenu').classList.remove('open');
-    $('sideOverlay').classList.remove('open');
+    prepareSellerMenuDestination();
     await loadSellerOrders();
     const panel = $('sellerOrders');
     if (panel) {
@@ -2493,10 +2504,9 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   });
-  $('sideAvailabilityRequests').addEventListener('click', async e => {
+  $('sideAvailabilityRequests')?.addEventListener('click', async e => {
     e.preventDefault();
-    $('sideMenu').classList.remove('open');
-    $('sideOverlay').classList.remove('open');
+    prepareSellerMenuDestination();
     await loadAvailabilityRequests();
   });
   $('sideCustomerService').addEventListener('click', e => { e.preventDefault(); showSitePage('customerService'); });
