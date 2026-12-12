@@ -1655,9 +1655,9 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     </form>
 
     <div class="seller-inventory-toolbar" style="margin-top:22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-      <strong>Manage published listings</strong>
-      <label style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Product type
-        <select id="sellerInventoryType" aria-label="Filter your listings by product type" style="min-width:170px">
+      <strong>Choose a category to edit</strong>
+      <label style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Category
+        <select id="sellerInventoryType" aria-label="Choose which product category listings to edit" style="min-width:170px">
           <option value="All">All product types</option>
           <option value="Cars">Cars</option>
           <option value="Motorcycles">Motorcycles</option>
@@ -2981,7 +2981,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
 
   // ===== SELLER FORM WITH REAL UPLOAD =====
   function renderSellerInventory() {
-    const visibleProducts = products.filter(p => !isRemovedProductCategory(p) && (sellerInventoryType === 'All' || p.category === sellerInventoryType));
+    const visibleProducts = products.filter(p => !isRemovedProductCategory(p) && (sellerInventoryType === 'All' || String(p.category || '').trim().toLowerCase() === sellerInventoryType.toLowerCase()));
     $('sellerInventory').innerHTML = visibleProducts.length ? `
       <div style="display:grid;gap:10px">
         ${visibleProducts.map(p => `
