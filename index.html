@@ -2207,7 +2207,6 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       if (!user) { requireAccount('Please log in or create an account before adding items to your cart.'); return; }
       if (!color) { alert('Please choose a colour first.'); return; }
       addToCart(add.dataset.add, color);
-      showCart();
     }
   });
 
@@ -2393,7 +2392,6 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       }
       addToCart(id, $('detailColor').value);
       close('detailBackdrop');
-      showCart();
     });
     open('detailBackdrop');
   }
