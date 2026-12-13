@@ -2854,7 +2854,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       const form = $('customerSupportForm');
       const field = $('customerSupportText');
       if (!form || !field) throw new Error('The customer service message form is not available. Please try again.');
-      field.value = 'Hello, I need assistance with my order. Please let me know how you can help.';
+      field.value = 'Hello, I am contacting you from the checkout Payment Information section. I need assistance with payment options or an alternative payment arrangement for my order. Please let me know how you can help.';
       form.requestSubmit();
     } catch (err) {
       alert(err?.message || 'Could not open customer service. Please try again.');
@@ -3508,10 +3508,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     const content=$('supportContent'),role=seller?'seller':'customer';
     if(!user||(supportSending&&!options.afterSend))return;
     if(supportRefreshBusy){
-      if(initial){
-        while(supportRefreshBusy) await new Promise(resolve=>setTimeout(resolve,100));
-        return loadSupportMessages(options);
-      }
+      if(initial)supportQueuedOptions=options;
       return;
     }
     if(!initial&&(!$('supportBackdrop').classList.contains('open')||document.hidden))return;
