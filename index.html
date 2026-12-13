@@ -2675,12 +2675,27 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     }
     target.scrollIntoView({behavior:'smooth',block:'start'});
   }
-  function openAccountPanel() {
+  async function openAccountPanel() {
     if (!user) { openAuth('login'); return; }
-    $('accountName').textContent = user.user_metadata?.full_name || 'Not provided';
-    $('accountEmail').textContent = user.email || 'Not available';
-    $('accountType').textContent = user.app_metadata?.role === 'seller' ? 'Seller' : 'Customer';
     showSitePage('account');
+    const renderAccountDetails = accountUser => {
+      $('accountName').textContent = accountUser?.user_metadata?.full_name || 'Not provided';
+      $('accountEmail').textContent = accountUser?.email || 'Not available';
+      $('accountType').textContent = accountUser?.app_metadata?.role === 'seller' ? 'Seller' : 'Customer';
+    };
+    renderAccountDetails(user);
+    try {
+      // Fetch the latest authenticated user so confirmed email changes appear
+      // even when the browser still holds an older in-memory session object.
+      const { data, error } = await db.auth.getUser();
+      if (error) throw error;
+      if (data?.user) {
+        user = data.user;
+        renderAccountDetails(user);
+      }
+    } catch (err) {
+      console.warn('Could not refresh account details:', err.message);
+    }
   }
   $('topAccountBtn')?.addEventListener('click', () => openAccountPanel());
   $('sideAccountLink').addEventListener('click', e => {
