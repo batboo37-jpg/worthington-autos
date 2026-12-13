@@ -1700,7 +1700,29 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     <div class="cart-line"><span>Account name</span><strong id="accountName">—</strong></div>
     <div class="cart-line"><span>Email address</span><strong id="accountEmail">—</strong></div>
     <div class="cart-line"><span>Account type</span><strong id="accountType">Customer</strong></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+
+    <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--line)">
+      <h3 style="font-size:17px;margin-bottom:6px">Change email address</h3>
+      <p class="muted" style="font-size:13px;margin-bottom:12px">A confirmation email will be sent before your new address takes effect.</p>
+      <form id="profileEmailForm">
+        <div class="field"><label for="profileNewEmail">New email address</label><input id="profileNewEmail" type="email" autocomplete="email" required></div>
+        <button class="btn primary" id="profileEmailSubmit" type="submit">Update email</button>
+      </form>
+      <div id="profileEmailMessage" class="message" role="status" aria-live="polite"></div>
+    </div>
+
+    <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--line)">
+      <h3 style="font-size:17px;margin-bottom:6px">Change password</h3>
+      <p class="muted" style="font-size:13px;margin-bottom:12px">Choose a new password with at least 8 characters.</p>
+      <form id="profilePasswordForm">
+        <div class="field"><label for="profileNewPassword">New password</label><input id="profileNewPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+        <div class="field"><label for="profileConfirmPassword">Confirm new password</label><input id="profileConfirmPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+        <button class="btn primary" id="profilePasswordSubmit" type="submit">Update password</button>
+      </form>
+      <div id="profilePasswordMessage" class="message" role="status" aria-live="polite"></div>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px">
       <button class="btn outline" id="accountTrackOrders" type="button">Track my orders</button>
       <button class="btn outline" id="accountBackToShop" type="button">Back to marketplace</button>
       <button class="btn outline" id="accountLogout" type="button">Log out</button>
@@ -2670,6 +2692,69 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   $('accountTrackOrders')?.addEventListener('click', () => showSitePage('trackOrders'));
   $('accountBackToShop')?.addEventListener('click', () => showSitePage('home'));
   $('accountLogout')?.addEventListener('click', handleAccountAction);
+
+  function setProfileMessage(id, message, type) {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = message;
+    el.className = 'message show ' + type;
+  }
+
+  $('profileEmailForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!user) { setProfileMessage('profileEmailMessage', 'Please log in again before changing your email.', 'error'); return; }
+    const email = $('profileNewEmail').value.trim();
+    const btn = $('profileEmailSubmit');
+    if (!email || email.toLowerCase() === (user.email || '').toLowerCase()) {
+      setProfileMessage('profileEmailMessage', 'Enter a different email address.', 'error');
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Sending confirmation…';
+    try {
+      const { error } = await db.auth.updateUser({ email }, { emailRedirectTo: location.origin });
+      if (error) throw error;
+      $('profileNewEmail').value = '';
+      setProfileMessage('profileEmailMessage', 'Confirmation sent. Check your current and new email inboxes and follow the confirmation instructions. Your account email changes after verification.', 'ok');
+    } catch (err) {
+      setProfileMessage('profileEmailMessage', err.message || 'Email could not be updated. Please try again.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Update email';
+    }
+  });
+
+  $('profilePasswordForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!user) { setProfileMessage('profilePasswordMessage', 'Please log in again before changing your password.', 'error'); return; }
+    const password = $('profileNewPassword').value;
+    const confirmation = $('profileConfirmPassword').value;
+    if (password.length < 8) {
+      setProfileMessage('profilePasswordMessage', 'Your new password must contain at least 8 characters.', 'error');
+      return;
+    }
+    if (password !== confirmation) {
+      setProfileMessage('profilePasswordMessage', 'The passwords do not match.', 'error');
+      return;
+    }
+    const btn = $('profilePasswordSubmit');
+    btn.disabled = true;
+    btn.textContent = 'Updating…';
+    try {
+      const { data, error } = await db.auth.updateUser({ password });
+      if (error) throw error;
+      if (!data?.user) throw new Error('Supabase did not confirm the password update. Please try again.');
+      $('profileNewPassword').value = '';
+      $('profileConfirmPassword').value = '';
+      setProfileMessage('profilePasswordMessage', 'Your password has been updated successfully.', 'ok');
+    } catch (err) {
+      setProfileMessage('profilePasswordMessage', err.message || 'Password could not be updated. Please sign in again and retry.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Update password';
+    }
+  });
+
   $('sideLogoutLink').addEventListener('click', e => {
     e.preventDefault();
     handleAccountAction();
