@@ -3024,6 +3024,12 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   });
 
   $('markPaidBtn').addEventListener('click', () => {
+    const testMode = new URLSearchParams(window.location.search).get('testMode') === '1';
+    if (testMode) {
+      close('checkoutBackdrop');
+      showSitePage('trackOrders');
+      return;
+    }
     $('orderMessage').textContent = 'Thank you! Payment claim recorded. Order stays Pending until seller confirms.';
     $('orderMessage').className = 'message show ok';
     cart = [];
