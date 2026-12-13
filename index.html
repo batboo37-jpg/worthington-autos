@@ -1481,8 +1481,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
 .backdrop .dialog{
   flex:0 0 auto;
   min-height:0;
-  max-height:calc(100vh - 28px);
-  max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 28px);
+  max-height:calc(var(--app-visual-viewport-height, 100dvh) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 28px);
   margin:0 auto;
   overflow-x:hidden;
   overflow-y:auto;
@@ -3434,6 +3433,41 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     if(forceBottom||wasNearBottom)supportScrollToNewest(el);
     else el.scrollTop=Math.min(oldTop,el.scrollHeight-el.clientHeight);
   }
+  // Keep every modal's focused field and its action buttons above the
+  // on-screen keyboard on iOS and Android. visualViewport reflects the
+  // actually visible area when the keyboard is open.
+  (function enableKeyboardSafeDialogs(){
+    const viewport=window.visualViewport;
+    const updateViewport=()=>{
+      const height=viewport?.height||window.innerHeight;
+      document.documentElement.style.setProperty('--app-visual-viewport-height',height+'px');
+      const active=document.activeElement;
+      if(!active||!active.matches('input,textarea,select,[contenteditable="true"]'))return;
+      const dialog=active.closest('.backdrop .dialog');
+      if(!dialog)return;
+      const action=active.form?.querySelector('button[type="submit"],button:not([type])');
+      requestAnimationFrame(()=>{
+        if(action){
+          const r=action.getBoundingClientRect();
+          const visibleBottom=(viewport?.offsetTop||0)+height-12;
+          if(r.bottom>visibleBottom)dialog.scrollTop+=r.bottom-visibleBottom+12;
+        }
+        const fieldRect=active.getBoundingClientRect();
+        const visibleTop=(viewport?.offsetTop||0)+8;
+        if(fieldRect.top<visibleTop)dialog.scrollTop-=visibleTop-fieldRect.top+8;
+      });
+    };
+    viewport?.addEventListener('resize',updateViewport);
+    viewport?.addEventListener('scroll',updateViewport);
+    window.addEventListener('resize',updateViewport);
+    document.addEventListener('focusin',event=>{
+      if(!event.target.matches('input,textarea,select,[contenteditable="true"]'))return;
+      setTimeout(updateViewport,180);
+      setTimeout(updateViewport,420);
+    });
+    updateViewport();
+  })();
+
   async function openSupport(){
     if(!user){requireAccount('Please log in or create an account to contact customer service.');return}
     const seller=user?.app_metadata?.role==='seller';
