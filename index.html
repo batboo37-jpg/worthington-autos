@@ -2365,6 +2365,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
         const { error: supportError } = await db.from('support_messages').insert({
           user_id: user.id,
           sender_role: 'customer',
+          sender_name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Customer',
           message: stockMessage
         });
         close('detailBackdrop');
@@ -3422,12 +3423,12 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   function supportHistoryMarkup(messages,seller){
     return (messages||[]).map(m=>{
       const fromService=m.sender_role==='seller';
-      const label=fromService?'WORTHINGTON AUTOS · CUSTOMER SERVICE':(seller?'CUSTOMER':'YOU');
+      const label=fromService?'WORTHINGTON AUTOS · CUSTOMER SERVICE':(seller?(m.sender_name||'CUSTOMER'):(user?.user_metadata?.full_name||m.sender_name||'YOU'));
       const time=m.created_at?new Date(m.created_at).toLocaleString():'';
       const image=m.image_url?'<a class="support-image-link" href="'+esc(m.image_url)+'" target="_blank" rel="noopener"><img class="support-image" src="'+esc(m.image_url)+'" alt="Image attached to customer service message" loading="lazy"></a>':'';
       const body=m.message?'<p>'+esc(m.message)+'</p>':'';
       return '<article class="support-bubble '+(fromService?'from-service':'from-customer')+'"><div class="support-bubble-head"><strong>'+label+'</strong><time>'+esc(time)+'</time></div>'+body+image+'</article>';
-    }).join('')||'<p class="support-empty">No messages yet. Send a message to start the conversation.</p>';
+    }).join('')||'<article class="support-bubble from-service"><div class="support-bubble-head"><strong>WORTHINGTON AUTOS · CUSTOMER SERVICE</strong></div><p>Welcome to WORTHINGTON AUTOS Customer Service. Please leave your complaint or enquiry in the message box below. Your message will be saved for our team to review, and we will reply as soon as possible.</p></article>';
   }
   function supportScrollToNewest(el){
     if(!el)return;
@@ -3472,20 +3473,20 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
         // The inbox initially retrieves metadata only, never message bodies.
         // Full message content is requested only after the seller selects a customer.
         const {data:metadata,error:metadataError}=await db.from('support_messages')
-          .select('id,user_id,sender_role,created_at,read_at')
+          .select('id,user_id,sender_role,sender_name,created_at,read_at')
           .order('created_at',{ascending:false}).limit(300);
         if(metadataError)throw metadataError;
         sellerMessageRows=(metadata||[]).reverse();
         if(activeSupportCustomerId){
           const {data:selectedData,error:selectedError}=await db.from('support_messages')
-            .select('id,user_id,sender_role,message,image_url,created_at,read_at')
+            .select('id,user_id,sender_role,sender_name,message,image_url,created_at,read_at')
             .eq('user_id',activeSupportCustomerId)
             .order('created_at',{ascending:false}).limit(150);
           if(selectedError)throw selectedError;
           messages=(selectedData||[]).reverse();
         }
       }else{
-        const {data,error}=await db.from('support_messages').select('id,user_id,sender_role,message,image_url,created_at,read_at')
+        const {data,error}=await db.from('support_messages').select('id,user_id,sender_role,sender_name,message,image_url,created_at,read_at')
           .eq('user_id',user.id).order('created_at',{ascending:false}).limit(150);
         if(error)throw error;
         messages=(data||[]).reverse();
@@ -3516,7 +3517,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
         if(stockError)throw stockError;
         const customers=new Map();
         (stockRequests||[]).forEach(r=>{if(!customers.has(r.user_id))customers.set(r.user_id,{id:r.user_id,name:r.customer_name||('Customer '+r.user_id.slice(0,8)),email:r.customer_email||'',latest:r.created_at,unread:0});});
-        sellerMessageRows.forEach(m=>{if(!customers.has(m.user_id))customers.set(m.user_id,{id:m.user_id,name:'Customer '+m.user_id.slice(0,8),email:'',latest:m.created_at,unread:0});if(!customers.get(m.user_id).latest||new Date(m.created_at)>new Date(customers.get(m.user_id).latest))customers.get(m.user_id).latest=m.created_at;if(m.sender_role==='customer'&&!m.read_at)customers.get(m.user_id).unread++;});
+        sellerMessageRows.forEach(m=>{if(!customers.has(m.user_id))customers.set(m.user_id,{id:m.user_id,name:m.sender_name||('Customer '+m.user_id.slice(0,8)),email:'',latest:m.created_at,unread:0});if(!customers.get(m.user_id).latest||new Date(m.created_at)>new Date(customers.get(m.user_id).latest))customers.get(m.user_id).latest=m.created_at;if(m.sender_role==='customer'&&!m.read_at)customers.get(m.user_id).unread++;});
         const customerRows=[...customers.values()].sort((a,b)=>new Date(b.latest||0)-new Date(a.latest||0));
         if(activeSupportCustomerId&&!customers.has(activeSupportCustomerId))activeSupportCustomerId=null;
         const list=$('sellerSupportCustomerList'),active=$('sellerSupportActiveConversation');
@@ -3588,7 +3589,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
         if(uploadError)throw uploadError;
         imageUrl=db.storage.from('vehicle-images').getPublicUrl(filePath).data.publicUrl;
       }
-      const {error}=await db.from('support_messages').insert({user_id:target,sender_role:customer?'customer':'seller',message,image_url:imageUrl});
+      const {error}=await db.from('support_messages').insert({user_id:target,sender_role:customer?'customer':'seller',sender_name:customer?(user.user_metadata?.full_name||user.email?.split('@')[0]||'Customer'):(user.user_metadata?.full_name||'WORTHINGTON AUTOS'),message,image_url:imageUrl});
       if(error)throw error;
       field.value='';
       if(form.elements.attachment)form.elements.attachment.value='';
