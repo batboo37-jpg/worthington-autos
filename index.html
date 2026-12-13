@@ -2669,13 +2669,8 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   $('sideCustomerService').addEventListener('click', e => { e.preventDefault(); showSitePage('customerService'); });
   function saveCurrentPage(page) {
     const url = new URL(window.location.href);
-    if (page === 'home') {
-      url.searchParams.delete('view');
-      try { sessionStorage.removeItem('waCurrentView'); } catch (_) {}
-    } else {
-      url.searchParams.set('view', page);
-      try { sessionStorage.setItem('waCurrentView', page); } catch (_) {}
-    }
+    if (page === 'home') url.searchParams.delete('view');
+    else url.searchParams.set('view', page);
     history.replaceState({}, '', url.pathname + url.search + url.hash);
   }
   function showSitePage(page, options = {}) {
@@ -2855,8 +2850,6 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     const button = $('paymentContactSupportBtn');
     if (button) { button.disabled = true; button.textContent = 'Opening customer service…'; }
     try {
-      // Leave the delivery/checkout dialog before opening the customer-service inbox.
-      close('checkoutBackdrop', true);
       await openSupport();
       const form = $('customerSupportForm');
       const field = $('customerSupportText');
@@ -3897,10 +3890,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       if (oldOrdersPanel) oldOrdersPanel.remove();
       loadProducts();
     } else if (user) { $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
-    let savedPage = new URLSearchParams(window.location.search).get('view');
-    if (!savedPage) {
-      try { savedPage = sessionStorage.getItem('waCurrentView'); } catch (_) {}
-    }
+    const savedPage = new URLSearchParams(window.location.search).get('view');
     if (savedPage && ['how-it-works','trackOrders','about','account','customerService'].includes(savedPage)) {
       showSitePage(savedPage, { skipScroll: true });
     } else {
@@ -3913,4 +3903,3 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
 </script>
 </body>
 </html>
-
