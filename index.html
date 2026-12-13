@@ -2693,6 +2693,9 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     await loadAvailabilityRequests();
   });
   $('sideCustomerService').addEventListener('click', e => { e.preventDefault(); showSitePage('customerService'); });
+  let currentSitePage = new URLSearchParams(window.location.search).get('view') || 'home';
+  history.replaceState({ ...(history.state || {}), waPage: currentSitePage }, '', location.href);
+
   function saveCurrentPage(page) {
     const url = new URL(window.location.href);
     if (page === 'home') {
@@ -2702,13 +2705,22 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       url.searchParams.set('view', page);
       try { sessionStorage.setItem('waCurrentView', page); } catch (_) {}
     }
-    history.replaceState({}, '', url.pathname + url.search + url.hash);
+    currentSitePage = page;
+    history.pushState({ ...(history.state || {}), waPage: page }, '', url.pathname + url.search + url.hash);
   }
+
+  // Browser/device Back returns to the previous site view, not straight out of the site.
+  window.addEventListener('popstate', event => {
+    const page = event.state?.waPage || 'home';
+    if (page === currentSitePage) return;
+    showSitePage(page, { fromPopstate: true });
+  });
+
   function showSitePage(page, options = {}) {
     const pageIds = { 'how-it-works':'how-it-works', trackOrders:'trackOrders', about:'about', account:'accountPanel', customerService:'contact' };
     const targetId = pageIds[page];
     if (page === 'trackOrders' && !user) {
-      saveCurrentPage('home');
+      if (!options.fromPopstate) saveCurrentPage('home');
       requireAccount('Please log in or create an account to track your orders.');
       return;
     }
@@ -2718,14 +2730,14 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       if (el) { el.classList.add('hidden'); el.classList.remove('page-visible'); }
     });
     if (page === 'home') {
-      saveCurrentPage('home');
+      if (!options.fromPopstate) saveCurrentPage('home');
       document.body.classList.remove('site-page-view');
       if (!options.skipScroll) $('home')?.scrollIntoView({behavior:'smooth',block:'start'});
       return;
     }
     const target = targetId && $(targetId);
     if (!target) return;
-    saveCurrentPage(page);
+    if (!options.fromPopstate) saveCurrentPage(page);
     document.body.classList.add('site-page-view');
     target.classList.remove('hidden');
     target.classList.add('page-visible');
