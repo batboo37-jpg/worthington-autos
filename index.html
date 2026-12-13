@@ -3069,7 +3069,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       subtotal: total,
       deposit_amount: deposit,
       balance_due: Math.round((total - deposit) * 100) / 100,
-      customer_name: $('orderName').value.trim(),
+      customer_name: $('orderName').value.trim() || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Customer',
       customer_email: $('orderEmail').value.trim(),
       phone: $('orderPhone').value.trim(),
       delivery_address: $('orderAddress').value.trim(),
@@ -3642,8 +3642,9 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       <p class="muted">Update order status here. Changes appear for the customer.</p>
       ${(data || []).map(o => `
         <article class="seller-order" data-order="${esc(o.id)}">
-          <h3>Order #${esc(o.id.slice(0,8).toUpperCase())} · ${esc(o.customer_name)}</h3>
-          <p class="muted">${esc(o.customer_email)} · ${esc(o.phone)}</p>
+          <h3>Order #${esc(o.id.slice(0,8).toUpperCase())}</h3>
+          <p class="muted"><strong>Customer:</strong> ${esc(o.customer_name || "Customer")} · ${esc(o.customer_email || "Email unavailable")}</p>
+          <p class="muted"><strong>Phone:</strong> ${esc(o.phone || "Not provided")}</p>
           ${orderItemsMarkup(o.items)}
           <p class="muted"><strong>Order date:</strong> ${o.created_at ? new Date(o.created_at).toLocaleString() : "Not recorded"}</p>
           <p class="muted"><strong>Estimated delivery:</strong> ${o.delivery_working_days ? `${esc(o.delivery_working_days)} working days · ${o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Date pending"}` : (o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Not selected")}</p>
