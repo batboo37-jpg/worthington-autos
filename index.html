@@ -2589,6 +2589,8 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     open('cartBackdrop');
   }
   $('cartBtn').addEventListener('click', showCart);
+  // Keep the floating cart outside the transformed header so it stays fixed to the viewport on every page.
+  document.body.appendChild($('cartBtn'));
 
   // Accessible show/hide controls for customer and owner password fields.
   document.querySelectorAll('[data-password-toggle]').forEach(toggle => {
