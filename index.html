@@ -1702,6 +1702,16 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     <div class="cart-line"><span>Account type</span><strong id="accountType">Customer</strong></div>
 
     <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--line)">
+      <h3 style="font-size:17px;margin-bottom:6px">Change account name</h3>
+      <p class="muted" style="font-size:13px;margin-bottom:12px">Update the name displayed on your account and customer details.</p>
+      <form id="profileNameForm">
+        <div class="field"><label for="profileNewName">Full name</label><input id="profileNewName" type="text" maxlength="100" autocomplete="name" required></div>
+        <button class="btn primary" id="profileNameSubmit" type="submit">Update name</button>
+      </form>
+      <div id="profileNameMessage" class="message" role="status" aria-live="polite"></div>
+    </div>
+
+    <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--line)">
       <h3 style="font-size:17px;margin-bottom:6px">Change email address</h3>
       <p class="muted" style="font-size:13px;margin-bottom:12px">A confirmation email will be sent before your new address takes effect.</p>
       <form id="profileEmailForm">
@@ -2684,6 +2694,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       $('accountType').textContent = accountUser?.app_metadata?.role === 'seller' ? 'Seller' : 'Customer';
     };
     renderAccountDetails(user);
+    $('profileNewName').value = user.user_metadata?.full_name || '';
     try {
       // Fetch the latest authenticated user so confirmed email changes appear
       // even when the browser still holds an older in-memory session object.
@@ -2692,6 +2703,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       if (data?.user) {
         user = data.user;
         renderAccountDetails(user);
+        $('profileNewName').value = user.user_metadata?.full_name || '';
       }
     } catch (err) {
       console.warn('Could not refresh account details:', err.message);
@@ -2714,6 +2726,37 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     el.textContent = message;
     el.className = 'message show ' + type;
   }
+
+  $('profileNameForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!user) { setProfileMessage('profileNameMessage', 'Please log in again before changing your name.', 'error'); return; }
+    const fullName = $('profileNewName').value.trim().replace(/\\s+/g, ' ');
+    const btn = $('profileNameSubmit');
+    if (!fullName) {
+      setProfileMessage('profileNameMessage', 'Enter your full name.', 'error');
+      return;
+    }
+    if (fullName === (user.user_metadata?.full_name || '').trim()) {
+      setProfileMessage('profileNameMessage', 'Your account name is already up to date.', 'ok');
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Updating…';
+    try {
+      const { data, error } = await db.auth.updateUser({ data: { ...user.user_metadata, full_name: fullName } });
+      if (error) throw error;
+      if (!data?.user) throw new Error('The account name could not be confirmed. Please try again.');
+      user = data.user;
+      $('accountName').textContent = user.user_metadata?.full_name || fullName;
+      $('profileNewName').value = user.user_metadata?.full_name || fullName;
+      setProfileMessage('profileNameMessage', 'Your account name has been updated.', 'ok');
+    } catch (err) {
+      setProfileMessage('profileNameMessage', err.message || 'Name could not be updated. Please try again.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Update name';
+    }
+  });
 
   $('profileEmailForm')?.addEventListener('submit', async e => {
     e.preventDefault();
