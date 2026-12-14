@@ -1392,6 +1392,27 @@ html[data-theme="light"] #productGrid > .product-row > .product {
   border: 1px solid #cbd5e1 !important;
 }
 
+
+
+/* Contrasting separator surface in the spaces between product cards. */
+#productGrid > .product-row {
+  background: #dce3ed !important;
+  padding: 7px !important;
+  border: 1px solid #c3cedd !important;
+  border-radius: 18px !important;
+  gap: 9px !important;
+}
+#productGrid > .product-row > .product {
+  position: relative;
+}
+@media (max-width:700px) {
+  #productGrid > .product-row { padding: 5px !important; gap: 6px !important; }
+}
+html[data-theme="dark"] #productGrid > .product-row {
+  background: #26364b !important;
+  border-color: #40536b !important;
+}
+
 </style>
 
 <style id="worthington-motion-effects">
