@@ -1992,6 +1992,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   let homepageProductOrder = new Map();
   let ownerOrderChannel = null;
   const STOREFRONT_OWNER_KEY = new URLSearchParams(location.search).get('store') === 'raynord' ? 'raynord' : 'owner1';
+  const getSellerOwnerKey = () => user?.app_metadata?.role === 'seller' && ['owner1','raynord'].includes(user?.app_metadata?.owner_key) ? user.app_metadata.owner_key : null;
   const isMarketplaceOwner = () => user?.app_metadata?.role === 'seller' && ['primary','secondary'].includes(user?.app_metadata?.owner_level);
   const isPrimaryOwner = () => isMarketplaceOwner() && user?.app_metadata?.owner_level === 'primary' && user?.app_metadata?.owner_key === 'owner1';
   const storefrontOwnerLabel = key => key === 'raynord' ? 'Raynord' : 'Owner 1';
@@ -3561,8 +3562,9 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       paintUnreadBadge($('sideCustomerService'),0);paintUnreadBadge($('sellerSupportBtn'),0);
       return;
     }
+    if(seller&&!getSellerOwnerKey()){paintUnreadBadge($('sideCustomerService'),0);paintUnreadBadge($('sellerSupportBtn'),0);return;}
     let query=db.from('support_messages').select('id',{count:'exact',head:true}).is('read_at',null).eq('sender_role',seller?'customer':'seller');
-    if(seller)query=query.eq('storefront_owner',user?.app_metadata?.owner_key||'owner1');
+    if(seller)query=query.eq('storefront_owner',getSellerOwnerKey());
     else query=query.eq('user_id',user.id).eq('storefront_owner',STOREFRONT_OWNER_KEY);
     const {count,error}=await query;
     if(error){console.warn('Could not check customer service notifications:',error.message);return;}
@@ -3579,13 +3581,13 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   function supportHistoryMarkup(messages,seller){
     return (messages||[]).map(m=>{
       const fromService=m.sender_role==='seller';
-      const serviceKey=seller?(user?.app_metadata?.owner_key||'owner1'):STOREFRONT_OWNER_KEY;
+      const serviceKey=seller?(getSellerOwnerKey()):STOREFRONT_OWNER_KEY;
       const label=fromService?customerServiceLabel(serviceKey):(seller?(m.sender_name||'CUSTOMER'):(user?.user_metadata?.full_name||m.sender_name||'YOU'));
       const time=m.created_at?new Date(m.created_at).toLocaleString():'';
       const image=m.image_url?'<a class="support-image-link" href="'+esc(m.image_url)+'" target="_blank" rel="noopener"><img class="support-image" src="'+esc(m.image_url)+'" alt="Image attached to customer service message" loading="lazy"></a>':'';
       const body=m.message?'<p>'+esc(m.message)+'</p>':'';
       return '<article class="support-bubble '+(fromService?'from-service':'from-customer')+'"><div class="support-bubble-head"><strong>'+label+'</strong><time>'+esc(time)+'</time></div>'+body+image+'</article>';
-    }).join('')||'<article class="support-bubble from-service"><div class="support-bubble-head"><strong>'+customerServiceLabel(seller?(user?.app_metadata?.owner_key||'owner1'):STOREFRONT_OWNER_KEY)+'</strong></div><p>'+(seller?'Choose a customer to view this storefront’s support conversation.':(STOREFRONT_OWNER_KEY==='raynord'?'Welcome to Raynord’s customer service. Please leave your question or enquiry here. Raynord will review your message and reply as soon as possible.':'Welcome to WORTHINGTON AUTOS Customer Service. Please leave your question or enquiry here. Our team will review your message and reply as soon as possible.'))+'</p></article>';
+    }).join('')||'<article class="support-bubble from-service"><div class="support-bubble-head"><strong>'+customerServiceLabel(seller?(getSellerOwnerKey()):STOREFRONT_OWNER_KEY)+'</strong></div><p>'+(seller?'Choose a customer to view this storefront’s support conversation.':(STOREFRONT_OWNER_KEY==='raynord'?'Welcome to Raynord’s customer service. Please leave your question or enquiry here. Raynord will review your message and reply as soon as possible.':'Welcome to WORTHINGTON AUTOS Customer Service. Please leave your question or enquiry here. Our team will review your message and reply as soon as possible.'))+'</p></article>';
   }
   function supportScrollToNewest(el){
     if(!el)return;
@@ -3652,6 +3654,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     const seller=user?.app_metadata?.role==='seller';
     const content=$('supportContent'),role=seller?'seller':'customer';
     if(!user||(supportSending&&!options.afterSend))return;
+    if(seller&&!getSellerOwnerKey()){content.innerHTML='<p class="message show error">Your owner access needs to be refreshed. Please sign out and sign back in with your own owner email.</p>';return;}
     if(supportRefreshBusy){
       if(initial)supportQueuedOptions=options;
       return;
@@ -3666,14 +3669,14 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
         // Full message content is requested only after the seller selects a customer.
         const {data:metadata,error:metadataError}=await db.from('support_messages')
           .select('id,user_id,sender_role,sender_name,created_at,read_at,storefront_owner')
-          .eq('storefront_owner',user?.app_metadata?.owner_key||'owner1')
+          .eq('storefront_owner',getSellerOwnerKey())
           .order('created_at',{ascending:false}).limit(300);
         if(metadataError)throw metadataError;
         sellerMessageRows=(metadata||[]).reverse();
         if(activeSupportCustomerId){
           const {data:selectedData,error:selectedError}=await db.from('support_messages')
             .select('id,user_id,sender_role,sender_name,message,image_url,created_at,read_at,storefront_owner')
-            .eq('user_id',activeSupportCustomerId).eq('storefront_owner',user?.app_metadata?.owner_key||'owner1')
+            .eq('user_id',activeSupportCustomerId).eq('storefront_owner',getSellerOwnerKey())
             .order('created_at',{ascending:false}).limit(150);
           if(selectedError)throw selectedError;
           messages=(selectedData||[]).reverse();
@@ -3706,7 +3709,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
         }
       }
       if(seller){
-        const {data:stockRequests,error:stockError}=await db.from('availability_requests').select('id,user_id,customer_email,customer_name,selected_color,customer_note,status,created_at,vehicles(title)').eq('storefront_owner',user?.app_metadata?.owner_key||'owner1').order('created_at',{ascending:false}).limit(150);
+        const {data:stockRequests,error:stockError}=await db.from('availability_requests').select('id,user_id,customer_email,customer_name,selected_color,customer_note,status,created_at,vehicles(title)').eq('storefront_owner',getSellerOwnerKey()).order('created_at',{ascending:false}).limit(150);
         if(stockError)throw stockError;
         const customers=new Map();
         (stockRequests||[]).forEach(r=>{if(!customers.has(r.user_id))customers.set(r.user_id,{id:r.user_id,name:r.customer_name||('Customer '+r.user_id.slice(0,8)),email:r.customer_email||'',latest:r.created_at,unread:0});});
@@ -3755,7 +3758,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     if(!button)return;
     const requestId=button.dataset.attendRequest;
     button.disabled=true;button.textContent='Updating…';
-    const {data:requestRow,error:updateError}=await db.from('availability_requests').update({status:'contacted'}).eq('id',requestId).eq('storefront_owner',user?.app_metadata?.owner_key||'owner1').select('id,user_id,vehicles(title)').single();
+    const {data:requestRow,error:updateError}=await db.from('availability_requests').update({status:'contacted'}).eq('id',requestId).eq('storefront_owner',getSellerOwnerKey()).select('id,user_id,vehicles(title)').single();
     if(updateError){alert('Could not update this request: '+updateError.message);button.disabled=false;button.textContent='Mark as attended to';return;}
     // Update only the stock-request record. Do not create a customer chat message or open their conversation.
     await loadSupportMessages({initial:true});
@@ -3782,7 +3785,8 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
         if(uploadError)throw uploadError;
         imageUrl=db.storage.from('vehicle-images').getPublicUrl(filePath).data.publicUrl;
       }
-      const supportOwnerKey=customer?STOREFRONT_OWNER_KEY:(user?.app_metadata?.owner_key||'owner1');
+      const supportOwnerKey=customer?STOREFRONT_OWNER_KEY:getSellerOwnerKey();
+      if(!supportOwnerKey){alert('Your owner access needs to be refreshed. Please sign out and sign back in.');return;}
       const {error}=await db.from('support_messages').insert({user_id:target,storefront_owner:supportOwnerKey,sender_role:customer?'customer':'seller',sender_name:customer?(user.user_metadata?.full_name||user.email?.split('@')[0]||'Customer'):(user.user_metadata?.owner_key==='raynord'?'Raynord Customer Service':'WORTHINGTON AUTOS Customer Service'),message,image_url:imageUrl});
       if(error)throw error;
       field.value='';
@@ -3914,7 +3918,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
         if(!button)return;
         const requestId=button.dataset.attendRequest;
         button.disabled=true;button.textContent='Updating…';
-        const {data:requestRow,error:updateError}=await db.from('availability_requests').update({status:'contacted'}).eq('id',requestId).eq('storefront_owner',user?.app_metadata?.owner_key||'owner1').select('id,user_id,vehicles(title)').single();
+        const {data:requestRow,error:updateError}=await db.from('availability_requests').update({status:'contacted'}).eq('id',requestId).eq('storefront_owner',getSellerOwnerKey()).select('id,user_id,vehicles(title)').single();
         if(updateError){alert('Could not update this request: '+updateError.message);button.disabled=false;button.textContent='Mark as attended to';return;}
         // Keep the attended-to action in the service inbox; do not post it as a customer chat message.
         await refreshSupportUnreadCount();
@@ -4022,9 +4026,15 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     else { stopOwnerOrderNotifications(); $('trackOrders').classList.add('hidden'); renderOwnerControls(); }
   });
 
-  db.auth.getSession().then(({ data, error }) => {
+  db.auth.getSession().then(async ({ data, error }) => {
     if (error) console.warn('Could not restore authentication session:', error.message);
-    user = data?.session?.user || null;
+    let restoredSession = data?.session || null;
+    if (restoredSession?.user?.app_metadata?.role === 'seller') {
+      const { data: refreshedData, error: refreshError } = await db.auth.refreshSession();
+      if (!refreshError && refreshedData?.session) restoredSession = refreshedData.session;
+      else if (refreshError) console.warn('Could not refresh owner permissions:', refreshError.message);
+    }
+    user = restoredSession?.user || null;
     restoreCart();
     // Some browsers restore the recovery session after the initial auth event.
     // The redirect flag lets us reveal the form once that session is available.
