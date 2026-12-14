@@ -1373,6 +1373,25 @@ html[data-theme="dark"] .seller-order p, html[data-theme="dark"] .seller-order l
 html[data-theme="dark"] .seller-order select { background:#0d1929; color:#e5edf7; border-color:#40536b; }
 .raynord-storefront-tag, .raynord-order-store { display:inline-block; margin:8px 0; padding:7px 11px; border:1px solid #c7a45b; border-radius:9px; background:#2b2519; color:#f2d58e; font-size:13px; }
 html[data-theme="light"] .raynord-storefront-tag, html[data-theme="light"] .raynord-order-store { background:#fff8e8; color:#725315; }
+
+
+/* Clear, subtle separators between every product without changing the page background. */
+html[data-theme="dark"] #productGrid > .product-row > .product {
+  border: 1px solid #65758b !important;
+  box-shadow: 0 0 0 1px rgba(216,173,98,.16), 0 5px 16px rgba(0,0,0,.22) !important;
+}
+html[data-theme="dark"] #productGrid > .product-row {
+  border-bottom: 1px solid rgba(216,173,98,.48) !important;
+  padding-bottom: 9px !important;
+}
+html[data-theme="dark"] #productGrid > .product-row + .product-row {
+  border-top: 1px solid rgba(216,173,98,.24) !important;
+  padding-top: 9px !important;
+}
+html[data-theme="light"] #productGrid > .product-row > .product {
+  border: 1px solid #cbd5e1 !important;
+}
+
 </style>
 
 <style id="worthington-motion-effects">
