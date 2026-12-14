@@ -3219,13 +3219,23 @@ html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; 
     if (item) item.qty++; else cart.push({ ...p, selected_color: color, qty: 1 });
     updateCartCount();
   }
-  // Keep each signed-in customer's cart on this device across navigation and reloads.
-  function cartStorageKey() { return user?.id ? 'worthingtonAutosCart:' + user.id : null; }
+  // Keep the shopping cart on this browser even when the customer logs out or refreshes.
+  // The cart is device-local and shared across sign-in sessions on this browser.
+  function cartStorageKey() { return 'worthingtonAutosCart'; }
   function restoreCart() {
     const key = cartStorageKey();
-    if (!key) { cart = []; updateCartCount(); return; }
     try {
-      const saved = JSON.parse(localStorage.getItem(key) || '[]');
+      let stored = localStorage.getItem(key);
+      // Migrate an older account-specific cart once, without overwriting a newer shared cart.
+      if (stored === null && user?.id) {
+        const legacy = localStorage.getItem('worthingtonAutosCart:' + user.id);
+        if (legacy !== null) {
+          stored = legacy;
+          localStorage.setItem(key, legacy);
+          localStorage.removeItem('worthingtonAutosCart:' + user.id);
+        }
+      }
+      const saved = JSON.parse(stored || '[]');
       cart = Array.isArray(saved) ? saved.filter(x =>
         x && x.id && Number.isFinite(Number(x.price)) &&
         Number.isInteger(Number(x.qty)) && Number(x.qty) > 0
@@ -3234,9 +3244,8 @@ html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; 
     updateCartCount();
   }
   function saveCart() {
-    const key = cartStorageKey();
-    if (!key) return;
     try {
+      const key = cartStorageKey();
       if (cart.length) localStorage.setItem(key, JSON.stringify(cart));
       else localStorage.removeItem(key);
     } catch (e) { console.warn('Cart could not be saved on this device:', e); }
