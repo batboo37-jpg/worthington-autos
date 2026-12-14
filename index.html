@@ -2303,7 +2303,7 @@ html[data-theme="light"] .toolbar{background:rgba(232,242,251,.9);border:1px sol
         <div class="field"><label>Full name *</label><input id="orderName" required></div>
         <div class="field"><label>Email *</label><input id="orderEmail" type="email" required></div>
         <div class="field"><label for="orderPhone">Phone / WhatsApp *</label><input id="orderPhone" type="tel" inputmode="tel" autocomplete="tel" pattern="\\+?[0-9()\\s.-]{7,20}" title="Enter a valid phone number, including country code if needed." placeholder="+1 555 123 4567" required></div>
-        <div class="field"><label for="orderCountry">Delivery country *</label><input id="orderCountry" name="country" list="deliveryCountryOptions" autocomplete="country-name" placeholder="Search or type your country" required><datalist id="deliveryCountryOptions"></datalist><p class="muted">Start typing a country name to find it quickly.</p></div>
+        <div class="field delivery-country-field"><label for="orderCountry">Delivery country *</label><input id="orderCountry" name="country" type="text" autocomplete="off" placeholder="Search for your country..." aria-controls="deliveryCountryPicker" aria-expanded="false" required><div id="deliveryCountryPicker" class="country-picker" role="listbox" aria-label="Available delivery countries"></div><p class="muted">Type to search or scroll through the full country list.</p></div>
         <div class="field"><label for="orderAddress">Full delivery address *</label><button class="btn outline" id="useCurrentAddressBtn" type="button" style="margin:6px 0 9px">Use my current location to fill address</button><p class="muted" id="addressLookupStatus">You can check the suggested address and edit it, or enter your address manually.</p><textarea id="orderAddress" autocomplete="street-address" placeholder="House number, street, city, state..." required></textarea></div>
         <div class="field"><label for="deliveryDays">Estimated delivery period *</label><select id="deliveryDays" required><option value="">Choose delivery period</option><option value="7">7 working days</option><option value="12">12 working days</option></select><p class="muted" id="deliveryEstimate">Choose a delivery period to see the estimated date.</p></div>
         <div id="orderTotals"></div>
@@ -3569,18 +3569,50 @@ html[data-theme="light"] .toolbar{background:rgba(232,242,251,.9);border:1px sol
     open('checkoutBackdrop');
   }
 
-  // Searchable international country suggestions.
-  const deliveryCountryCodes = 'AD AE AF AG AI AL AM AO AQ AR AS AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EH ER ES ET FI FJ FK FO FR GA GB GD GE GF GG GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
+  // Full searchable international delivery-country picker.
+  const deliveryCountryCodes = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM'.split(' ');
   const countryNames = new Intl.DisplayNames(['en'], { type: 'region' });
-  const countryList = $('deliveryCountryOptions');
-  deliveryCountryCodes.map(code => ({ code, name: countryNames.of(code) }))
+  const countryPicker = $('deliveryCountryPicker');
+  const deliveryCountries = deliveryCountryCodes
+    .map(code => ({ code, name: countryNames.of(code) }))
     .filter(country => country.name && country.name !== country.code)
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .forEach(country => {
-      const option = document.createElement('option');
-      option.value = country.name;
-      countryList.appendChild(option);
-    });
+    .sort((a, b) => a.name.localeCompare(b.name));
+  function renderDeliveryCountries(query = '') {
+    const term = query.trim().toLocaleLowerCase();
+    const matches = deliveryCountries.filter(country =>
+      country.name.toLocaleLowerCase().includes(term) || country.code.toLowerCase() === term
+    );
+    countryPicker.innerHTML = matches.length
+      ? matches.map(country => '<button type="button" class="country-option" role="option" data-country="' +
+          country.name.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') +
+          '">' + country.name.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</button>').join('')
+      : '<div class="country-empty">No matching country found.</div>';
+  }
+  const orderCountryInput = $('orderCountry');
+  renderDeliveryCountries();
+  orderCountryInput.addEventListener('focus', () => {
+    renderDeliveryCountries(orderCountryInput.value);
+    countryPicker.classList.add('open');
+    orderCountryInput.setAttribute('aria-expanded', 'true');
+  });
+  orderCountryInput.addEventListener('input', () => {
+    renderDeliveryCountries(orderCountryInput.value);
+    countryPicker.classList.add('open');
+    orderCountryInput.setAttribute('aria-expanded', 'true');
+  });
+  countryPicker.addEventListener('click', event => {
+    const option = event.target.closest('[data-country]');
+    if (!option) return;
+    orderCountryInput.value = option.dataset.country;
+    countryPicker.classList.remove('open');
+    orderCountryInput.setAttribute('aria-expanded', 'false');
+  });
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.delivery-country-field')) {
+      countryPicker.classList.remove('open');
+      orderCountryInput.setAttribute('aria-expanded', 'false');
+    }
+  });
 
   $('useCurrentAddressBtn').addEventListener('click', () => {
     const status = $('addressLookupStatus');
@@ -4695,3 +4727,27 @@ html[data-theme="dark"] #authBackdrop .password-toggle {
 html[data-theme="dark"] #authBackdrop #authMessage {
   color:#f1f5fb !important;
 }
+
+
+/* Searchable, scrollable delivery-country picker. */
+.delivery-country-field { position:relative; }
+.country-picker {
+  display:none; position:absolute; z-index:120; top:calc(100% - 28px); left:0; right:0;
+  max-height:240px; overflow-y:auto; overscroll-behavior:contain;
+  background:#fff; border:1px solid #cbd5e1; border-radius:12px;
+  box-shadow:0 14px 32px rgba(15,23,42,.18); padding:5px;
+}
+.country-picker.open { display:block; }
+.country-option {
+  display:block; width:100%; padding:10px 12px; border:0; border-radius:8px;
+  background:transparent; color:#172538; text-align:left; font:inherit; cursor:pointer;
+}
+.country-option:hover,.country-option:focus-visible { background:#eaf1f8; outline:none; }
+.country-empty { padding:12px; color:#64748b; font-size:13px; }
+html[data-theme="dark"] .country-picker {
+  background:#0d1929; border-color:#526780; box-shadow:0 14px 32px rgba(0,0,0,.45);
+}
+html[data-theme="dark"] .country-option { color:#e5edf7; }
+html[data-theme="dark"] .country-option:hover,
+html[data-theme="dark"] .country-option:focus-visible { background:#263b54; }
+html[data-theme="dark"] .country-empty { color:#a9b8ca; }
