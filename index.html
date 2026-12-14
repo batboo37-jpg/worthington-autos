@@ -1992,6 +1992,15 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   let homepageProductOrder = new Map();
   let ownerOrderChannel = null;
   const STOREFRONT_OWNER_KEY = new URLSearchParams(location.search).get('store') === 'raynord' ? 'raynord' : 'owner1';
+  // Keep the selected storefront through Supabase email confirmation and password-reset redirects.
+  function storefrontAuthRedirectUrl(resetPassword = false) {
+    const url = new URL(location.href);
+    url.searchParams.set('store', STOREFRONT_OWNER_KEY);
+    url.searchParams.delete('view');
+    url.searchParams.delete('reset-password');
+    if (resetPassword) url.searchParams.set('reset-password', '1');
+    return url.toString();
+  }
   const getSellerOwnerKey = () => user?.app_metadata?.role === 'seller' && ['owner1','raynord'].includes(user?.app_metadata?.owner_key) ? user.app_metadata.owner_key : null;
   const isMarketplaceOwner = () => user?.app_metadata?.role === 'seller' && ['primary','secondary'].includes(user?.app_metadata?.owner_level);
   const isPrimaryOwner = () => isMarketplaceOwner() && user?.app_metadata?.owner_level === 'primary' && user?.app_metadata?.owner_key === 'owner1';
@@ -2929,7 +2938,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     btn.disabled = true;
     btn.textContent = 'Sending confirmation…';
     try {
-      const { error } = await db.auth.updateUser({ email }, { emailRedirectTo: location.origin });
+      const { error } = await db.auth.updateUser({ email }, { emailRedirectTo: storefrontAuthRedirectUrl() });
       if (error) throw error;
       $('profileNewEmail').value = '';
       setProfileMessage('profileEmailMessage', 'Confirmation sent. Check your current and new email inboxes and follow the confirmation instructions. Your account email changes after verification.', 'ok');
@@ -3026,7 +3035,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
         if (!fullName) throw new Error('Enter your full name.');
         const { data, error } = await db.auth.signUp({
           email, password,
-          options: { data: { full_name: fullName }, emailRedirectTo: location.origin }
+          options: { data: { full_name: fullName }, emailRedirectTo: storefrontAuthRedirectUrl() }
         });
         if (error) throw error;
         if (data.session && data.user) { user = data.user; close('authBackdrop'); afterLogin(); return; }
@@ -3055,7 +3064,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     btn.textContent = 'Sending reset link…';
     try {
       const { error } = await db.auth.resetPasswordForEmail(email, {
-        redirectTo: new URL('/?reset-password=1', location.origin).toString()
+        redirectTo: storefrontAuthRedirectUrl(true)
       });
       if (error) throw error;
       authMessage('If this email is registered, a password reset link has been sent. Open the link on this website to choose a new password.', 'ok');
