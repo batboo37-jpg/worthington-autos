@@ -1473,6 +1473,51 @@ html[data-theme="light"] .categories .category { color:#17263b !important; }
 html[data-theme="light"] .categories .category strong { color:#17263b !important; }
 html[data-theme="light"] .categories .category small { color:#46566b !important; }
 
+
+/* Light-mode legibility fix: override clipped gradient text and late category styles. */
+html[data-theme="light"] .hero .eyebrow,
+html[data-theme="light"] .hero h1,
+html[data-theme="light"] .hero p,
+html[data-theme="light"] .section-head h2,
+html[data-theme="light"] .section-head p,
+html[data-theme="light"] .categories .category,
+html[data-theme="light"] .categories .category *,
+html[data-theme="light"] .categories .category strong,
+html[data-theme="light"] .categories .category small {
+  opacity:1 !important;
+  visibility:visible !important;
+  text-shadow:none !important;
+}
+html[data-theme="light"] .hero .eyebrow {
+  color:#79530a !important;
+  -webkit-text-fill-color:#79530a !important;
+}
+html[data-theme="light"] .hero h1 {
+  background:none !important;
+  -webkit-background-clip:border-box !important;
+  background-clip:border-box !important;
+  color:#17263b !important;
+  -webkit-text-fill-color:#17263b !important;
+}
+html[data-theme="light"] .hero p,
+html[data-theme="light"] .section-head p {
+  color:#34465d !important;
+  -webkit-text-fill-color:#34465d !important;
+}
+html[data-theme="light"] .section-head h2 {
+  color:#10243b !important;
+  -webkit-text-fill-color:#10243b !important;
+}
+html[data-theme="light"] .categories .category,
+html[data-theme="light"] .categories .category strong {
+  color:#14263c !important;
+  -webkit-text-fill-color:#14263c !important;
+}
+html[data-theme="light"] .categories .category small {
+  color:#34465d !important;
+  -webkit-text-fill-color:#34465d !important;
+}
+
 </style>
 
 <style id="worthington-motion-effects">
