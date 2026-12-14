@@ -2115,6 +2115,85 @@ html[data-theme="light"] .toolbar{background:rgba(232,242,251,.9);border:1px sol
 @media(prefers-reduced-motion:reduce){#floatingCustomerService{transition:none}}
 </style>
 
+
+<style id="delivery-country-picker-fix">
+/* Keep the country choices inside a dropdown attached to the country field. */
+.delivery-country-field { position: relative; }
+#deliveryCountryPicker.country-picker {
+  display: none;
+  position: absolute;
+  z-index: 120;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 290px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  box-shadow: 0 14px 32px rgba(15,23,42,.18);
+  padding: 8px;
+}
+#deliveryCountryPicker.country-picker.open { display: block; }
+#deliveryCountryPicker .country-search-wrap {
+  position: relative;
+  z-index: 2;
+  padding: 2px 2px 8px;
+  background: inherit;
+}
+#deliveryCountryPicker .country-search-wrap input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #fff;
+  color: #172538;
+  font: inherit;
+  font-size: 14px;
+}
+#deliveryCountryPicker .country-options {
+  max-height: 220px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#deliveryCountryPicker .country-option {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #172538;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+#deliveryCountryPicker .country-option:hover,
+#deliveryCountryPicker .country-option:focus-visible {
+  background: #eaf1f8;
+  outline: none;
+}
+#deliveryCountryPicker .country-empty { padding: 12px; color: #64748b; font-size: 13px; }
+html[data-theme="dark"] #deliveryCountryPicker.country-picker {
+  background: #0d1929;
+  border-color: #526780;
+  box-shadow: 0 14px 32px rgba(0,0,0,.45);
+}
+html[data-theme="dark"] #deliveryCountryPicker .country-search-wrap input {
+  background: #17283d;
+  color: #f1f5fb;
+  border-color: #526780;
+  color-scheme: dark;
+}
+html[data-theme="dark"] #deliveryCountryPicker .country-search-wrap input::placeholder { color: #9aabc0; }
+html[data-theme="dark"] #deliveryCountryPicker .country-option { color: #e5edf7; }
+html[data-theme="dark"] #deliveryCountryPicker .country-option:hover,
+html[data-theme="dark"] #deliveryCountryPicker .country-option:focus-visible { background: #263b54; }
+html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; }
+</style>
+
 </head>
 <body>
 <header class="topbar">
