@@ -2720,7 +2720,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     showSitePage(page, { fromPopstate: true });
   });
 
-  function showSitePage(page, options = {}) {
+  async function showSitePage(page, options = {}) {
     const pageIds = { 'how-it-works':'how-it-works', trackOrders:'trackOrders', about:'about', account:'accountPanel', customerService:'contact' };
     const targetId = pageIds[page];
     if (page === 'trackOrders' && !user) {
@@ -2745,6 +2745,17 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     document.body.classList.add('site-page-view');
     target.classList.remove('hidden');
     target.classList.add('page-visible');
+    if (page === 'trackOrders' && options.smoothOrders) {
+      const orders = $('customerOrders');
+      if (orders) orders.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:28px 16px;color:#64748b"><span style="width:25px;height:25px;border:3px solid #cbd5e1;border-top-color:#0d9488;border-radius:50%;animation:support-spin .8s linear infinite"></span><span>Loading your orders...</span></div>';
+      target.scrollIntoView({behavior:'smooth',block:'start'});
+      const [loaded] = await Promise.all([
+        loadCustomerOrders().then(() => true, () => false),
+        new Promise(resolve => setTimeout(resolve, 700))
+      ]);
+      if (!loaded && orders) orders.innerHTML = '<p class="muted">Your orders could not be loaded. Please refresh and try again.</p>';
+      return;
+    }
     if (page === 'trackOrders') loadCustomerOrders();
     if (page === 'account') {
       $('accountName').textContent = user?.user_metadata?.full_name || 'Not provided';
@@ -3093,7 +3104,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
 
   $('markPaidBtn').addEventListener('click', () => {
     close('checkoutBackdrop');
-    showSitePage('trackOrders');
+    showSitePage('trackOrders', { smoothOrders: true });
   });
 
   $('orderForm').addEventListener('submit', async e => {
