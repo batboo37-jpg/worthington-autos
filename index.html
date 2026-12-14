@@ -1995,6 +1995,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   const isMarketplaceOwner = () => user?.app_metadata?.role === 'seller' && ['primary','secondary'].includes(user?.app_metadata?.owner_level);
   const isPrimaryOwner = () => isMarketplaceOwner() && user?.app_metadata?.owner_level === 'primary' && user?.app_metadata?.owner_key === 'owner1';
   const storefrontOwnerLabel = key => key === 'raynord' ? 'Raynord' : 'Owner 1';
+  const customerServiceLabel = key => key === 'raynord' ? 'RAYNORD · CUSTOMER SERVICE' : 'WORTHINGTON AUTOS · CUSTOMER SERVICE';
   function storefrontLink(key) {
     const url = new URL(location.href);
     url.searchParams.set('store', key);
@@ -2476,6 +2477,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
         const stockMessage = 'Hello WORTHINGTON AUTOS, I would like to enquire about this out-of-stock vehicle: '+p.title+'. Selected colour: '+$('detailColor').value+'.'+(($('availabilityNote')?.value.trim())?' Note: '+$('availabilityNote').value.trim():'');
         const { error: supportError } = await db.from('support_messages').insert({
           user_id: user.id,
+          storefront_owner: STOREFRONT_OWNER_KEY,
           sender_role: 'customer',
           sender_name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Customer',
           message: stockMessage
@@ -3559,7 +3561,8 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       return;
     }
     let query=db.from('support_messages').select('id',{count:'exact',head:true}).is('read_at',null).eq('sender_role',seller?'customer':'seller');
-    if(!seller)query=query.eq('user_id',user.id);
+    if(seller)query=query.eq('storefront_owner',user?.app_metadata?.owner_key||'owner1');
+    else query=query.eq('user_id',user.id).eq('storefront_owner',STOREFRONT_OWNER_KEY);
     const {count,error}=await query;
     if(error){console.warn('Could not check customer service notifications:',error.message);return;}
     const total=count||0;
@@ -3575,12 +3578,13 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   function supportHistoryMarkup(messages,seller){
     return (messages||[]).map(m=>{
       const fromService=m.sender_role==='seller';
-      const label=fromService?'WORTHINGTON AUTOS · CUSTOMER SERVICE':(seller?(m.sender_name||'CUSTOMER'):(user?.user_metadata?.full_name||m.sender_name||'YOU'));
+      const serviceKey=seller?(user?.app_metadata?.owner_key||'owner1'):STOREFRONT_OWNER_KEY;
+      const label=fromService?customerServiceLabel(serviceKey):(seller?(m.sender_name||'CUSTOMER'):(user?.user_metadata?.full_name||m.sender_name||'YOU'));
       const time=m.created_at?new Date(m.created_at).toLocaleString():'';
       const image=m.image_url?'<a class="support-image-link" href="'+esc(m.image_url)+'" target="_blank" rel="noopener"><img class="support-image" src="'+esc(m.image_url)+'" alt="Image attached to customer service message" loading="lazy"></a>':'';
       const body=m.message?'<p>'+esc(m.message)+'</p>':'';
       return '<article class="support-bubble '+(fromService?'from-service':'from-customer')+'"><div class="support-bubble-head"><strong>'+label+'</strong><time>'+esc(time)+'</time></div>'+body+image+'</article>';
-    }).join('')||'<article class="support-bubble from-service"><div class="support-bubble-head"><strong>WORTHINGTON AUTOS · CUSTOMER SERVICE</strong></div><p>Welcome to WORTHINGTON AUTOS Customer Service. Please leave your complaint or enquiry in the message box below. Your message will be saved for our team to review, and we will reply as soon as possible.</p></article>';
+    }).join('')||'<article class="support-bubble from-service"><div class="support-bubble-head"><strong>'+customerServiceLabel(seller?(user?.app_metadata?.owner_key||'owner1'):STOREFRONT_OWNER_KEY)+'</strong></div><p>'+(seller?'Choose a customer to view this storefront’s support conversation.':(STOREFRONT_OWNER_KEY==='raynord'?'Welcome to Raynord’s customer service. Please leave your question or enquiry here. Raynord will review your message and reply as soon as possible.':'Welcome to WORTHINGTON AUTOS Customer Service. Please leave your question or enquiry here. Our team will review your message and reply as soon as possible.'))+'</p></article>';
   }
   function supportScrollToNewest(el){
     if(!el)return;
@@ -3660,21 +3664,22 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
         // The inbox initially retrieves metadata only, never message bodies.
         // Full message content is requested only after the seller selects a customer.
         const {data:metadata,error:metadataError}=await db.from('support_messages')
-          .select('id,user_id,sender_role,sender_name,created_at,read_at')
+          .select('id,user_id,sender_role,sender_name,created_at,read_at,storefront_owner')
+          .eq('storefront_owner',user?.app_metadata?.owner_key||'owner1')
           .order('created_at',{ascending:false}).limit(300);
         if(metadataError)throw metadataError;
         sellerMessageRows=(metadata||[]).reverse();
         if(activeSupportCustomerId){
           const {data:selectedData,error:selectedError}=await db.from('support_messages')
-            .select('id,user_id,sender_role,sender_name,message,image_url,created_at,read_at')
-            .eq('user_id',activeSupportCustomerId)
+            .select('id,user_id,sender_role,sender_name,message,image_url,created_at,read_at,storefront_owner')
+            .eq('user_id',activeSupportCustomerId).eq('storefront_owner',user?.app_metadata?.owner_key||'owner1')
             .order('created_at',{ascending:false}).limit(150);
           if(selectedError)throw selectedError;
           messages=(selectedData||[]).reverse();
         }
       }else{
-        const {data,error}=await db.from('support_messages').select('id,user_id,sender_role,sender_name,message,image_url,created_at,read_at')
-          .eq('user_id',user.id).order('created_at',{ascending:false}).limit(150);
+        const {data,error}=await db.from('support_messages').select('id,user_id,sender_role,sender_name,message,image_url,created_at,read_at,storefront_owner')
+          .eq('user_id',user.id).eq('storefront_owner',STOREFRONT_OWNER_KEY).order('created_at',{ascending:false}).limit(150);
         if(error)throw error;
         messages=(data||[]).reverse();
       }
@@ -3776,7 +3781,8 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
         if(uploadError)throw uploadError;
         imageUrl=db.storage.from('vehicle-images').getPublicUrl(filePath).data.publicUrl;
       }
-      const {error}=await db.from('support_messages').insert({user_id:target,sender_role:customer?'customer':'seller',sender_name:customer?(user.user_metadata?.full_name||user.email?.split('@')[0]||'Customer'):(user.user_metadata?.full_name||'WORTHINGTON AUTOS'),message,image_url:imageUrl});
+      const supportOwnerKey=customer?STOREFRONT_OWNER_KEY:(user?.app_metadata?.owner_key||'owner1');
+      const {error}=await db.from('support_messages').insert({user_id:target,storefront_owner:supportOwnerKey,sender_role:customer?'customer':'seller',sender_name:customer?(user.user_metadata?.full_name||user.email?.split('@')[0]||'Customer'):(user.user_metadata?.owner_key==='raynord'?'Raynord Customer Service':'WORTHINGTON AUTOS Customer Service'),message,image_url:imageUrl});
       if(error)throw error;
       field.value='';
       if(form.elements.attachment)form.elements.attachment.value='';
