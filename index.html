@@ -2460,6 +2460,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
         const { error } = await db.from('availability_requests').insert({
           vehicle_id: id,
           user_id: user.id,
+          storefront_owner: STOREFRONT_OWNER_KEY,
           selected_color: $('detailColor').value,
           customer_note: $('availabilityNote')?.value.trim() || null,
           customer_email: user.email || null,
@@ -3692,7 +3693,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       }
       let customerStockRequests=[];
       if(!seller){
-        const {data:requests}=await db.from('availability_requests').select('id,status,selected_color,created_at,vehicles(title)').eq('user_id',user.id).order('created_at',{ascending:false}).limit(5);
+        const {data:requests}=await db.from('availability_requests').select('id,status,selected_color,created_at,vehicles(title)').eq('user_id',user.id).eq('storefront_owner',STOREFRONT_OWNER_KEY).order('created_at',{ascending:false}).limit(5);
         customerStockRequests=requests||[];
       }
       const rebuild=initial||content.dataset.supportRole!==role;
@@ -3705,7 +3706,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
         }
       }
       if(seller){
-        const {data:stockRequests,error:stockError}=await db.from('availability_requests').select('id,user_id,customer_email,customer_name,selected_color,customer_note,status,created_at,vehicles(title)').order('created_at',{ascending:false}).limit(150);
+        const {data:stockRequests,error:stockError}=await db.from('availability_requests').select('id,user_id,customer_email,customer_name,selected_color,customer_note,status,created_at,vehicles(title)').eq('storefront_owner',user?.app_metadata?.owner_key||'owner1').order('created_at',{ascending:false}).limit(150);
         if(stockError)throw stockError;
         const customers=new Map();
         (stockRequests||[]).forEach(r=>{if(!customers.has(r.user_id))customers.set(r.user_id,{id:r.user_id,name:r.customer_name||('Customer '+r.user_id.slice(0,8)),email:r.customer_email||'',latest:r.created_at,unread:0});});
@@ -3754,7 +3755,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     if(!button)return;
     const requestId=button.dataset.attendRequest;
     button.disabled=true;button.textContent='Updating…';
-    const {data:requestRow,error:updateError}=await db.from('availability_requests').update({status:'contacted'}).eq('id',requestId).select('id,user_id,vehicles(title)').single();
+    const {data:requestRow,error:updateError}=await db.from('availability_requests').update({status:'contacted'}).eq('id',requestId).eq('storefront_owner',user?.app_metadata?.owner_key||'owner1').select('id,user_id,vehicles(title)').single();
     if(updateError){alert('Could not update this request: '+updateError.message);button.disabled=false;button.textContent='Mark as attended to';return;}
     // Update only the stock-request record. Do not create a customer chat message or open their conversation.
     await loadSupportMessages({initial:true});
@@ -3913,7 +3914,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
         if(!button)return;
         const requestId=button.dataset.attendRequest;
         button.disabled=true;button.textContent='Updating…';
-        const {data:requestRow,error:updateError}=await db.from('availability_requests').update({status:'contacted'}).eq('id',requestId).select('id,user_id,vehicles(title)').single();
+        const {data:requestRow,error:updateError}=await db.from('availability_requests').update({status:'contacted'}).eq('id',requestId).eq('storefront_owner',user?.app_metadata?.owner_key||'owner1').select('id,user_id,vehicles(title)').single();
         if(updateError){alert('Could not update this request: '+updateError.message);button.disabled=false;button.textContent='Mark as attended to';return;}
         // Keep the attended-to action in the service inbox; do not post it as a customer chat message.
         await refreshSupportUnreadCount();
