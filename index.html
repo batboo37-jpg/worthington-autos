@@ -3656,12 +3656,12 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     return (messages||[]).map(m=>{
       const fromService=m.sender_role==='seller';
       const serviceKey=seller?(getSellerOwnerKey()):STOREFRONT_OWNER_KEY;
-      const label=fromService?customerServiceLabel(serviceKey):(seller?(m.sender_name||'CUSTOMER'):(user?.user_metadata?.full_name||m.sender_name||'YOU'));
+      const label=fromService?(seller?customerServiceLabel(serviceKey):'WORTHINGTON AUTOS · CUSTOMER SERVICE'):(seller?(m.sender_name||'CUSTOMER'):(user?.user_metadata?.full_name||m.sender_name||'YOU'));
       const time=m.created_at?new Date(m.created_at).toLocaleString():'';
       const image=m.image_url?'<a class="support-image-link" href="'+esc(m.image_url)+'" target="_blank" rel="noopener"><img class="support-image" src="'+esc(m.image_url)+'" alt="Image attached to customer service message" loading="lazy"></a>':'';
       const body=m.message?'<p>'+esc(m.message)+'</p>':'';
       return '<article class="support-bubble '+(fromService?'from-service':'from-customer')+'"><div class="support-bubble-head"><strong>'+label+'</strong><time>'+esc(time)+'</time></div>'+body+image+'</article>';
-    }).join('')||'<article class="support-bubble from-service"><div class="support-bubble-head"><strong>'+customerServiceLabel(seller?(getSellerOwnerKey()):STOREFRONT_OWNER_KEY)+'</strong></div><p>'+(seller?'Choose a customer to view this storefront’s support conversation.':(STOREFRONT_OWNER_KEY==='raynord'?'Welcome to Raynord’s customer service. Please leave your question or enquiry here. Raynord will review your message and reply as soon as possible.':'Welcome to WORTHINGTON AUTOS Customer Service. Please leave your question or enquiry here. Our team will review your message and reply as soon as possible.'))+'</p></article>';
+    }).join('')||'<article class="support-bubble from-service"><div class="support-bubble-head"><strong>'+(seller?customerServiceLabel(getSellerOwnerKey()):'WORTHINGTON AUTOS · CUSTOMER SERVICE')+'</strong></div><p>'+(seller?'Choose a customer to view this storefront’s support conversation.':'Welcome to WORTHINGTON AUTOS Customer Service. Please leave your question or enquiry here. Our team will review your message and reply as soon as possible.')+'</p></article>';
   }
   function supportScrollToNewest(el){
     if(!el)return;
@@ -3932,8 +3932,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
         <article class="seller-order" data-order="${esc(o.id)}">
           <h3>Order #${esc(o.id.slice(0,8).toUpperCase())}</h3>
           <p class="muted"><strong>Customer:</strong> ${esc(o.customer_name || "Customer")} · ${esc(o.customer_email || "Email unavailable")}</p>
-          <p class="muted"><strong>Storefront:</strong> ${esc(storefrontOwnerLabel(o.storefront_owner || 'owner1'))}</p>
-          <p class="muted"><strong>Phone:</strong> ${esc(o.phone || "Not provided")}</p>
+            <p class="muted"><strong>Phone:</strong> ${esc(o.phone || "Not provided")}</p>
           ${orderItemsMarkup(o.items)}
           <p class="muted"><strong>Order date:</strong> ${o.created_at ? new Date(o.created_at).toLocaleString() : "Not recorded"}</p>
           <p class="muted"><strong>Estimated delivery:</strong> ${o.delivery_working_days ? `${esc(o.delivery_working_days)} working days · ${o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Date pending"}` : (o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Not selected")}</p>
