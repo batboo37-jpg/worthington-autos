@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1357,6 +1357,22 @@ body.site-page-view main > #marketplaceHome{display:none!important}
 .brand-jump strong{display:block;font-size:15px}.brand-jump p{margin:3px 0 0;color:var(--muted);font-size:12px}
 #brandJumpSelect{min-width:190px;max-width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:700}
 @media(max-width:600px){.brand-jump{align-items:stretch;flex-direction:column;gap:10px}#brandJumpSelect{width:100%;min-width:0}}
+
+/* Low-glare dark showroom theme and Raynord-only order labels. */
+html[data-theme="dark"] body { background:#0a111d; color:#dce5f0; }
+html[data-theme="dark"] .topbar { background:rgba(8,16,29,.97); }
+html[data-theme="dark"] .trust-strip { background:#172438; border-color:#34445a; }
+html[data-theme="dark"] .category { background:#172438; border-color:#34445a; color:#dce5f0; }
+html[data-theme="dark"] .product { background:#172438; border-color:#34445a; box-shadow:0 8px 24px rgba(0,0,0,.22); }
+html[data-theme="dark"] .product-photo { background:#101c2c; }
+html[data-theme="dark"] .product-info, html[data-theme="dark"] .product-actions { background:#172438; }
+html[data-theme="dark"] .product h3, html[data-theme="dark"] .category strong { color:#e5edf7; }
+html[data-theme="dark"] .seller-order { background:#172438 !important; color:#dce5f0; border-color:#3a4b63 !important; border-left-color:#d8ad62 !important; box-shadow:0 8px 24px rgba(0,0,0,.22); }
+html[data-theme="dark"] .seller-order h3 { color:#f0d28e; }
+html[data-theme="dark"] .seller-order p, html[data-theme="dark"] .seller-order label { color:#aebdd0; }
+html[data-theme="dark"] .seller-order select { background:#0d1929; color:#e5edf7; border-color:#40536b; }
+.raynord-storefront-tag, .raynord-order-store { display:inline-block; margin:8px 0; padding:7px 11px; border:1px solid #c7a45b; border-radius:9px; background:#2b2519; color:#f2d58e; font-size:13px; }
+html[data-theme="light"] .raynord-storefront-tag, html[data-theme="light"] .raynord-order-store { background:#fff8e8; color:#725315; }
 </style>
 
 <style id="worthington-motion-effects">
@@ -2039,7 +2055,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     try { localStorage.setItem('worthingtonAutosTheme', selected); } catch (_) {}
   }
   // Always start every fresh visit in light mode.
-  applyTheme('light');
+  applyTheme('dark');
   themeToggle?.addEventListener('click', () => {
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   });
@@ -3988,9 +4004,11 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     panel.innerHTML = `
       <h2>Order management</h2>
       <p class="muted">${ownerKey === 'owner1' ? 'Showing orders from both your storefront and Raynord’s storefront.' : 'Showing only orders placed through the Raynord storefront link.'} Update delivery status here; changes appear for the customer.</p>
+      ${ownerKey === 'raynord' ? '<p class="raynord-storefront-tag"><strong>Storefront:</strong> RAYNORD · Orders from Raynord’s link only</p>' : ''}
       ${(data || []).map(o => `
         <article class="seller-order" data-order="${esc(o.id)}">
           <h3>Order #${esc(o.id.slice(0,8).toUpperCase())}</h3>
+           ${ownerKey === 'raynord' ? '<p class="raynord-order-store"><strong>Storefront:</strong> RAYNORD</p>' : ''}
           <p class="muted"><strong>Customer:</strong> ${esc(o.customer_name || "Customer")} · ${esc(o.customer_email || "Email unavailable")}</p>
             <p class="muted"><strong>Phone:</strong> ${esc(o.phone || "Not provided")}</p>
           ${orderItemsMarkup(o.items)}
