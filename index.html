@@ -3953,6 +3953,9 @@ html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; 
   });
 
   $('markPaidBtn').addEventListener('click', () => {
+    // Keep items in the saved cart until the customer explicitly confirms payment.
+    cart = [];
+    updateCartCount();
     close('checkoutBackdrop', true);
     showSitePage('trackOrders', { smoothOrders: true });
   });
@@ -4005,8 +4008,8 @@ html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; 
     try {
       const { error } = await db.from('orders').insert(payload);
       if (error) throw error;
-      cart = [];
-      updateCartCount();
+      // Do not clear the cart here. The customer may still need to complete payment.
+      // The cart is cleared only when they click "I have paid".
       showPayConfirmStep(coin, deposit, cur);
     } catch (err) {
       $('orderMessage').textContent = err.message || 'Could not submit order.';
