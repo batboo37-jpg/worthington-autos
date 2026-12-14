@@ -3928,7 +3928,7 @@ html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; 
     $('walletCoinLabel').textContent = coin + ' wallet address';
     $('walletAddressText').textContent = address;
     $('payAmountBox').textContent = 'Deposit to pay: ' + fmt(deposit, currency);
-    $('payConfirmIntro').innerHTML = `Order submitted — status is <strong>Pending Approval</strong>. Pay the <strong>${fmt(deposit, currency)}</strong> deposit.`;
+    $('payConfirmIntro').innerHTML = `Your order will be submitted after you click <strong>“I have paid”</strong>. Pay the <strong>${fmt(deposit, currency)}</strong> deposit first.`;
     $('qrCodeBox').innerHTML = `<img src="${generateQR(address)}" alt="${coin} QR" width="200" height="200">`;
     $('deliveryStep').classList.add('hidden');
     $('paymentStep').classList.add('hidden');
@@ -3952,12 +3952,33 @@ html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; 
     $('orderMessage').className = 'message show ok';
   });
 
-  $('markPaidBtn').addEventListener('click', () => {
-    // Keep items in the saved cart until the customer explicitly confirms payment.
-    cart = [];
-    updateCartCount();
-    close('checkoutBackdrop', true);
-    showSitePage('trackOrders', { smoothOrders: true });
+  $('markPaidBtn').addEventListener('click', async () => {
+    const button = $('markPaidBtn');
+    let pending;
+    try { pending = JSON.parse(localStorage.getItem('worthingtonAutosPendingOrder:' + STOREFRONT_OWNER_KEY) || 'null'); }
+    catch (_) { pending = null; }
+    if (!pending?.payload) {
+      $('orderMessage').textContent = 'Your pending order details were not found. Please return to your cart and place the order again.';
+      $('orderMessage').className = 'message show error';
+      return;
+    }
+    button.disabled = true;
+    button.textContent = 'Submitting order…';
+    try {
+      const { error } = await db.from('orders').insert(pending.payload);
+      if (error) throw error;
+      localStorage.removeItem('worthingtonAutosPendingOrder:' + STOREFRONT_OWNER_KEY);
+      cart = [];
+      updateCartCount();
+      close('checkoutBackdrop', true);
+      showSitePage('trackOrders', { smoothOrders: true });
+    } catch (err) {
+      $('orderMessage').textContent = err.message || 'Could not submit your order. Your cart has been kept.';
+      $('orderMessage').className = 'message show error';
+    } finally {
+      button.disabled = false;
+      button.textContent = 'I have paid';
+    }
   });
 
   $('orderForm').addEventListener('submit', async e => {
@@ -4006,13 +4027,17 @@ html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; 
     };
 
     try {
-      const { error } = await db.from('orders').insert(payload);
-      if (error) throw error;
-      // Do not clear the cart here. The customer may still need to complete payment.
-      // The cart is cleared only when they click "I have paid".
+      // Save the order details locally for the payment step. Nothing is sent to
+      // the orders table or shown in My Orders until the customer clicks "I have paid".
+      localStorage.setItem('worthingtonAutosPendingOrder:' + STOREFRONT_OWNER_KEY, JSON.stringify({
+        payload,
+        coin,
+        deposit,
+        currency: cur
+      }));
       showPayConfirmStep(coin, deposit, cur);
     } catch (err) {
-      $('orderMessage').textContent = err.message || 'Could not submit order.';
+      $('orderMessage').textContent = err.message || 'Could not prepare the payment step.';
       $('orderMessage').className = 'message show error';
     } finally {
       btn.disabled = false;
