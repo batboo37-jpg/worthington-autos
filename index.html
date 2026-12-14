@@ -3960,10 +3960,6 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       return;
     }
     const status = card.querySelector('[data-status]').value;
-    const { error } = await db.from('orders').update({
-      status,
-      status_updated_at: new Date().toISOString()
-    });
     let updateQuery = db.from('orders').update({
       status,
       status_updated_at: new Date().toISOString()
