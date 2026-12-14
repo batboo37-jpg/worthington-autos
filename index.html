@@ -4601,3 +4601,42 @@ html[data-theme="light"] .toolbar{background:rgba(232,242,251,.9);border:1px sol
 </script>
 </body>
 </html>
+
+
+/* Keep the black premium treatment on the hero text block only. */
+.intro-cover {
+  padding:0 !important;
+  margin:0 0 34px !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  overflow:visible !important;
+}
+.intro-cover::before,
+.intro-cover::after { display:none !important; }
+.intro-cover .hero {
+  background:#050505 !important;
+  border:1px solid rgba(218,177,88,.48) !important;
+  border-radius:24px !important;
+  box-shadow:0 16px 38px rgba(0,0,0,.24), inset 0 0 0 1px rgba(255,255,255,.035) !important;
+  color:#fff !important;
+}
+.intro-cover .hero .eyebrow { color:#e4bd70 !important; }
+.intro-cover .hero h1 { color:#fff !important; -webkit-text-fill-color:#fff !important; }
+.intro-cover .hero p { color:#d5dbe5 !important; }
+.intro-cover .section-head h2 { color:inherit !important; }
+.intro-cover .section-head p { color:inherit !important; }
+@media(max-width:700px) {
+  .intro-cover { padding:0 !important; }
+  .intro-cover .hero { border-radius:20px !important; }
+}
+
+/* Raise the floating cart button. */
+#cartBtn.nav-btn {
+  top:30% !important;
+  transform:translateY(-50%);
+}
+#cartBtn.nav-btn:hover {
+  transform:translateY(calc(-50% - 1px));
+}
