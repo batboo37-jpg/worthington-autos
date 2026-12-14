@@ -1639,6 +1639,23 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   <section id="sellerPanel" class="seller-panel hidden">
     <h2>Owner / seller dashboard</h2>
     <p>Upload real photos from your phone. Publish new vehicles or edit and manage your existing listings.</p>
+    <div id="storefrontLinksPanel" class="seller-panel hidden" style="margin:16px 0;padding:18px">
+      <h3 style="margin:0 0 8px">Your storefront links</h3>
+      <p class="muted" style="margin:0 0 10px">Both links show the same product catalogue. Orders record the storefront link used.</p>
+      <p><strong>Owner 1:</strong> <a id="owner1StorefrontLink" href="#" target="_blank" rel="noopener">Open Owner 1 storefront</a></p>
+      <p><strong>Raynord:</strong> <a id="raynordStorefrontLink" href="#" target="_blank" rel="noopener">Open Raynord storefront</a></p>
+    </div>
+    <div id="ownerManagementPanel" class="seller-panel hidden" style="margin:16px 0;padding:18px">
+      <h3 style="margin:0 0 8px">Owner management · Owner 1</h3>
+      <p class="muted">Only Owner 1 can activate or remove the second owner's access. This does not change payment settings.</p>
+      <div class="field"><label for="secondaryOwnerEmail">Raynord login email</label><input id="secondaryOwnerEmail" type="email" value="reynoldtatoo@gmail.com" autocomplete="off"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" id="grantSecondaryOwner" type="button">Activate / invite Raynord</button>
+        <button class="btn outline" id="revokeSecondaryOwner" type="button">Remove Raynord access</button>
+      </div>
+      <div id="ownerManagementStatus" class="status" role="status"></div>
+    </div>
+    <div id="ownerOrderNotice" class="message hidden" role="status" style="margin:12px 0"></div>
     
     <form id="sellerForm" class="form-grid">
       <div><label>Listing title *</label><input id="pTitle" required maxlength="120" placeholder="2022 Toyota Camry"></div>
@@ -1973,6 +1990,65 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
 
   let products = [], productReviews = [], cart = [], user = null, authMode = 'login', category = 'All', search = '', brandFilter = '', editingId = null, lastSignupEmail = '', sellerInventoryType = 'All';
   let homepageProductOrder = new Map();
+  let ownerOrderChannel = null;
+  const STOREFRONT_OWNER_KEY = new URLSearchParams(location.search).get('store') === 'raynord' ? 'raynord' : 'owner1';
+  const isMarketplaceOwner = () => user?.app_metadata?.role === 'seller' && ['primary','secondary'].includes(user?.app_metadata?.owner_level);
+  const isPrimaryOwner = () => isMarketplaceOwner() && user?.app_metadata?.owner_level === 'primary' && user?.app_metadata?.owner_key === 'owner1';
+  const storefrontOwnerLabel = key => key === 'raynord' ? 'Raynord' : 'Owner 1';
+  function storefrontLink(key) {
+    const url = new URL(location.href);
+    url.searchParams.set('store', key);
+    url.searchParams.delete('view');
+    return url.toString();
+  }
+  function renderOwnerControls() {
+    const owner = isMarketplaceOwner();
+    const links = $('storefrontLinksPanel'), manager = $('ownerManagementPanel');
+    if (links) links.classList.toggle('hidden', !owner);
+    if (manager) manager.classList.toggle('hidden', !isPrimaryOwner());
+    const first = $('owner1StorefrontLink'), second = $('raynordStorefrontLink');
+    if (first) first.href = storefrontLink('owner1');
+    if (second) second.href = storefrontLink('raynord');
+  }
+  function stopOwnerOrderNotifications() {
+    if (ownerOrderChannel) { db.removeChannel(ownerOrderChannel); ownerOrderChannel = null; }
+  }
+  function startOwnerOrderNotifications() {
+    if (!isMarketplaceOwner() || ownerOrderChannel) return;
+    ownerOrderChannel = db.channel('worthington-owner-orders-' + user.id)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, payload => {
+        const order = payload.new || {};
+        if ((order.storefront_owner || 'owner1') !== user?.app_metadata?.owner_key) return;
+        const notice = $('ownerOrderNotice');
+        if (notice) {
+          notice.className = 'message show ok';
+          notice.textContent = 'New order received through your ' + storefrontOwnerLabel(order.storefront_owner) + ' storefront link · Order #' + String(order.id || '').slice(0,8).toUpperCase() + '.';
+        }
+      }).subscribe();
+  }
+  async function manageSecondaryOwner(action) {
+    if (!isPrimaryOwner()) return;
+    const email = $('secondaryOwnerEmail')?.value.trim(), status = $('ownerManagementStatus');
+    const grant = $('grantSecondaryOwner'), revoke = $('revokeSecondaryOwner');
+    if (!email) { if (status) { status.textContent = 'Enter Raynord’s email address.'; status.className = 'status error'; } return; }
+    if (grant) grant.disabled = true;
+    if (revoke) revoke.disabled = true;
+    if (status) { status.textContent = 'Updating owner access…'; status.className = 'status'; }
+    try {
+      const { data, error } = await db.functions.invoke('manage-marketplace-owner', { body: { action, email } });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      if (status) { status.textContent = data?.message || 'Owner access updated.'; status.className = 'status ok'; }
+      await db.auth.refreshSession();
+    } catch (err) {
+      if (status) { status.textContent = err.message || 'Could not update owner access.'; status.className = 'status error'; }
+    } finally {
+      if (grant) grant.disabled = false;
+      if (revoke) revoke.disabled = false;
+    }
+  }
+  $('grantSecondaryOwner')?.addEventListener('click', () => manageSecondaryOwner('grant'));
+  $('revokeSecondaryOwner')?.addEventListener('click', () => manageSecondaryOwner('revoke'));
   let activeSupportCustomerId = null;
   let mainFile = null;          // File object for main photo
   let galleryFiles = [];        // Array of File objects
@@ -3025,11 +3101,13 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     $('sideAvailabilityRequests').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     refreshSupportUnreadCount();
     if (cart.length) showCheckout();
+    renderOwnerControls();
     if (user?.app_metadata?.role === 'seller') {
       const oldOrdersPanel = $('sellerOrders');
       if (oldOrdersPanel) oldOrdersPanel.remove();
+      startOwnerOrderNotifications();
       loadProducts();
-    } else { $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
+    } else { stopOwnerOrderNotifications(); $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
   }
 
   // ===== CHECKOUT + PAYMENT (same logic) =====
@@ -3146,6 +3224,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       delivery_address: $('orderAddress').value.trim(),
       delivery_country: $('orderCountry').value.trim(),
       delivery_working_days: Number($('deliveryDays').value),
+      storefront_owner: STOREFRONT_OWNER_KEY,
       estimated_delivery: calculateWorkingDayDate(Number($('deliveryDays').value)),
       payment_terms: 'Preferred method: ' + coin + '; 10% deposit via QR/wallet or terminal',
       status: 'pending_deposit'
@@ -3751,6 +3830,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       ${(data || []).map(o => `
         <article class="seller-order" data-order="${esc(o.id)}">
           <h3>Order #${esc(o.id.slice(0,8).toUpperCase())}</h3>
+          <p class="muted"><strong>Storefront link:</strong> ${esc(storefrontOwnerLabel(o.storefront_owner || 'owner1'))}</p>
           <p class="muted"><strong>Customer:</strong> ${esc(o.customer_name || "Customer")} · ${esc(o.customer_email || "Email unavailable")}</p>
           <p class="muted"><strong>Phone:</strong> ${esc(o.phone || "Not provided")}</p>
           ${orderItemsMarkup(o.items)}
@@ -3848,6 +3928,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     target.innerHTML = (data || []).map(o => `
       <article class="order-card">
         <h3>Order #${esc(o.id.slice(0,8).toUpperCase())}</h3>
+        <p class="muted"><strong>Storefront:</strong> ${esc(storefrontOwnerLabel(o.storefront_owner || 'owner1'))}</p>
         ${orderItemsMarkup(o.items)}
         <p class="muted"><strong>Order date:</strong> ${o.created_at ? new Date(o.created_at).toLocaleString() : "Not recorded"}</p>
         <p class="muted"><strong>Estimated delivery:</strong> ${o.delivery_working_days ? `${esc(o.delivery_working_days)} working days · ${o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Date pending"}` : (o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Not selected")}</p>
@@ -3923,13 +4004,15 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideSellerOrders').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideAvailabilityRequests').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
+    renderOwnerControls();
     refreshSupportUnreadCount();
     if (user?.app_metadata?.role === 'seller') {
+      startOwnerOrderNotifications();
       const oldOrdersPanel = $('sellerOrders');
       if (oldOrdersPanel) oldOrdersPanel.remove();
       loadProducts();
-    } else if (user) { $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
-    else $('trackOrders').classList.add('hidden');
+    } else if (user) { stopOwnerOrderNotifications(); $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
+    else { stopOwnerOrderNotifications(); $('trackOrders').classList.add('hidden'); renderOwnerControls(); }
   });
 
   db.auth.getSession().then(({ data, error }) => {
@@ -3945,8 +4028,10 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideSellerOrders').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideAvailabilityRequests').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
+    renderOwnerControls();
     refreshSupportUnreadCount();
     if (user?.app_metadata?.role === 'seller') {
+      startOwnerOrderNotifications();
       const oldOrdersPanel = $('sellerOrders');
       if (oldOrdersPanel) oldOrdersPanel.remove();
       loadProducts();
