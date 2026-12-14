@@ -1518,6 +1518,53 @@ html[data-theme="light"] .categories .category small {
   -webkit-text-fill-color:#34465d !important;
 }
 
+
+/* Premium black envelope around the hero and category areas only */
+.intro-cover {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding:clamp(18px,3vw,32px);
+  margin:0 0 34px;
+  border-radius:30px;
+  background:
+    radial-gradient(ellipse at 8% 8%, rgba(218,177,88,.19), transparent 32%),
+    radial-gradient(ellipse at 92% 88%, rgba(45,103,157,.24), transparent 35%),
+    linear-gradient(135deg,#05080d 0%,#0b111b 52%,#111a27 100%);
+  border:1px solid rgba(218,177,88,.48);
+  box-shadow:0 20px 55px rgba(0,0,0,.24), inset 0 0 0 1px rgba(255,255,255,.035);
+}
+.intro-cover:before,
+.intro-cover:after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  z-index:-1;
+  border:1px solid rgba(218,177,88,.22);
+  border-radius:24px;
+}
+.intro-cover:before { inset:9px; }
+.intro-cover:after {
+  width:190px;height:190px;right:-75px;top:-85px;
+  border-color:rgba(218,177,88,.30);
+  box-shadow:0 0 0 12px rgba(218,177,88,.035),0 0 0 26px rgba(218,177,88,.025);
+}
+.intro-cover .hero {
+  background:
+    radial-gradient(ellipse at 88% 12%,rgba(218,177,88,.22),transparent 42%),
+    linear-gradient(125deg,#080d15 0%,#101a29 60%,#14243a 100%) !important;
+  border:1px solid rgba(218,177,88,.30);
+  box-shadow:0 12px 32px rgba(0,0,0,.28);
+}
+.intro-cover .section-head { margin:30px 0 18px; }
+.intro-cover .section-head h2 { color:#fff !important; }
+.intro-cover .section-head p { color:#cbd5e1 !important; }
+.intro-cover .categories { position:relative; }
+@media(max-width:700px) {
+  .intro-cover { padding:14px; border-radius:23px; margin-bottom:26px; }
+  .intro-cover:before { inset:6px; border-radius:18px; }
+}
+
 </style>
 
 <style id="worthington-motion-effects">
@@ -1928,6 +1975,7 @@ html[data-theme="light"] .toolbar{background:rgba(232,242,251,.9);border:1px sol
 
 <main id="home">
   <div id="marketplaceHome">
+  <div class="intro-cover">
   <section class="hero">
     <div>
       <div class="eyebrow">THE WORTHINGTON COLLECTION · GLOBAL VEHICLE MARKETPLACE</div>
@@ -1952,6 +2000,7 @@ html[data-theme="light"] .toolbar{background:rgba(232,242,251,.9);border:1px sol
     <button class="category" data-category="Motorcycles"><span class="emoji">🏍️</span><strong>Motorcycles</strong><small>Bikes and scooters</small></button>
     <button class="category" data-category="Trucks"><span class="emoji">🚚</span><strong>Trucks</strong><small>Heavy-duty transport</small></button>
   </section>
+  </div>
 
   <section class="brand-jump" aria-label="Browse cars by brand">
     <div><strong>Browse cars by brand</strong><p>Select a manufacturer to jump straight to its available cars.</p></div>
