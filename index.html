@@ -1,9 +1,20 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1726">
+<script>
+  (function(){
+    try {
+      const saved = localStorage.getItem('worthingtonAutosTheme');
+      const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : (systemDark ? 'dark' : 'light');
+    } catch (_) {
+      document.documentElement.dataset.theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+  })();
+</script>
 <title>WORTHINGTON AUTOS | Global Vehicle Marketplace</title>
 <meta name="description" content="Explore cars, motorcycles and trucks at WORTHINGTON AUTOS.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
@@ -1728,6 +1739,27 @@ html[data-theme="dark"] .section-head{
 html[data-theme="dark"] .toolbar{
   background:rgba(36,55,77,.72);border:1px solid #40536b;border-radius:12px;padding:10px 12px;
 }
+
+/* Bright companion palette: the same blue, red, yellow and gold rotation in light mode. */
+html[data-theme="light"] .hero{background:linear-gradient(125deg,#e5f1ff,#f8fbff 62%,#fff3d6)!important;border:1px solid #9fc5eb!important}
+html[data-theme="light"] .categories .category:nth-child(4n+1){background:linear-gradient(145deg,#e4f1ff,#cfe5fb)!important;border-color:#78addb!important}
+html[data-theme="light"] .categories .category:nth-child(4n+2){background:linear-gradient(145deg,#fff0ef,#fbd9d9)!important;border-color:#e7a0a0!important}
+html[data-theme="light"] .categories .category:nth-child(4n+3){background:linear-gradient(145deg,#fff9dc,#ffefad)!important;border-color:#e7c85d!important}
+html[data-theme="light"] .categories .category:nth-child(4n+4){background:linear-gradient(145deg,#fff1d9,#f5ddb0)!important;border-color:#d8ad62!important}
+html[data-theme="light"] .brand-jump{background:linear-gradient(120deg,#e1effb,#f5f9ff)!important;border-color:#9fc5eb!important}
+html[data-theme="light"] .seller-panel{background:linear-gradient(145deg,#f0f6fc,#fff8e9)!important;border-color:#c6d5e5!important}
+html[data-theme="light"] #how-it-works{background:linear-gradient(135deg,#e5f1ff,#f7fbff)!important;border-color:#9fc5eb!important}
+html[data-theme="light"] #about{background:linear-gradient(135deg,#fff5df,#fffaf0)!important;border-color:#dfc17b!important}
+html[data-theme="light"] #contact{background:linear-gradient(135deg,#fff0ef,#fff8f7)!important;border-color:#e7aaaa!important}
+html[data-theme="light"] #accountPanel{background:linear-gradient(135deg,#eaf3fc,#f8fbff)!important;border-color:#a9c7e2!important}
+html[data-theme="light"] #trackOrders{background:linear-gradient(135deg,#fff8df,#fffdf3)!important;border-color:#e5c96f!important}
+html[data-theme="light"] .notice{background:linear-gradient(110deg,#fff5d9,#fffdf5)!important;border-color:#dfbd63!important}
+html[data-theme="light"] #productGrid>.product-row:nth-child(4n+1){background:#edf6ff!important;border-color:#b4d2ec!important}
+html[data-theme="light"] #productGrid>.product-row:nth-child(4n+2){background:#fff1f0!important;border-color:#ecc2c2!important}
+html[data-theme="light"] #productGrid>.product-row:nth-child(4n+3){background:#fffbe7!important;border-color:#eadb9a!important}
+html[data-theme="light"] #productGrid>.product-row:nth-child(4n+4){background:#fff5e6!important;border-color:#e8cf9e!important}
+html[data-theme="light"] .section-head{border-left:4px solid #d8ad62;padding-left:12px}
+html[data-theme="light"] .toolbar{background:rgba(232,242,251,.9);border:1px solid #c8d9e8;border-radius:12px;padding:10px 12px}
 </style>
 
 
@@ -2176,8 +2208,14 @@ html[data-theme="dark"] .toolbar{
     }
     try { localStorage.setItem('worthingtonAutosTheme', selected); } catch (_) {}
   }
-  // Always start every fresh visit in light mode.
-  applyTheme('dark');
+  // Respect an explicitly selected theme; otherwise follow the device appearance.
+  let hasSavedTheme = false;
+  try { hasSavedTheme = ['light','dark'].includes(localStorage.getItem('worthingtonAutosTheme')); } catch (_) {}
+  const systemTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  applyTheme(hasSavedTheme ? localStorage.getItem('worthingtonAutosTheme') : (systemTheme?.matches ? 'dark' : 'light'));
+  if (systemTheme && !hasSavedTheme) {
+    systemTheme.addEventListener?.('change', event => applyTheme(event.matches ? 'dark' : 'light'));
+  }
   themeToggle?.addEventListener('click', () => {
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   });
