@@ -3103,7 +3103,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   });
 
   $('markPaidBtn').addEventListener('click', () => {
-    close('checkoutBackdrop');
+    close('checkoutBackdrop', true);
     showSitePage('trackOrders', { smoothOrders: true });
   });
 
