@@ -3139,6 +3139,8 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     try {
       const { error } = await db.from('orders').insert(payload);
       if (error) throw error;
+      cart = [];
+      updateCartCount();
       showPayConfirmStep(coin, deposit, cur);
     } catch (err) {
       $('orderMessage').textContent = err.message || 'Could not submit order.';
