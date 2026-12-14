@@ -6,13 +6,8 @@
 <meta name="theme-color" content="#0b1726">
 <script>
   (function(){
-    try {
-      const saved = localStorage.getItem('worthingtonAutosTheme');
-      const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : (systemDark ? 'dark' : 'light');
-    } catch (_) {
-      document.documentElement.dataset.theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
+    const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = systemDark ? 'dark' : 'light';
   })();
 </script>
 <title>WORTHINGTON AUTOS | Global Vehicle Marketplace</title>
@@ -2398,14 +2393,11 @@ html[data-theme="light"] .toolbar{background:rgba(232,242,251,.9);border:1px sol
       themeToggle.setAttribute('aria-label', selected === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
       themeToggle.setAttribute('aria-pressed', String(selected === 'dark'));
     }
-    try { localStorage.setItem('worthingtonAutosTheme', selected); } catch (_) {}
   }
-  // Respect an explicitly selected theme; otherwise follow the device appearance.
-  let hasSavedTheme = false;
-  try { hasSavedTheme = ['light','dark'].includes(localStorage.getItem('worthingtonAutosTheme')); } catch (_) {}
+  // Start with the device appearance (light by default); follow later device changes.
   const systemTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-  applyTheme(hasSavedTheme ? localStorage.getItem('worthingtonAutosTheme') : (systemTheme?.matches ? 'dark' : 'light'));
-  if (systemTheme && !hasSavedTheme) {
+  applyTheme(systemTheme?.matches ? 'dark' : 'light');
+  if (systemTheme) {
     systemTheme.addEventListener?.('change', event => applyTheme(event.matches ? 'dark' : 'light'));
   }
   themeToggle?.addEventListener('click', () => {
