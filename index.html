@@ -3832,7 +3832,9 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     if(!button)return;
     const requestId=button.dataset.attendRequest;
     button.disabled=true;button.textContent='Updating…';
-    const {data:requestRow,error:updateError}=await db.from('availability_requests').update({status:'contacted'}).eq('id',requestId).eq('storefront_owner',getSellerOwnerKey()).select('id,user_id,vehicles(title)').single();
+    let scopedRequestUpdate = db.from('availability_requests').update({status:'contacted'}).eq('id',requestId);
+    if (getSellerOwnerKey() !== 'owner1') scopedRequestUpdate = scopedRequestUpdate.eq('storefront_owner',getSellerOwnerKey());
+    const {data:requestRow,error:updateError}=await scopedRequestUpdate.select('id,user_id,vehicles(title)').single();
     if(updateError){alert('Could not update this request: '+updateError.message);button.disabled=false;button.textContent='Mark as attended to';return;}
     // Update only the stock-request record. Do not create a customer chat message or open their conversation.
     await loadSupportMessages({initial:true});
@@ -3912,11 +3914,13 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       panel.innerHTML = '<h2>Order management</h2><p class="muted">Your owner access could not be verified. Please sign out and sign back in with your owner account.</p>';
       return;
     }
-    const { data, error } = await db.from('orders')
-      .select('*')
-      .eq('storefront_owner', ownerKey)
+    let ordersQuery = db.from('orders').select('*');
+    // Owner 1 is the primary administrator and sees both storefronts.
+    // Raynord remains restricted to orders from the Raynord storefront.
+    if (ownerKey !== 'owner1') ordersQuery = ordersQuery.eq('storefront_owner', ownerKey);
+    const { data, error } = await ordersQuery
       .order('created_at', { ascending: false })
-      .limit(50);
+      .limit(100);
     if (error) {
       panel.innerHTML = '<h2>Order management</h2><p class="muted">Orders could not be loaded: ' + esc(error.message) + '</p>';
       return;
@@ -3958,7 +3962,13 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     const { error } = await db.from('orders').update({
       status,
       status_updated_at: new Date().toISOString()
-    }).eq('id', card.dataset.order).eq('storefront_owner', ownerKey);
+    });
+    let updateQuery = db.from('orders').update({
+      status,
+      status_updated_at: new Date().toISOString()
+    }).eq('id', card.dataset.order);
+    if (ownerKey !== 'owner1') updateQuery = updateQuery.eq('storefront_owner', ownerKey);
+    const { error } = await updateQuery;
     card.querySelector('[data-save-status]').textContent = error ? 'Could not update: ' + error.message : 'Updated';
     if (!error) loadSellerOrders();
   });
@@ -3973,9 +3983,12 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     }
     panel.style.display = 'block';
     panel.innerHTML = '<h2>Customer stock requests</h2><p class="muted">Loading requests…</p>';
-    const { data, error } = await db.from('availability_requests')
-      .select('id,vehicle_id,user_id,customer_email,customer_name,selected_color,customer_note,status,created_at,vehicles(title,category,make,model)')
-      .order('created_at', { ascending: false }).limit(100);
+    let requestsQuery = db.from('availability_requests')
+      .select('id,vehicle_id,user_id,customer_email,customer_name,selected_color,customer_note,status,created_at,storefront_owner,vehicles(title,category,make,model)');
+    // Owner 1 sees all requests; Raynord sees only requests from his storefront.
+    if (getSellerOwnerKey() !== 'owner1') requestsQuery = requestsQuery.eq('storefront_owner', getSellerOwnerKey());
+    const { data, error } = await requestsQuery
+      .order('created_at', { ascending: false }).limit(150);
     if (error) {
       panel.innerHTML = '<h2>Customer stock requests</h2><p class="status error">Could not load requests. Please refresh and try again.</p>';
       panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -4008,7 +4021,9 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
         if(!button)return;
         const requestId=button.dataset.attendRequest;
         button.disabled=true;button.textContent='Updating…';
-        const {data:requestRow,error:updateError}=await db.from('availability_requests').update({status:'contacted'}).eq('id',requestId).eq('storefront_owner',getSellerOwnerKey()).select('id,user_id,vehicles(title)').single();
+        let scopedRequestUpdate = db.from('availability_requests').update({status:'contacted'}).eq('id',requestId);
+        if (getSellerOwnerKey() !== 'owner1') scopedRequestUpdate = scopedRequestUpdate.eq('storefront_owner',getSellerOwnerKey());
+        const {data:requestRow,error:updateError}=await scopedRequestUpdate.select('id,user_id,vehicles(title)').single();
         if(updateError){alert('Could not update this request: '+updateError.message);button.disabled=false;button.textContent='Mark as attended to';return;}
         // Keep the attended-to action in the service inbox; do not post it as a customer chat message.
         await refreshSupportUnreadCount();
