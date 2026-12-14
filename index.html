@@ -3826,8 +3826,6 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
   }
 
   async function loadSellerOrders() {
-    const { data } = await db.from('orders')
-      .select('*').order('created_at', { ascending: false }).limit(50);
     let panel = $('sellerOrders');
     if (!panel) {
       panel = document.createElement('div');
@@ -3835,13 +3833,26 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
       panel.className = 'seller-panel';
       $('sellerPanel').after(panel);
     }
+    const ownerKey = getSellerOwnerKey();
+    if (!ownerKey) {
+      panel.innerHTML = '<h2>Order management</h2><p class="muted">Your owner access could not be verified. Please sign out and sign back in with your owner account.</p>';
+      return;
+    }
+    const { data, error } = await db.from('orders')
+      .select('*')
+      .eq('storefront_owner', ownerKey)
+      .order('created_at', { ascending: false })
+      .limit(50);
+    if (error) {
+      panel.innerHTML = '<h2>Order management</h2><p class="muted">Orders could not be loaded: ' + esc(error.message) + '</p>';
+      return;
+    }
     panel.innerHTML = `
       <h2>Order management</h2>
-      <p class="muted">Update order status here. Changes appear for the customer.</p>
+      <p class="muted">Showing only orders placed through your ${esc(storefrontOwnerLabel(ownerKey))} storefront link. Update order status here; changes appear for the customer.</p>
       ${(data || []).map(o => `
         <article class="seller-order" data-order="${esc(o.id)}">
           <h3>Order #${esc(o.id.slice(0,8).toUpperCase())}</h3>
-          <p class="muted"><strong>Storefront link:</strong> ${esc(storefrontOwnerLabel(o.storefront_owner || 'owner1'))}</p>
           <p class="muted"><strong>Customer:</strong> ${esc(o.customer_name || "Customer")} · ${esc(o.customer_email || "Email unavailable")}</p>
           <p class="muted"><strong>Phone:</strong> ${esc(o.phone || "Not provided")}</p>
           ${orderItemsMarkup(o.items)}
@@ -3857,19 +3868,24 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
           </label>
           <button class="btn primary" data-save-order>Save update</button>
           <span class="muted" data-save-status></span>
-        </article>`).join('') || '<p class="muted">No orders yet.</p>'}`;
+        </article>`).join('') || '<p class="muted">No orders yet through this storefront link.</p>'}`;
   }
 
   document.addEventListener('click', async e => {
     const btn = e.target.closest('[data-save-order]');
     if (!btn) return;
     const card = btn.closest('[data-order]');
+    const ownerKey = getSellerOwnerKey();
+    if (!ownerKey) {
+      card.querySelector('[data-save-status]').textContent = 'Owner access could not be verified. Sign in again.';
+      return;
+    }
     const status = card.querySelector('[data-status]').value;
     const { error } = await db.from('orders').update({
       status,
       status_updated_at: new Date().toISOString()
-    }).eq('id', card.dataset.order);
-    card.querySelector('[data-save-status]').textContent = error ? 'Error' : 'Updated';
+    }).eq('id', card.dataset.order).eq('storefront_owner', ownerKey);
+    card.querySelector('[data-save-status]').textContent = error ? 'Could not update: ' + error.message : 'Updated';
     if (!error) loadSellerOrders();
   });
 
