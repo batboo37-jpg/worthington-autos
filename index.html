@@ -3927,11 +3927,12 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     }
     panel.innerHTML = `
       <h2>Order management</h2>
-      <p class="muted">Showing only orders placed through your ${esc(storefrontOwnerLabel(ownerKey))} storefront link. Update order status here; changes appear for the customer.</p>
+      <p class="muted">${ownerKey === 'owner1' ? 'Showing orders from both your storefront and Raynord’s storefront.' : 'Showing only orders placed through the Raynord storefront link.'} Update delivery status here; changes appear for the customer.</p>
       ${(data || []).map(o => `
         <article class="seller-order" data-order="${esc(o.id)}">
           <h3>Order #${esc(o.id.slice(0,8).toUpperCase())}</h3>
           <p class="muted"><strong>Customer:</strong> ${esc(o.customer_name || "Customer")} · ${esc(o.customer_email || "Email unavailable")}</p>
+          <p class="muted"><strong>Storefront:</strong> ${esc(storefrontOwnerLabel(o.storefront_owner || 'owner1'))}</p>
           <p class="muted"><strong>Phone:</strong> ${esc(o.phone || "Not provided")}</p>
           ${orderItemsMarkup(o.items)}
           <p class="muted"><strong>Order date:</strong> ${o.created_at ? new Date(o.created_at).toLocaleString() : "Not recorded"}</p>
