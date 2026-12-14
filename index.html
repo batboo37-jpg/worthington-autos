@@ -3222,7 +3222,6 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
     });
 
   $('useCurrentAddressBtn').addEventListener('click', () => {
-    const status  $('useCurrentAddressBtn').addEventListener('click', () => {
     const status = $('addressLookupStatus');
     const button = $('useCurrentAddressBtn');
     button.disabled = true;
@@ -3267,7 +3266,10 @@ a:focus-visible,button:focus-visible{outline:2px solid #d8ad62;outline-offset:3p
         button.disabled = false;
       } catch (_) { await tryApproximateLocation(); }
     }, () => { tryApproximateLocation(); }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
-  }); = [...$('deliveryStep').querySelectorAll('input,select,textarea')];
+  });
+
+  $('continuePaymentBtn').addEventListener('click', () => {
+    const fields = [...$('deliveryStep').querySelectorAll('input,select,textarea')];
     const invalid = fields.find(x => !x.checkValidity());
     if (invalid) { invalid.reportValidity(); return; }
     $('paymentMethod').required = true;
