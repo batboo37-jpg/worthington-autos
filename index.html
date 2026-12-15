@@ -5395,3 +5395,24 @@ html[data-theme="dark"] .product .price {
 
 </body>
 </html>
+
+<style id="force-gold-location-button">
+/* Final override: keep the current-location button gold in both themes. */
+html body #checkoutBackdrop button#useCurrentAddressBtn.btn,
+html[data-theme="dark"] body #checkoutBackdrop button#useCurrentAddressBtn.btn,
+html[data-theme="light"] body #checkoutBackdrop button#useCurrentAddressBtn.btn {
+  background-color:#d4af37 !important;
+  background:#d4af37 !important;
+  color:#000000 !important;
+  -webkit-text-fill-color:#000000 !important;
+  border:1px solid #b58b18 !important;
+  box-shadow:none !important;
+}
+html body #checkoutBackdrop button#useCurrentAddressBtn.btn:disabled {
+  background-color:#d4af37 !important;
+  background:#d4af37 !important;
+  color:#000000 !important;
+  -webkit-text-fill-color:#000000 !important;
+  opacity:1 !important;
+}
+</style>
