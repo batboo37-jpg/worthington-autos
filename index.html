@@ -2216,6 +2216,259 @@ html[data-theme="dark"] #deliveryCountryPicker .country-option:focus-visible { b
 html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; }
 </style>
 
+<style id="full-page-dialog-views">
+/* Keep the black premium treatment on the hero text block only. */
+.intro-cover {
+  padding:0 !important;
+  margin:0 0 34px !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  overflow:visible !important;
+}
+.intro-cover::before,
+.intro-cover::after { display:none !important; }
+.intro-cover .hero {
+  background:#050505 !important;
+  border:1px solid rgba(218,177,88,.48) !important;
+  border-radius:24px !important;
+  box-shadow:0 16px 38px rgba(0,0,0,.24), inset 0 0 0 1px rgba(255,255,255,.035) !important;
+  color:#fff !important;
+}
+.intro-cover .hero .eyebrow { color:#e4bd70 !important; }
+.intro-cover .hero h1 { color:#fff !important; -webkit-text-fill-color:#fff !important; }
+.intro-cover .hero p { color:#d5dbe5 !important; }
+.intro-cover .section-head h2 { color:inherit !important; }
+.intro-cover .section-head p { color:inherit !important; }
+@media(max-width:700px) {
+  .intro-cover { padding:0 !important; }
+  .intro-cover .hero { border-radius:20px !important; }
+}
+
+/* Position the floating cart close to the top edge. */
+#cartBtn.nav-btn {
+  top:7% !important;
+  transform:translateY(-50%);
+}
+#cartBtn.nav-btn:hover {
+  transform:translateY(calc(-50% - 1px));
+}
+
+
+/* Accessible customer authentication dialog in dark mode. */
+html[data-theme="dark"] #authBackdrop .dialog {
+  background:#142136 !important;
+  color:#e5edf7 !important;
+  border:1px solid #33465d;
+}
+html[data-theme="dark"] #authBackdrop .dialog-head h2,
+html[data-theme="dark"] #authBackdrop .field label,
+html[data-theme="dark"] #authBackdrop form,
+html[data-theme="dark"] #authBackdrop p,
+html[data-theme="dark"] #authBackdrop small,
+html[data-theme="dark"] #authBackdrop a {
+  color:#f1f5fb !important;
+}
+html[data-theme="dark"] #authBackdrop .auth-tabs {
+  background:#0d1929 !important;
+  border:1px solid #40536b;
+}
+html[data-theme="dark"] #authBackdrop .auth-tabs button {
+  color:#cbd8e8 !important;
+  background:transparent !important;
+  border:1px solid transparent !important;
+}
+html[data-theme="dark"] #authBackdrop .auth-tabs button:not(.active) {
+  color:#dce7f5 !important;
+  background:#1b2d43 !important;
+}
+html[data-theme="dark"] #authBackdrop .auth-tabs button.active {
+  color:#ffffff !important;
+  background:#36516f !important;
+  border-color:#7188a5 !important;
+  box-shadow:0 2px 8px rgba(0,0,0,.28);
+}
+html[data-theme="dark"] #authBackdrop .close {
+  color:#ffffff !important;
+  background:#263b54 !important;
+  border:1px solid #60758e !important;
+}
+html[data-theme="dark"] #authBackdrop .btn.outline {
+  color:#f1f5fb !important;
+  background:#1b2d43 !important;
+  border:1px solid #60758e !important;
+}
+html[data-theme="dark"] #authBackdrop .field input,
+html[data-theme="dark"] #authBackdrop .field textarea,
+html[data-theme="dark"] #authBackdrop .field select {
+  color:#f1f5fb !important;
+  background:#0d1929 !important;
+  border-color:#526780 !important;
+}
+html[data-theme="dark"] #authBackdrop .field input::placeholder {
+  color:#a9b8ca !important;
+}
+html[data-theme="dark"] #authBackdrop .password-toggle {
+  color:#f1f5fb !important;
+  background:#263b54 !important;
+  border-color:#60758e !important;
+}
+html[data-theme="dark"] #authBackdrop #authMessage {
+  color:#f1f5fb !important;
+}
+
+
+
+/* Dedicated sticky search above the complete scrollable country list. */
+.country-picker {
+  display:none; position:absolute; z-index:120; top:calc(100% - 28px); left:0; right:0;
+  background:#fff; border:1px solid #cbd5e1; border-radius:12px;
+  box-shadow:0 14px 32px rgba(15,23,42,.18); padding:8px;
+}
+.country-picker.open { display:block; }
+.country-search-wrap {
+  position:sticky; top:0; z-index:2; padding:2px 2px 8px;
+  background:inherit;
+}
+.country-search-wrap input {
+  display:block; width:100%; box-sizing:border-box; padding:10px 12px;
+  border:1px solid #cbd5e1; border-radius:9px; background:#fff; color:#172538;
+  font:inherit; font-size:13px; outline:none;
+}
+.country-search-wrap input:focus { border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,.14); }
+.country-options { max-height:230px; overflow-y:auto; overscroll-behavior:contain; }
+.country-option {
+  display:block; width:100%; padding:10px 12px; border:0; border-radius:8px;
+  background:transparent; color:#172538; text-align:left; font:inherit; cursor:pointer;
+}
+.country-option:hover,.country-option:focus-visible { background:#eaf1f8; outline:none; }
+.country-empty { padding:12px; color:#64748b; font-size:13px; }
+html[data-theme="dark"] .country-picker { background:#0d1929; border-color:#526780; box-shadow:0 14px 32px rgba(0,0,0,.45); }
+html[data-theme="dark"] .country-search-wrap input {
+  background:#17283d; color:#f1f5fb; border-color:#526780; color-scheme:dark;
+}
+html[data-theme="dark"] .country-search-wrap input::placeholder { color:#9aabc0; }
+html[data-theme="dark"] .country-option { color:#e5edf7; }
+html[data-theme="dark"] .country-option:hover,
+html[data-theme="dark"] .country-option:focus-visible { background:#263b54; }
+html[data-theme="dark"] .country-empty { color:#a9b8ca; }
+
+
+
+/* Cart and checkout are full-page customer journeys, not modal popups. */
+#cartBackdrop, #checkoutBackdrop {
+  position:fixed !important; inset:0 !important; z-index:10050 !important;
+  display:none; align-items:stretch !important; justify-content:stretch !important;
+  padding:0 !important; background:var(--bg,#f5f7fb) !important;
+}
+#cartBackdrop.open, #checkoutBackdrop.open { display:flex !important; }
+#cartBackdrop > .dialog, #checkoutBackdrop > .dialog,
+#cartBackdrop > .dialog.small, #checkoutBackdrop > .dialog.small {
+  display:block; position:relative; width:100% !important; max-width:none !important;
+  height:100vh !important; height:100dvh !important; max-height:none !important;
+  min-height:100vh; min-height:100dvh; margin:0 !important;
+  padding:0 0 max(28px,env(safe-area-inset-bottom)) !important;
+  border:0 !important; border-radius:0 !important; box-shadow:none !important;
+  overflow-y:auto !important; overflow-x:hidden !important; overscroll-behavior:contain;
+  background:var(--bg,#f5f7fb) !important; color:var(--ink,#172033) !important;
+}
+#cartBackdrop .dialog-head, #checkoutBackdrop .dialog-head {
+  position:sticky; top:0; z-index:5; width:100%;
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  margin:0 0 22px !important; padding:calc(16px + env(safe-area-inset-top)) max(18px,calc((100vw - 900px)/2)) 16px !important;
+  background:var(--white,#fff); border-bottom:1px solid var(--line,#dce3ed);
+  border-radius:0 !important; box-shadow:0 4px 18px rgba(15,23,42,.06);
+}
+#cartBackdrop #cartContent, #checkoutBackdrop #checkoutSummary,
+#checkoutBackdrop #orderForm {
+  width:min(100% - 36px,860px); margin-left:auto; margin-right:auto;
+}
+#cartBackdrop #cartContent { padding-bottom:24px; }
+#checkoutBackdrop #checkoutSummary { margin-bottom:14px; }
+#checkoutBackdrop #deliveryStep, #checkoutBackdrop #paymentStep,
+#checkoutBackdrop #payConfirmStep { width:100%; max-width:860px; margin:0 auto; padding:8px 0 30px; }
+#checkoutBackdrop #orderForm { padding-bottom:24px; }
+#checkoutBackdrop #orderTotals { margin:18px 0; }
+#checkoutBackdrop .qr-container { max-width:680px; margin:18px auto; }
+#checkoutBackdrop .pay-confirm-header,
+#checkoutBackdrop #paymentStep > h3 { text-align:center; }
+html[data-theme="dark"] #cartBackdrop,
+html[data-theme="dark"] #checkoutBackdrop,
+html[data-theme="dark"] #cartBackdrop > .dialog,
+html[data-theme="dark"] #checkoutBackdrop > .dialog { background:#0b1220 !important; }
+html[data-theme="dark"] #cartBackdrop .dialog-head,
+html[data-theme="dark"] #checkoutBackdrop .dialog-head { background:#142136; border-color:#33465d; }
+@media(max-width:600px) {
+  #cartBackdrop .dialog-head, #checkoutBackdrop .dialog-head {
+    padding-left:16px !important; padding-right:16px !important;
+    margin-bottom:16px !important;
+  }
+  #cartBackdrop #cartContent, #checkoutBackdrop #checkoutSummary,
+  #checkoutBackdrop #orderForm { width:calc(100% - 30px); }
+  #checkoutBackdrop #deliveryStep, #checkoutBackdrop #paymentStep,
+  #checkoutBackdrop #payConfirmStep { padding:8px 0 24px; }
+}
+
+/* Full-screen page views for every remaining dialog-based page. */
+#detailBackdrop, #authBackdrop, #supportBackdrop {
+  position:fixed !important; inset:0 !important; z-index:10050 !important;
+  display:none; align-items:stretch !important; justify-content:stretch !important;
+  padding:0 !important; background:var(--bg,#f5f7fb) !important;
+  backdrop-filter:none !important;
+}
+#detailBackdrop.open, #authBackdrop.open, #supportBackdrop.open { display:flex !important; }
+#detailBackdrop > .dialog, #authBackdrop > .dialog, #supportBackdrop > .dialog,
+#detailBackdrop > .dialog.small, #authBackdrop > .dialog.small, #supportBackdrop > .dialog.small {
+  display:block; position:relative; width:100% !important; max-width:none !important;
+  height:100vh !important; height:100dvh !important; max-height:none !important;
+  min-height:100vh; min-height:100dvh; margin:0 !important;
+  padding:0 0 max(28px,env(safe-area-inset-bottom)) !important;
+  border:0 !important; border-radius:0 !important; box-shadow:none !important;
+  overflow-y:auto !important; overflow-x:hidden !important; overscroll-behavior:contain;
+  background:var(--bg,#f5f7fb) !important; color:var(--ink,#172033) !important;
+}
+#detailBackdrop .dialog-head, #authBackdrop .dialog-head, #supportBackdrop .dialog-head {
+  position:sticky; top:0; z-index:5; width:100%;
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  margin:0 0 22px !important;
+  padding:calc(16px + env(safe-area-inset-top)) max(18px,calc((100vw - 900px)/2)) 16px !important;
+  background:var(--white,#fff); border-bottom:1px solid var(--line,#dce3ed);
+  border-radius:0 !important; box-shadow:0 4px 18px rgba(15,23,42,.06);
+}
+#detailBackdrop #detailContent { width:min(calc(100% - 36px),1100px); margin:0 auto; padding-bottom:28px; }
+#authBackdrop .auth-tabs, #authBackdrop #authForm, #authBackdrop #recoveryForm,
+#authBackdrop #forgotPasswordBtn, #authBackdrop #resendConfirmBtn,
+#authBackdrop #authMessage {
+  display:block; width:min(calc(100% - 36px),520px); margin-left:auto; margin-right:auto;
+}
+#authBackdrop .auth-tabs { display:flex; }
+#authBackdrop #authForm, #authBackdrop #recoveryForm { margin-top:18px; }
+#authBackdrop #forgotPasswordBtn, #authBackdrop #resendConfirmBtn { margin-top:12px !important; }
+#authBackdrop #authMessage { margin-top:14px; margin-bottom:24px; }
+#supportBackdrop #supportContent { width:min(calc(100% - 36px),960px); margin:0 auto; padding-bottom:28px; }
+html[data-theme="dark"] #detailBackdrop,
+html[data-theme="dark"] #authBackdrop,
+html[data-theme="dark"] #supportBackdrop,
+html[data-theme="dark"] #detailBackdrop > .dialog,
+html[data-theme="dark"] #authBackdrop > .dialog,
+html[data-theme="dark"] #supportBackdrop > .dialog { background:#0b1220 !important; }
+html[data-theme="dark"] #detailBackdrop .dialog-head,
+html[data-theme="dark"] #authBackdrop .dialog-head,
+html[data-theme="dark"] #supportBackdrop .dialog-head {
+  background:#142136; border-color:#33465d; color:#e5edf7;
+}
+@media(max-width:600px) {
+  #detailBackdrop .dialog-head, #authBackdrop .dialog-head, #supportBackdrop .dialog-head {
+    padding-left:16px !important; padding-right:16px !important; margin-bottom:16px !important;
+  }
+  #detailBackdrop #detailContent, #authBackdrop .auth-tabs, #authBackdrop #authForm,
+  #authBackdrop #recoveryForm, #authBackdrop #forgotPasswordBtn,
+  #authBackdrop #resendConfirmBtn, #authBackdrop #authMessage,
+  #supportBackdrop #supportContent { width:calc(100% - 30px); }
+}
+
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -4985,197 +5238,3 @@ html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; 
 </script>
 </body>
 </html>
-
-
-/* Keep the black premium treatment on the hero text block only. */
-.intro-cover {
-  padding:0 !important;
-  margin:0 0 34px !important;
-  border:0 !important;
-  border-radius:0 !important;
-  background:transparent !important;
-  box-shadow:none !important;
-  overflow:visible !important;
-}
-.intro-cover::before,
-.intro-cover::after { display:none !important; }
-.intro-cover .hero {
-  background:#050505 !important;
-  border:1px solid rgba(218,177,88,.48) !important;
-  border-radius:24px !important;
-  box-shadow:0 16px 38px rgba(0,0,0,.24), inset 0 0 0 1px rgba(255,255,255,.035) !important;
-  color:#fff !important;
-}
-.intro-cover .hero .eyebrow { color:#e4bd70 !important; }
-.intro-cover .hero h1 { color:#fff !important; -webkit-text-fill-color:#fff !important; }
-.intro-cover .hero p { color:#d5dbe5 !important; }
-.intro-cover .section-head h2 { color:inherit !important; }
-.intro-cover .section-head p { color:inherit !important; }
-@media(max-width:700px) {
-  .intro-cover { padding:0 !important; }
-  .intro-cover .hero { border-radius:20px !important; }
-}
-
-/* Position the floating cart close to the top edge. */
-#cartBtn.nav-btn {
-  top:7% !important;
-  transform:translateY(-50%);
-}
-#cartBtn.nav-btn:hover {
-  transform:translateY(calc(-50% - 1px));
-}
-
-
-/* Accessible customer authentication dialog in dark mode. */
-html[data-theme="dark"] #authBackdrop .dialog {
-  background:#142136 !important;
-  color:#e5edf7 !important;
-  border:1px solid #33465d;
-}
-html[data-theme="dark"] #authBackdrop .dialog-head h2,
-html[data-theme="dark"] #authBackdrop .field label,
-html[data-theme="dark"] #authBackdrop form,
-html[data-theme="dark"] #authBackdrop p,
-html[data-theme="dark"] #authBackdrop small,
-html[data-theme="dark"] #authBackdrop a {
-  color:#f1f5fb !important;
-}
-html[data-theme="dark"] #authBackdrop .auth-tabs {
-  background:#0d1929 !important;
-  border:1px solid #40536b;
-}
-html[data-theme="dark"] #authBackdrop .auth-tabs button {
-  color:#cbd8e8 !important;
-  background:transparent !important;
-  border:1px solid transparent !important;
-}
-html[data-theme="dark"] #authBackdrop .auth-tabs button:not(.active) {
-  color:#dce7f5 !important;
-  background:#1b2d43 !important;
-}
-html[data-theme="dark"] #authBackdrop .auth-tabs button.active {
-  color:#ffffff !important;
-  background:#36516f !important;
-  border-color:#7188a5 !important;
-  box-shadow:0 2px 8px rgba(0,0,0,.28);
-}
-html[data-theme="dark"] #authBackdrop .close {
-  color:#ffffff !important;
-  background:#263b54 !important;
-  border:1px solid #60758e !important;
-}
-html[data-theme="dark"] #authBackdrop .btn.outline {
-  color:#f1f5fb !important;
-  background:#1b2d43 !important;
-  border:1px solid #60758e !important;
-}
-html[data-theme="dark"] #authBackdrop .field input,
-html[data-theme="dark"] #authBackdrop .field textarea,
-html[data-theme="dark"] #authBackdrop .field select {
-  color:#f1f5fb !important;
-  background:#0d1929 !important;
-  border-color:#526780 !important;
-}
-html[data-theme="dark"] #authBackdrop .field input::placeholder {
-  color:#a9b8ca !important;
-}
-html[data-theme="dark"] #authBackdrop .password-toggle {
-  color:#f1f5fb !important;
-  background:#263b54 !important;
-  border-color:#60758e !important;
-}
-html[data-theme="dark"] #authBackdrop #authMessage {
-  color:#f1f5fb !important;
-}
-
-
-
-/* Dedicated sticky search above the complete scrollable country list. */
-.country-picker {
-  display:none; position:absolute; z-index:120; top:calc(100% - 28px); left:0; right:0;
-  background:#fff; border:1px solid #cbd5e1; border-radius:12px;
-  box-shadow:0 14px 32px rgba(15,23,42,.18); padding:8px;
-}
-.country-picker.open { display:block; }
-.country-search-wrap {
-  position:sticky; top:0; z-index:2; padding:2px 2px 8px;
-  background:inherit;
-}
-.country-search-wrap input {
-  display:block; width:100%; box-sizing:border-box; padding:10px 12px;
-  border:1px solid #cbd5e1; border-radius:9px; background:#fff; color:#172538;
-  font:inherit; font-size:13px; outline:none;
-}
-.country-search-wrap input:focus { border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,.14); }
-.country-options { max-height:230px; overflow-y:auto; overscroll-behavior:contain; }
-.country-option {
-  display:block; width:100%; padding:10px 12px; border:0; border-radius:8px;
-  background:transparent; color:#172538; text-align:left; font:inherit; cursor:pointer;
-}
-.country-option:hover,.country-option:focus-visible { background:#eaf1f8; outline:none; }
-.country-empty { padding:12px; color:#64748b; font-size:13px; }
-html[data-theme="dark"] .country-picker { background:#0d1929; border-color:#526780; box-shadow:0 14px 32px rgba(0,0,0,.45); }
-html[data-theme="dark"] .country-search-wrap input {
-  background:#17283d; color:#f1f5fb; border-color:#526780; color-scheme:dark;
-}
-html[data-theme="dark"] .country-search-wrap input::placeholder { color:#9aabc0; }
-html[data-theme="dark"] .country-option { color:#e5edf7; }
-html[data-theme="dark"] .country-option:hover,
-html[data-theme="dark"] .country-option:focus-visible { background:#263b54; }
-html[data-theme="dark"] .country-empty { color:#a9b8ca; }
-
-
-
-/* Cart and checkout are full-page customer journeys, not modal popups. */
-#cartBackdrop, #checkoutBackdrop {
-  position:fixed !important; inset:0 !important; z-index:10050 !important;
-  display:none; align-items:stretch !important; justify-content:stretch !important;
-  padding:0 !important; background:var(--bg,#f5f7fb) !important;
-}
-#cartBackdrop.open, #checkoutBackdrop.open { display:flex !important; }
-#cartBackdrop > .dialog, #checkoutBackdrop > .dialog,
-#cartBackdrop > .dialog.small, #checkoutBackdrop > .dialog.small {
-  display:block; position:relative; width:100% !important; max-width:none !important;
-  height:100vh !important; height:100dvh !important; max-height:none !important;
-  min-height:100vh; min-height:100dvh; margin:0 !important;
-  padding:0 0 max(28px,env(safe-area-inset-bottom)) !important;
-  border:0 !important; border-radius:0 !important; box-shadow:none !important;
-  overflow-y:auto !important; overflow-x:hidden !important; overscroll-behavior:contain;
-  background:var(--bg,#f5f7fb) !important; color:var(--ink,#172033) !important;
-}
-#cartBackdrop .dialog-head, #checkoutBackdrop .dialog-head {
-  position:sticky; top:0; z-index:5; width:100%;
-  display:flex; align-items:center; justify-content:space-between; gap:14px;
-  margin:0 0 22px !important; padding:calc(16px + env(safe-area-inset-top)) max(18px,calc((100vw - 900px)/2)) 16px !important;
-  background:var(--white,#fff); border-bottom:1px solid var(--line,#dce3ed);
-  border-radius:0 !important; box-shadow:0 4px 18px rgba(15,23,42,.06);
-}
-#cartBackdrop #cartContent, #checkoutBackdrop #checkoutSummary,
-#checkoutBackdrop #orderForm {
-  width:min(100% - 36px,860px); margin-left:auto; margin-right:auto;
-}
-#cartBackdrop #cartContent { padding-bottom:24px; }
-#checkoutBackdrop #checkoutSummary { margin-bottom:14px; }
-#checkoutBackdrop #deliveryStep, #checkoutBackdrop #paymentStep,
-#checkoutBackdrop #payConfirmStep { width:100%; max-width:860px; margin:0 auto; padding:8px 0 30px; }
-#checkoutBackdrop #orderForm { padding-bottom:24px; }
-#checkoutBackdrop #orderTotals { margin:18px 0; }
-#checkoutBackdrop .qr-container { max-width:680px; margin:18px auto; }
-#checkoutBackdrop .pay-confirm-header,
-#checkoutBackdrop #paymentStep > h3 { text-align:center; }
-html[data-theme="dark"] #cartBackdrop,
-html[data-theme="dark"] #checkoutBackdrop,
-html[data-theme="dark"] #cartBackdrop > .dialog,
-html[data-theme="dark"] #checkoutBackdrop > .dialog { background:#0b1220 !important; }
-html[data-theme="dark"] #cartBackdrop .dialog-head,
-html[data-theme="dark"] #checkoutBackdrop .dialog-head { background:#142136; border-color:#33465d; }
-@media(max-width:600px) {
-  #cartBackdrop .dialog-head, #checkoutBackdrop .dialog-head {
-    padding-left:16px !important; padding-right:16px !important;
-    margin-bottom:16px !important;
-  }
-  #cartBackdrop #cartContent, #checkoutBackdrop #checkoutSummary,
-  #checkoutBackdrop #orderForm { width:calc(100% - 30px); }
-  #checkoutBackdrop #deliveryStep, #checkoutBackdrop #paymentStep,
-  #checkoutBackdrop #payConfirmStep { padding:8px 0 24px; }
-}
