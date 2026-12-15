@@ -360,6 +360,28 @@ footer { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px
 .photo-lightbox-count{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#fff;font-size:14px}
 @media(max-width:600px){.photo-lightbox{padding:64px 8px 70px}.photo-lightbox-nav{width:40px;height:40px;font-size:27px}.photo-lightbox-prev{left:7px}.photo-lightbox-next{right:7px}}
 
+/* Recently viewed products inside the cart. */
+.recently-viewed { margin-top:24px; padding-top:18px; border-top:1px solid var(--line); }
+.recently-viewed-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.recently-viewed-head h3 { font-size:16px; font-weight:800; color:var(--ink); }
+.recently-viewed-head p,.recent-empty { color:var(--muted); font-size:12px; margin-top:3px; }
+.recent-clear { color:var(--red); font-size:12px; font-weight:700; text-decoration:underline; }
+.recently-viewed-list { display:grid; gap:10px; }
+.recent-view-card { width:100%; display:grid; grid-template-columns:88px minmax(0,1fr); gap:11px; padding:9px; border:1px solid var(--line); border-radius:13px; background:var(--white); text-align:left; align-items:center; }
+.recent-view-card img,.recent-view-placeholder { width:88px; height:70px; border-radius:9px; object-fit:cover; background:#eef2f7; display:grid; place-items:center; }
+.recent-view-copy { min-width:0; display:grid; gap:2px; }
+.recent-view-copy strong { color:var(--ink); font-size:13px; line-height:1.35; }
+.recent-view-copy small { color:var(--muted); font-size:11px; }
+.recent-view-copy b { color:var(--ink); font-size:13px; }
+.recent-view-copy em { color:#2563a8; font-size:10px; font-style:normal; font-weight:800; }
+html[data-theme="dark"] .recently-viewed { border-color:#34465d; }
+html[data-theme="dark"] .recently-viewed-head h3,
+html[data-theme="dark"] .recent-view-copy strong,
+html[data-theme="dark"] .recent-view-copy b { color:#e5edf7; }
+html[data-theme="dark"] .recent-view-card { background:#17283d; border-color:#40536b; }
+html[data-theme="dark"] .recent-view-card img,
+html[data-theme="dark"] .recent-view-placeholder { background:#263b54; }
+
 /* Cart / fields */
 .cart-line {
   display: flex; justify-content: space-between; gap: 12px;
@@ -2978,12 +3000,49 @@ html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; 
     }
   });
 
+  const RECENTLY_VIEWED_KEY = 'worthingtonAutosRecentlyViewed';
+  function getRecentlyViewed() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(RECENTLY_VIEWED_KEY) || '[]');
+      return Array.isArray(saved) ? saved.filter(x => x && x.id && x.title).slice(0, 8) : [];
+    } catch (_) { return []; }
+  }
+  function rememberRecentlyViewed(p) {
+    if (!p) return;
+    const item = {
+      id: String(p.id), title: p.title || 'Vehicle', category: p.category || '',
+      year: p.year || '', make: p.make || '', model: p.model || '',
+      price: Number(p.price) || 0, currency: p.currency || 'USD',
+      image_url: getGallery(p)[0] || p.image_url || ''
+    };
+    const next = [item, ...getRecentlyViewed().filter(x => String(x.id) !== String(p.id))].slice(0, 8);
+    try { localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(next)); } catch (e) {
+      console.warn('Recently viewed products could not be saved:', e);
+    }
+  }
+  function recentlyViewedMarkup() {
+    const viewed = getRecentlyViewed();
+    return `
+      <section class="recently-viewed" aria-label="Recently viewed products">
+        <div class="recently-viewed-head">
+          <div><h3>Recently viewed</h3><p>Products you viewed earlier, saved for later.</p></div>
+          ${viewed.length ? '<button type="button" class="recent-clear" id="clearRecentlyViewed">Clear</button>' : ''}
+        </div>
+        ${viewed.length ? '<div class="recently-viewed-list">' + viewed.map(x => `
+          <button type="button" class="recent-view-card" data-recent-view="${esc(x.id)}">
+            ${x.image_url ? '<img src="' + esc(x.image_url) + '" alt="' + esc(x.title) + '" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<span class="recent-view-placeholder">🚘</span>'}
+            <span class="recent-view-copy"><strong>${esc(x.title)}</strong><small>${esc([x.year,x.make,x.model].filter(Boolean).join(' · ') || x.category)}</small><b>${fmt(x.price, x.currency)}</b><em>View again ↗</em></span>
+          </button>`).join('') + '</div>' : '<p class="recent-empty">Products you open will appear here.</p>'}
+      </section>`;
+  }
+
   function showDetails(id, selectedColor = '') {
     // Rebuild the lightbox for each selected product so its controls always use that product's gallery.
     $('photoLightbox')?.remove();
     document.body.style.overflow = '';
     const p = products.find(x => x.id === id);
     if (!p) return;
+    rememberRecentlyViewed(p);
     const gallery = getGallery(p);
     const main = gallery[0] || '';
     const colors = Array.isArray(p.color_options) && p.color_options.length ? p.color_options : ['Standard'];
@@ -3259,7 +3318,17 @@ html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; 
   function showCart() {
     if (!requireAccount('Please log in or create an account to view and manage your cart.')) return;
     if (!cart.length) {
-      $('cartContent').innerHTML = '<p class="muted" style="text-align:center;padding:20px">Your cart is empty.</p>';
+      $('cartContent').innerHTML = '<p class="muted" style="text-align:center;padding:20px">Your cart is empty.</p>' + recentlyViewedMarkup();
+      $('clearRecentlyViewed')?.addEventListener('click', () => {
+        try { localStorage.removeItem(RECENTLY_VIEWED_KEY); } catch (_) {}
+        showCart();
+      });
+      $('cartContent').querySelectorAll('[data-recent-view]').forEach(button => button.addEventListener('click', () => {
+        const id = button.dataset.recentView;
+        if (!products.some(p => String(p.id) === String(id))) { alert('This listing is no longer available.'); return; }
+        close('cartBackdrop', true);
+        showDetails(id);
+      }));
       open('cartBackdrop');
       return;
     }
@@ -3289,7 +3358,8 @@ html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; 
           </article>`;
       }).join('')}
       <div class="total">Subtotal: ${fmt(cartTotal(), cart[0].currency)}</div>
-      <button class="btn primary" style="width:100%" id="checkoutBtn">Continue to checkout</button>`;
+      <button class="btn primary" style="width:100%" id="checkoutBtn">Continue to checkout</button>
+      ${recentlyViewedMarkup()}`;
     $('cartContent').querySelectorAll('[data-cart-view]').forEach(card => {
       const view = () => {
         const item = cart.find(x => String(x.id) === card.dataset.cartView);
@@ -3309,6 +3379,16 @@ html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; 
         }
       });
     });
+    $('clearRecentlyViewed')?.addEventListener('click', () => {
+      try { localStorage.removeItem(RECENTLY_VIEWED_KEY); } catch (_) {}
+      showCart();
+    });
+    $('cartContent').querySelectorAll('[data-recent-view]').forEach(button => button.addEventListener('click', () => {
+      const id = button.dataset.recentView;
+      if (!products.some(p => String(p.id) === String(id))) { alert('This listing is no longer available.'); return; }
+      close('cartBackdrop', true);
+      showDetails(id);
+    }));
     $('cartContent').querySelectorAll('[data-qty-plus]').forEach(b => b.addEventListener('click', () => {
       const item = cart[Number(b.dataset.qtyPlus)];
       const currentProduct = item && products.find(p => p.id === item.id);
