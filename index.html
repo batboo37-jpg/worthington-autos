@@ -2500,7 +2500,7 @@ html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; 
 
 <div class="backdrop" id="cartBackdrop">
   <div class="dialog small">
-    <div class="dialog-head"><h2>Your cart</h2><button class="close" data-close="cartBackdrop">Close</button></div>
+    <div class="dialog-head"><h2>Your cart</h2><button class="close" data-close="cartBackdrop">Continue shopping</button></div>
     <div id="cartContent"></div>
   </div>
 </div>
@@ -2544,7 +2544,7 @@ html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; 
 <!-- CHECKOUT -->
 <div class="backdrop" id="checkoutBackdrop">
   <div class="dialog small">
-    <div class="dialog-head"><h2>Delivery and order details</h2><button class="close" data-close="checkoutBackdrop">Close</button></div>
+    <div class="dialog-head"><h2 id="checkoutPageTitle">Delivery and order details</h2><button class="close" id="checkoutBackToCart" type="button">Back to cart</button></div>
     <div id="checkoutSummary"></div>
     <form id="orderForm">
       <div id="deliveryStep">
@@ -3424,6 +3424,10 @@ html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; 
     });
     open('cartBackdrop');
   }
+  $('checkoutBackToCart').addEventListener('click', () => {
+    close('checkoutBackdrop', true);
+    showCart();
+  });
   $('cartBtn').addEventListener('click', showCart);
   // Keep the floating cart outside the transformed header so it stays fixed to the viewport on every page.
   document.body.appendChild($('cartBtn'));
@@ -3881,6 +3885,7 @@ html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; 
     $('paymentStep').classList.add('hidden');
     $('payConfirmStep').classList.add('hidden');
     $('paymentMethod').value = '';
+    $('checkoutPageTitle').textContent = 'Delivery and order details';
     open('checkoutBackdrop');
   }
 
@@ -3989,12 +3994,16 @@ html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; 
     $('paymentMethod').required = true;
     $('deliveryStep').classList.add('hidden');
     $('paymentStep').classList.remove('hidden');
+    $('checkoutPageTitle').textContent = 'Place your order';
+    $('checkoutBackdrop').querySelector('.dialog').scrollTop = 0;
   });
 
   $('backToDeliveryBtn').addEventListener('click', () => {
     $('paymentMethod').required = false;
     $('paymentStep').classList.add('hidden');
     $('deliveryStep').classList.remove('hidden');
+    $('checkoutPageTitle').textContent = 'Delivery and order details';
+    $('checkoutBackdrop').querySelector('.dialog').scrollTop = 0;
   });
 
   document.querySelectorAll('[data-coin]').forEach(b => b.addEventListener('click', () => {
@@ -4013,6 +4022,8 @@ html[data-theme="dark"] #deliveryCountryPicker .country-empty { color: #a9b8ca; 
     $('deliveryStep').classList.add('hidden');
     $('paymentStep').classList.add('hidden');
     $('payConfirmStep').classList.remove('hidden');
+    $('checkoutPageTitle').textContent = 'Complete payment';
+    $('checkoutBackdrop').querySelector('.dialog').scrollTop = 0;
     $('orderMessage').className = 'message';
   }
 
@@ -5113,3 +5124,58 @@ html[data-theme="dark"] .country-option:hover,
 html[data-theme="dark"] .country-option:focus-visible { background:#263b54; }
 html[data-theme="dark"] .country-empty { color:#a9b8ca; }
 
+
+
+/* Cart and checkout are full-page customer journeys, not modal popups. */
+#cartBackdrop, #checkoutBackdrop {
+  position:fixed !important; inset:0 !important; z-index:10050 !important;
+  display:none; align-items:stretch !important; justify-content:stretch !important;
+  padding:0 !important; background:var(--bg,#f5f7fb) !important;
+}
+#cartBackdrop.open, #checkoutBackdrop.open { display:flex !important; }
+#cartBackdrop > .dialog, #checkoutBackdrop > .dialog,
+#cartBackdrop > .dialog.small, #checkoutBackdrop > .dialog.small {
+  display:block; position:relative; width:100% !important; max-width:none !important;
+  height:100vh !important; height:100dvh !important; max-height:none !important;
+  min-height:100vh; min-height:100dvh; margin:0 !important;
+  padding:0 0 max(28px,env(safe-area-inset-bottom)) !important;
+  border:0 !important; border-radius:0 !important; box-shadow:none !important;
+  overflow-y:auto !important; overflow-x:hidden !important; overscroll-behavior:contain;
+  background:var(--bg,#f5f7fb) !important; color:var(--ink,#172033) !important;
+}
+#cartBackdrop .dialog-head, #checkoutBackdrop .dialog-head {
+  position:sticky; top:0; z-index:5; width:100%;
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  margin:0 0 22px !important; padding:calc(16px + env(safe-area-inset-top)) max(18px,calc((100vw - 900px)/2)) 16px !important;
+  background:var(--white,#fff); border-bottom:1px solid var(--line,#dce3ed);
+  border-radius:0 !important; box-shadow:0 4px 18px rgba(15,23,42,.06);
+}
+#cartBackdrop #cartContent, #checkoutBackdrop #checkoutSummary,
+#checkoutBackdrop #orderForm {
+  width:min(100% - 36px,860px); margin-left:auto; margin-right:auto;
+}
+#cartBackdrop #cartContent { padding-bottom:24px; }
+#checkoutBackdrop #checkoutSummary { margin-bottom:14px; }
+#checkoutBackdrop #deliveryStep, #checkoutBackdrop #paymentStep,
+#checkoutBackdrop #payConfirmStep { width:100%; max-width:860px; margin:0 auto; padding:8px 0 30px; }
+#checkoutBackdrop #orderForm { padding-bottom:24px; }
+#checkoutBackdrop #orderTotals { margin:18px 0; }
+#checkoutBackdrop .qr-container { max-width:680px; margin:18px auto; }
+#checkoutBackdrop .pay-confirm-header,
+#checkoutBackdrop #paymentStep > h3 { text-align:center; }
+html[data-theme="dark"] #cartBackdrop,
+html[data-theme="dark"] #checkoutBackdrop,
+html[data-theme="dark"] #cartBackdrop > .dialog,
+html[data-theme="dark"] #checkoutBackdrop > .dialog { background:#0b1220 !important; }
+html[data-theme="dark"] #cartBackdrop .dialog-head,
+html[data-theme="dark"] #checkoutBackdrop .dialog-head { background:#142136; border-color:#33465d; }
+@media(max-width:600px) {
+  #cartBackdrop .dialog-head, #checkoutBackdrop .dialog-head {
+    padding-left:16px !important; padding-right:16px !important;
+    margin-bottom:16px !important;
+  }
+  #cartBackdrop #cartContent, #checkoutBackdrop #checkoutSummary,
+  #checkoutBackdrop #orderForm { width:calc(100% - 30px); }
+  #checkoutBackdrop #deliveryStep, #checkoutBackdrop #paymentStep,
+  #checkoutBackdrop #payConfirmStep { padding:8px 0 24px; }
+}
