@@ -5366,5 +5366,32 @@ html[data-theme="dark"] #supportContent .support-attachment-label {
 }
 </style>
 
+
+
+<style id="dark-mode-product-price-contrast">
+/* Make every customer-facing product price clearly readable in dark mode. */
+html[data-theme="dark"] #productGrid .product .price,
+html[data-theme="dark"] .product .price,
+html[data-theme="dark"] #detailContent .detail-price,
+html[data-theme="dark"] .detail-price,
+html[data-theme="dark"] #cartBackdrop .cart-item-price,
+html[data-theme="dark"] #cartBackdrop .cart-item-info small,
+html[data-theme="dark"] #cartBackdrop .recently-viewed b,
+html[data-theme="dark"] #cartBackdrop .cart-total,
+html[data-theme="dark"] #checkoutBackdrop .price,
+html[data-theme="dark"] #checkoutBackdrop .detail-price {
+  color:#ffd978 !important;
+  -webkit-text-fill-color:#ffd978 !important;
+  opacity:1 !important;
+  font-weight:900 !important;
+  text-shadow:0 1px 1px rgba(0,0,0,.35);
+}
+html[data-theme="dark"] #productGrid .product .price,
+html[data-theme="dark"] .product .price {
+  display:block !important;
+  visibility:visible !important;
+}
+</style>
+
 </body>
 </html>
