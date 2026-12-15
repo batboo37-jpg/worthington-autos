@@ -5337,5 +5337,30 @@ html[data-theme="dark"] #supportContent .support-attachment-label {
   loadProducts();
 })();
 </script>
+
+<style id="compact-current-address-button">
+/* Keep the location-fill action compact rather than stretching across checkout. */
+#checkoutBackdrop #useCurrentAddressBtn {
+  display:inline-flex !important;
+  width:auto !important;
+  max-width:100%;
+  min-height:38px !important;
+  padding:8px 12px !important;
+  margin:6px 0 10px !important;
+  gap:7px;
+  font-size:13px !important;
+  line-height:1.25 !important;
+  border-radius:9px !important;
+}
+@media(max-width:600px) {
+  #checkoutBackdrop #useCurrentAddressBtn {
+    width:auto !important;
+    min-height:36px !important;
+    padding:7px 10px !important;
+    font-size:12px !important;
+  }
+}
+</style>
+
 </body>
 </html>
