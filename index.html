@@ -6,8 +6,13 @@
 <meta name="theme-color" content="#0b1726">
 <script>
   (function(){
+    let savedTheme = null;
+    try {
+      const value = localStorage.getItem('worthingtonAutosTheme');
+      if (value === 'light' || value === 'dark') savedTheme = value;
+    } catch (_) {}
     const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    document.documentElement.dataset.theme = systemDark ? 'dark' : 'light';
+    document.documentElement.dataset.theme = savedTheme || (systemDark ? 'dark' : 'light');
   })();
 </script>
 <title>WORTHINGTON AUTOS | Global Vehicle Marketplace</title>
@@ -3123,23 +3128,35 @@ html[data-theme="dark"] #accountPanel #accountLogout {
 
   const $ = id => document.getElementById(id);
   const themeToggle = $('themeToggle');
-  function applyTheme(theme) {
+  const THEME_STORAGE_KEY = 'worthingtonAutosTheme';
+  let savedThemeChoice = null;
+  try {
+    const storedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (storedTheme === 'light' || storedTheme === 'dark') savedThemeChoice = storedTheme;
+  } catch (_) {}
+  function applyTheme(theme, rememberChoice = false) {
     const selected = theme === 'light' ? 'light' : 'dark';
     document.documentElement.dataset.theme = selected;
+    if (rememberChoice) {
+      savedThemeChoice = selected;
+      try { localStorage.setItem(THEME_STORAGE_KEY, selected); } catch (_) {}
+    }
     if (themeToggle) {
       themeToggle.textContent = selected === 'dark' ? '☀ Light mode' : '☾ Dark mode';
       themeToggle.setAttribute('aria-label', selected === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
       themeToggle.setAttribute('aria-pressed', String(selected === 'dark'));
     }
   }
-  // Start with the device appearance (light by default); follow later device changes.
+  // Respect a saved manual choice; use the device theme only before the first choice.
   const systemTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-  applyTheme(systemTheme?.matches ? 'dark' : 'light');
+  applyTheme(savedThemeChoice || (systemTheme?.matches ? 'dark' : 'light'));
   if (systemTheme) {
-    systemTheme.addEventListener?.('change', event => applyTheme(event.matches ? 'dark' : 'light'));
+    systemTheme.addEventListener?.('change', event => {
+      if (!savedThemeChoice) applyTheme(event.matches ? 'dark' : 'light');
+    });
   }
   themeToggle?.addEventListener('click', () => {
-    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
   });
 
   // Wallets
