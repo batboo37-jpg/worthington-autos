@@ -4283,11 +4283,10 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     try {
       close('checkoutBackdrop', true);
       await openSupport();
-      const form = $('customerSupportForm');
       const field = $('customerSupportText');
-      if (!form || !field) throw new Error('The customer service message form is not available. Please try again.');
+      if (!field) throw new Error('The customer service message form is not available. Please try again.');
       field.value = 'Hello, I am contacting you from the checkout Payment Information section. I need assistance with payment options or an alternative payment arrangement for my order. Please let me know how you can help.';
-      form.requestSubmit();
+      field.focus();
     } catch (err) {
       alert(err?.message || 'Could not open customer service. Please try again.');
     } finally {
