@@ -4965,6 +4965,29 @@ html[data-theme="dark"] #accountPanel #accountLogout {
 
   // ===== CUSTOMER SERVICE MESSAGING =====
   let supportRefreshBusy=false,supportSending=false,supportQueuedOptions=null;
+  let supportOwnerOnline=false, customerSupportOrders=[], selectedSupportOrderId='', supportContactReason='';
+  const supportContactReasons=['Order complaint','Payment issue','Delivery or tracking','Refund or cancellation','Product information','Account or website problem','Other'];
+  async function refreshOwnerSupportPresence(){
+    if(user?.app_metadata?.role!=='seller')return;
+    const ownerKey=getSellerOwnerKey();if(!ownerKey)return;
+    try{const {error}=await db.from('support_presence').upsert({owner_key:ownerKey,last_seen:new Date().toISOString()},{onConflict:'owner_key'});if(error)console.warn('Could not update customer-service presence:',error.message);}
+    catch(err){console.warn('Could not update customer-service presence:',err.message);}
+  }
+  function startOwnerSupportPresence(){
+    if(user?.app_metadata?.role!=='seller')return;
+    refreshOwnerSupportPresence();
+    if(window.ownerSupportPresenceTimer)clearInterval(window.ownerSupportPresenceTimer);
+    window.ownerSupportPresenceTimer=setInterval(()=>{if(!document.hidden)refreshOwnerSupportPresence();},25000);
+  }
+  async function getCustomerServicePresence(){
+    try{const {data,error}=await db.from('support_presence').select('last_seen').eq('owner_key',STOREFRONT_OWNER_KEY).maybeSingle();if(error)throw error;supportOwnerOnline=!!data?.last_seen&&(Date.now()-new Date(data.last_seen).getTime()<75000);}
+    catch(err){console.warn('Could not check customer-service availability:',err.message);supportOwnerOnline=false;}
+    return supportOwnerOnline;
+  }
+  function customerSupportIntakeMarkup(){
+    const orderOptions='<option value="">General enquiry — no order selected</option>'+customerSupportOrders.map(o=>{const label='Order #'+o.id.slice(0,8).toUpperCase()+' · '+statusLabel(o.status)+' · '+new Date(o.created_at).toLocaleDateString();return '<option value="'+esc(o.id)+'" '+(selectedSupportOrderId===o.id?'selected':'')+'>'+esc(label)+'</option>';}).join('');
+    return '<section class="support-intake" style="margin:0 0 14px;padding:13px;border:1px solid var(--line,#dbe2ea);border-radius:12px"><strong>'+(supportOwnerOnline?'What can we help you with?':'Our customer-service team is currently offline')+'</strong><p class="muted" style="margin:5px 0 10px">'+(supportOwnerOnline?'You can attach an order so our team has the right context.':'Please tell us why you are contacting us. We will review your message and reply when available.')+'</p><label for="supportContactReason">Reason for contacting us</label><select id="supportContactReason" style="width:100%;margin:5px 0 10px"><option value="">Select a reason…</option>'+supportContactReasons.map(x=>'<option value="'+esc(x)+'" '+(supportContactReason===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select><label for="supportOrderSelect">Related order (optional)</label><select id="supportOrderSelect" style="width:100%;margin:5px 0 0">'+orderOptions+'</select></section>';
+  }
   function ensureSupportDashboardNotices(){
     const seller=user?.app_metadata?.role==='seller';
     if(seller){
@@ -5019,8 +5042,9 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       const label=fromService?(seller?customerServiceLabel(serviceKey):'WORTHINGTON AUTOS · CUSTOMER SERVICE'):(seller?(m.sender_name||'CUSTOMER'):(user?.user_metadata?.full_name||m.sender_name||'YOU'));
       const time=m.created_at?new Date(m.created_at).toLocaleString():'';
       const image=m.image_url?'<a class="support-image-link" href="'+esc(m.image_url)+'" target="_blank" rel="noopener"><img class="support-image" src="'+esc(m.image_url)+'" alt="Image attached to customer service message" loading="lazy"></a>':'';
-      const body=m.message?'<p>'+esc(m.message)+'</p>':'';
-      return '<article class="support-bubble '+(fromService?'from-service':'from-customer')+'"><div class="support-bubble-head"><strong>'+label+'</strong><time>'+esc(time)+'</time></div>'+body+image+'</article>';
+      const body=(m.contact_reason?'<p class="muted"><strong>Reason:</strong> '+esc(m.contact_reason)+'</p>':'')+(m.message?'<p>'+esc(m.message)+'</p>':'');
+      const linkedOrder=m.supportOrder?'<div class="support-linked-order" style="margin-top:8px;padding:10px;border:1px solid var(--line,#dbe2ea);border-radius:10px"><strong>Linked order #'+esc(m.supportOrder.id.slice(0,8).toUpperCase())+'</strong><p class="muted">'+esc(statusLabel(m.supportOrder.status))+' · '+esc(fmt(m.supportOrder.subtotal,m.supportOrder.currency||'USD'))+'</p>'+orderItemsMarkup(m.supportOrder.items)+'<p class="muted">'+esc(m.supportOrder.customer_name||'')+' · '+esc(m.supportOrder.customer_email||'')+'</p>'+(m.supportOrder.delivery_address?'<p class="muted">Delivery: '+esc(m.supportOrder.delivery_address)+', '+esc(m.supportOrder.delivery_country||'')+'</p>':'')+(m.supportOrder.tracking_number?'<p class="muted">Tracking: '+esc(m.supportOrder.tracking_number)+'</p>':'')+'</div>':'';
+      return '<article class="support-bubble '+(fromService?'from-service':'from-customer')+'"><div class="support-bubble-head"><strong>'+label+'</strong><time>'+esc(time)+'</time></div>'+body+linkedOrder+image+'</article>';
     }).join('')||'<article class="support-bubble from-service"><div class="support-bubble-head"><strong>'+(seller?customerServiceLabel(getSellerOwnerKey()):'WORTHINGTON AUTOS · CUSTOMER SERVICE')+'</strong></div><p>'+(seller?'Choose a customer to view this storefront’s support conversation.':'Welcome to WORTHINGTON AUTOS Customer Service. Please leave your question or enquiry here. Our team will review your message and reply as soon as possible.')+'</p></article>';
   }
   function supportScrollToNewest(el){
@@ -5073,7 +5097,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   async function openSupport(){
     if(!user){requireAccount('Please log in or create an account to contact customer service.');return}
     const seller=user?.app_metadata?.role==='seller';
-    if(seller)activeSupportCustomerId=null;
+    if(seller)activeSupportCustomerId=null;else{selectedSupportOrderId='';supportContactReason='';}
     open('supportBackdrop');
     const content=$('supportContent');
     if(content){
@@ -5102,14 +5126,14 @@ html[data-theme="dark"] #accountPanel #accountLogout {
         // The inbox initially retrieves metadata only, never message bodies.
         // Full message content is requested only after the seller selects a customer.
         const {data:metadata,error:metadataError}=await db.from('support_messages')
-          .select('id,user_id,sender_role,sender_name,created_at,read_at,storefront_owner')
+          .select('id,user_id,sender_role,sender_name,created_at,read_at,storefront_owner,order_id,contact_reason')
           .eq('storefront_owner',getSellerOwnerKey())
           .order('created_at',{ascending:false}).limit(300);
         if(metadataError)throw metadataError;
         sellerMessageRows=(metadata||[]).reverse();
         if(activeSupportCustomerId){
           const {data:selectedData,error:selectedError}=await db.from('support_messages')
-            .select('id,user_id,sender_role,sender_name,message,image_url,created_at,read_at,storefront_owner')
+            .select('id,user_id,sender_role,sender_name,message,image_url,created_at,read_at,storefront_owner,order_id,contact_reason')
             .eq('user_id',activeSupportCustomerId).eq('storefront_owner',getSellerOwnerKey())
             .order('created_at',{ascending:false}).limit(150);
           if(selectedError)throw selectedError;
@@ -5130,6 +5154,11 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       }
       let customerStockRequests=[];
       if(!seller){
+        await getCustomerServicePresence();
+        const {data:orders,error:ordersError}=await db.from('orders').select('id,status,created_at,subtotal,currency,items,storefront_owner').eq('user_id',user.id).eq('storefront_owner',STOREFRONT_OWNER_KEY).order('created_at',{ascending:false}).limit(30);
+        if(ordersError)console.warn('Could not load orders for support:',ordersError.message);
+        customerSupportOrders=orders||[];
+        if(selectedSupportOrderId&&!customerSupportOrders.some(o=>o.id===selectedSupportOrderId))selectedSupportOrderId='';
         const {data:requests}=await db.from('availability_requests').select('id,status,selected_color,created_at,vehicles(title)').eq('user_id',user.id).eq('storefront_owner',STOREFRONT_OWNER_KEY).order('created_at',{ascending:false}).limit(5);
         customerStockRequests=requests||[];
       }
@@ -5139,7 +5168,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
         if(seller){
           content.innerHTML='<div class="seller-support-layout" style="display:grid;grid-template-columns:minmax(180px,0.75fr) minmax(0,1.6fr);gap:14px;align-items:start"><aside><h3 style="margin:0 0 10px">Customers</h3><div id="sellerSupportCustomerList"></div></aside><section id="sellerSupportActiveConversation"><p class="muted">Choose a customer to open the conversation.</p></section></div>';
         }else{
-          content.innerHTML='<div id="customerStockRequestStatus"></div><div id="supportMessageHistory" style="max-height:360px;overflow:auto"></div><form id="customerSupportForm" class="field"><label>Send a message</label><textarea id="customerSupportText" maxlength="4000" placeholder="How can we help?"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send message</button></form>';
+          content.innerHTML='<div id="customerSupportIntake"></div><div id="customerStockRequestStatus"></div><div id="supportMessageHistory" style="max-height:360px;overflow:auto"></div><form id="customerSupportForm" class="field"><label>Send a message</label><textarea id="customerSupportText" maxlength="4000" placeholder="How can we help?"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send message</button></form>';
         }
       }
       if(seller){
@@ -5156,6 +5185,8 @@ html[data-theme="dark"] #accountPanel #accountLogout {
           const selectedRequests=(stockRequests||[]).filter(r=>r.user_id===activeSupportCustomerId);
           const selectedMessages=messages;
           const selectedCustomer=customers.get(activeSupportCustomerId);
+          let relatedOrders=[];
+          if(activeSupportCustomerId){const {data:orderRows,error:orderRowsError}=await db.from('orders').select('id,status,created_at,subtotal,currency,items,storefront_owner,customer_name,customer_email,phone,delivery_address,delivery_country,tracking_number').eq('user_id',activeSupportCustomerId).eq('storefront_owner',getSellerOwnerKey()).order('created_at',{ascending:false}).limit(30);if(orderRowsError)console.warn('Could not load customer orders in support:',orderRowsError.message);relatedOrders=orderRows||[];messages.forEach(m=>{m.supportOrder=relatedOrders.find(o=>o.id===m.order_id)||null;});}
           active.innerHTML=activeSupportCustomerId?'<h3 style="margin:0 0 10px">Conversation · '+esc(selectedCustomer?.name||activeSupportCustomerId.slice(0,8))+'</h3><div id="sellerSelectedStockRequests">'+selectedRequests.map(r=>{const attended=r.status==='contacted';return '<article class="seller-order" style="margin:0 0 10px;padding:12px"><strong>Stock request · '+(attended?'Attended to':'Pending')+'</strong><p class="muted">'+esc(r.vehicles?.title||'Requested vehicle')+' · '+esc(r.selected_color||'Standard')+'</p>'+(r.customer_note?'<p class="muted">'+esc(r.customer_note)+'</p>':'')+(attended?'<span class="status ok">Attended to</span>':'<button class="btn primary" type="button" data-attend-request="'+esc(r.id)+'">Mark as attended to</button>')+'</article>';}).join('')+'</div><div id="sellerSelectedSupportHistory" style="max-height:300px;overflow:auto">'+supportHistoryMarkup(selectedMessages,true)+'</div><form data-reply-user="'+esc(activeSupportCustomerId)+'" class="field"><label>Reply to this customer</label><textarea name="reply" maxlength="4000" placeholder="Write your reply…"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send reply</button></form>':'<p class="muted">Choose a customer to open the conversation.</p>';
           if(initial&&activeSupportCustomerId)supportScrollToNewest(active.querySelector('#sellerSelectedSupportHistory'));
         }
@@ -5167,6 +5198,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
             return '<div class="support-stock-status '+(attended?'is-attended':'is-pending')+'"><strong>Stock request · '+(attended?'Attended to':'Pending')+'</strong><span>'+esc(r.vehicles?.title||'Requested vehicle')+' · '+esc(r.selected_color||'Standard')+'</span></div>';
           }).join('');
         }
+        const intake=$('customerSupportIntake');if(intake)intake.innerHTML=customerSupportIntakeMarkup();
         const history=$('supportMessageHistory');
         supportScrollUpdate(history,supportHistoryMarkup(messages,false),initial);
       }
@@ -5223,9 +5255,13 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       }
       const supportOwnerKey=customer?STOREFRONT_OWNER_KEY:getSellerOwnerKey();
       if(!supportOwnerKey){alert('Your owner access needs to be refreshed. Please sign out and sign back in.');return;}
-      const {error}=await db.from('support_messages').insert({user_id:target,storefront_owner:supportOwnerKey,sender_role:customer?'customer':'seller',sender_name:customer?(user.user_metadata?.full_name||user.email?.split('@')[0]||'Customer'):(user.user_metadata?.owner_key==='raynord'?'Raynord Customer Service':'WORTHINGTON AUTOS Customer Service'),message,image_url:imageUrl});
+      const contactReason=customer?($('supportContactReason')?.value||''):null;
+      const orderId=customer?($('supportOrderSelect')?.value||null):null;
+      if(customer&&!supportOwnerOnline&&!contactReason)throw new Error('Please select a reason for contacting customer service.');
+      const {error}=await db.from('support_messages').insert({user_id:target,storefront_owner:supportOwnerKey,sender_role:customer?'customer':'seller',sender_name:customer?(user.user_metadata?.full_name||user.email?.split('@')[0]||'Customer'):(user.user_metadata?.owner_key==='raynord'?'Raynord Customer Service':'WORTHINGTON AUTOS Customer Service'),message,image_url:imageUrl,order_id:orderId,contact_reason:contactReason});
       if(error)throw error;
       field.value='';
+      if(customer){selectedSupportOrderId=orderId||'';supportContactReason=contactReason||'';}
       if(form.elements.attachment)form.elements.attachment.value='';
       await loadSupportMessages({initial:false,afterSend:true});
     }catch(err){alert('Message could not be sent: '+(err.message||'Please try again.'))}
@@ -5481,6 +5517,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     renderOwnerControls();
     refreshSupportUnreadCount();
     if (user?.app_metadata?.role === 'seller') {
+      startOwnerSupportPresence();
       startOwnerOrderNotifications();
       const oldOrdersPanel = $('sellerOrders');
       if (oldOrdersPanel) oldOrdersPanel.remove();
