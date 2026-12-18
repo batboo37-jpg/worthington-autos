@@ -5236,7 +5236,26 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   });
   $('supportContent').addEventListener('click',async e=>{
     const orderLink=e.target.closest('[data-open-support-order]');
-    if(orderLink){const orderId=orderLink.dataset.openSupportOrder;prepareSellerMenuDestination();await loadSellerOrders({focusOrderId:orderId});return;}
+    if(orderLink){
+      e.preventDefault();
+      e.stopPropagation();
+      const orderId=orderLink.dataset.openSupportOrder;
+      // Close the customer-service overlay before navigating; otherwise it
+      // remains above the seller dashboard and hides the order management page.
+      close('supportBackdrop', true);
+      prepareSellerMenuDestination();
+      const sellerPanel=$('sellerPanel');
+      if(sellerPanel)sellerPanel.style.display='block';
+      await loadSellerOrders({focusOrderId:orderId});
+      const ordersPanel=$('sellerOrders');
+      if(ordersPanel){
+        ordersPanel.style.display='block';
+        ordersPanel.scrollIntoView({behavior:'smooth',block:'start'});
+        const target=ordersPanel.querySelector('[data-order="'+CSS.escape(orderId)+'"]');
+        if(target)target.scrollIntoView({behavior:'smooth',block:'center'});
+      }
+      return;
+    }
     const mode=e.target.closest('[data-support-mode]');
     if(mode){
       supportContactMode=mode.dataset.supportMode;
