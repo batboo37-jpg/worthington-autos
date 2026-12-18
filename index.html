@@ -5056,7 +5056,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       const time=m.created_at?new Date(m.created_at).toLocaleString():'';
       const image=m.image_url?'<a class="support-image-link" href="'+esc(m.image_url)+'" target="_blank" rel="noopener"><img class="support-image" src="'+esc(m.image_url)+'" alt="Image attached to customer service message" loading="lazy"></a>':'';
       const body=(m.contact_reason?'<p class="muted"><strong>Reason:</strong> '+esc(m.contact_reason)+'</p>':'')+(m.message?'<p>'+esc(m.message)+'</p>':'');
-      const linkedOrder=m.supportOrder?'<div class="support-linked-order" style="margin-top:8px;padding:10px;border:1px solid var(--line,#dbe2ea);border-radius:10px"><strong>Linked order #'+esc(m.supportOrder.id.slice(0,8).toUpperCase())+'</strong><p class="muted">'+esc(statusLabel(m.supportOrder.status))+' · '+esc(fmt(m.supportOrder.subtotal,m.supportOrder.currency||'USD'))+'</p>'+orderItemsMarkup(m.supportOrder.items)+'<p class="muted">'+esc(m.supportOrder.customer_name||'')+' · '+esc(m.supportOrder.customer_email||'')+'</p>'+(m.supportOrder.delivery_address?'<p class="muted">Delivery: '+esc(m.supportOrder.delivery_address)+', '+esc(m.supportOrder.delivery_country||'')+'</p>':'')+(m.supportOrder.tracking_number?'<p class="muted">Tracking: '+esc(m.supportOrder.tracking_number)+'</p>':'')+(seller?'<button type="button" class="btn primary" data-open-support-order="'+esc(m.supportOrder.id)+'" style="margin-top:9px">Open this order in Order Management</button>':'')+'</div>':'';
+      const linkedOrder=m.supportOrder?'<div class="support-linked-order" style="margin-top:8px;padding:10px;border:1px solid var(--line,#dbe2ea);border-radius:10px"><strong>Linked order #'+esc(m.supportOrder.id.slice(0,8).toUpperCase())+'</strong><p class="muted">'+esc(statusLabel(m.supportOrder.status))+' · '+esc(fmt(m.supportOrder.subtotal,m.supportOrder.currency||'USD'))+'</p>'+orderItemsMarkup(m.supportOrder.items)+'<p class="muted">'+esc(m.supportOrder.customer_name||'')+' · '+esc(m.supportOrder.customer_email||'')+'</p>'+(m.supportOrder.delivery_address?'<p class="muted">Delivery: '+esc(m.supportOrder.delivery_address)+', '+esc(m.supportOrder.delivery_country||'')+'</p>':'')+(m.supportOrder.tracking_number?'<p class="muted">Tracking: '+esc(m.supportOrder.tracking_number)+'</p>':'')+(seller?'<button type="button" class="btn primary" data-open-support-order="'+esc(m.supportOrder.id)+'" style="margin-top:9px">Open this order in Order Management</button>':refundProgressMarkup(m.supportOrder))+'</div>':'';
       return '<article class="support-bubble '+(fromService?'from-service':'from-customer')+'"><div class="support-bubble-head"><strong>'+label+'</strong><time>'+esc(time)+'</time></div>'+body+linkedOrder+image+'</article>';
     }).join('')||'<article class="support-bubble from-service"><div class="support-bubble-head"><strong>'+(seller?customerServiceLabel(getSellerOwnerKey()):'WORTHINGTON AUTOS · CUSTOMER SERVICE')+'</strong></div><p>'+(seller?'Choose a customer to view this storefront’s support conversation.':'Welcome to WORTHINGTON AUTOS Customer Service. Please leave your question or enquiry here. Our team will review your message and reply as soon as possible.')+'</p></article>';
   }
@@ -5153,7 +5153,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
           messages=(selectedData||[]).reverse();
         }
       }else{
-        const {data,error}=await db.from('support_messages').select('id,user_id,sender_role,sender_name,message,image_url,created_at,read_at,storefront_owner')
+        const {data,error}=await db.from('support_messages').select('id,user_id,sender_role,sender_name,message,image_url,created_at,read_at,storefront_owner,order_id,contact_reason')
           .eq('user_id',user.id).eq('storefront_owner',STOREFRONT_OWNER_KEY).order('created_at',{ascending:false}).limit(150);
         if(error)throw error;
         messages=(data||[]).reverse();
@@ -5203,7 +5203,11 @@ html[data-theme="dark"] #accountPanel #accountLogout {
           const selectedMessages=messages;
           const selectedCustomer=customers.get(activeSupportCustomerId);
           let relatedOrders=[];
-          if(activeSupportCustomerId){const {data:orderRows,error:orderRowsError}=await db.from('orders').select('id,status,created_at,subtotal,currency,items,storefront_owner,customer_name,customer_email,phone,delivery_address,delivery_country,tracking_number').eq('user_id',activeSupportCustomerId).eq('storefront_owner',getSellerOwnerKey()).order('created_at',{ascending:false}).limit(30);if(orderRowsError)console.warn('Could not load customer orders in support:',orderRowsError.message);relatedOrders=orderRows||[];messages.forEach(m=>{m.supportOrder=relatedOrders.find(o=>o.id===m.order_id)||null;});}
+          if(activeSupportCustomerId){const {data:orderRows,error:orderRowsError}=await db.from('orders').select('id,status,created_at,subtotal,currency,items,storefront_owner,customer_name,customer_email,phone,delivery_address,delivery_country,tracking_number,refund_status,refund_amount,refund_method,refund_reference,refund_notes,refund_updated_at').eq('user_id',activeSupportCustomerId).eq('storefront_owner',getSellerOwnerKey()).order('created_at',{ascending:false}).limit(30);if(orderRowsError)console.warn('Could not load customer orders in support:',orderRowsError.message);relatedOrders=orderRows||[];messages.forEach(m=>{m.supportOrder=relatedOrders.find(o=>o.id===m.order_id)||null;});
+          // Convert a customer's order-linked refund complaint into the first tracked refund stage.
+          const refundOrderIds=[...new Set(messages.filter(m=>m.sender_role==='customer'&&m.order_id&&/refund/i.test(m.contact_reason||'')).map(m=>m.order_id))];
+          for(const refundOrderId of refundOrderIds){const order=relatedOrders.find(o=>o.id===refundOrderId);if(order&&(!order.refund_status||order.refund_status==='not_requested')){const {error:refundRequestError}=await db.from('orders').update({refund_status:'requested',refund_updated_at:new Date().toISOString(),refund_notes:order.refund_notes||'Customer requested a refund through Customer Service.'}).eq('id',refundOrderId).eq('storefront_owner',getSellerOwnerKey());if(!refundRequestError)order.refund_status='requested';}}
+        }
           active.innerHTML=activeSupportCustomerId?'<h3 style="margin:0 0 10px">Conversation · '+esc(selectedCustomer?.name||activeSupportCustomerId.slice(0,8))+'</h3><div id="sellerSelectedStockRequests">'+selectedRequests.map(r=>{const attended=r.status==='contacted';return '<article class="seller-order" style="margin:0 0 10px;padding:12px"><strong>Stock request · '+(attended?'Attended to':'Pending')+'</strong><p class="muted">'+esc(r.vehicles?.title||'Requested vehicle')+' · '+esc(r.selected_color||'Standard')+'</p>'+(r.customer_note?'<p class="muted">'+esc(r.customer_note)+'</p>':'')+(attended?'<span class="status ok">Attended to</span>':'<button class="btn primary" type="button" data-attend-request="'+esc(r.id)+'">Mark as attended to</button>')+'</article>';}).join('')+'</div><div id="sellerSelectedSupportHistory" style="max-height:300px;overflow:auto">'+supportHistoryMarkup(selectedMessages,true)+'</div><form data-reply-user="'+esc(activeSupportCustomerId)+'" class="field"><label>Reply to this customer</label><textarea name="reply" maxlength="4000" placeholder="Write your reply…"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send reply</button></form>':'<p class="muted">Choose a customer to open the conversation.</p>';
           if(initial&&activeSupportCustomerId)supportScrollToNewest(active.querySelector('#sellerSelectedSupportHistory'));
         }
@@ -5349,6 +5353,14 @@ html[data-theme="dark"] #accountPanel #accountLogout {
 
   function refundStatusLabel(status) {
     return ({not_requested:'No refund started',requested:'Refund requested',under_review:'Under review',approved:'Refund approved',processing:'Refund being processed',refunded:'Refund completed',rejected:'Refund declined'})[status] || 'No refund started';
+  }
+  function refundProgressMarkup(o) {
+    const stages=[['requested','Refund requested'],['under_review','Under review'],['approved','Refund approved'],['processing','Refund being processed'],['refunded','Refund completed']];
+    const status=o.refund_status||'not_requested';
+    if(status==='not_requested')return '';
+    const current=stages.findIndex(x=>x[0]===status);
+    const rejected=status==='rejected';
+    return '<section class="order-refund-progress" style="margin:12px 0;padding:13px;border:1px solid var(--line,#dbe2ea);border-radius:12px"><h4 style="margin:0 0 7px">Refund tracking</h4><p><strong>Current update:</strong> '+esc(refundStatusLabel(status))+'</p>'+(rejected?'<p class="muted">The refund request was declined. Please check the customer service conversation for details.</p>':'<ol style="padding-left:20px;margin:8px 0">'+stages.map((x,i)=>'<li style="margin:5px 0;color:'+(current>=i?'var(--green,#16834a)':'var(--muted,#718096)')+';font-weight:'+(current===i?'700':'400')+'">'+x[1]+'</li>').join('')+'</ol>')+(o.refund_amount!=null?'<p class="muted">Refund amount: '+fmt(o.refund_amount,o.currency||'USD')+'</p>':'')+(o.refund_method?'<p class="muted">Refund method: '+esc(o.refund_method)+'</p>':'')+(o.refund_reference?'<p class="muted">Reference: '+esc(o.refund_reference)+'</p>':'')+(o.refund_updated_at?'<p class="muted">Last updated: '+new Date(o.refund_updated_at).toLocaleString()+'</p>':'')+'</section>';
   }
   function refundManagementMarkup(o) {
     const stages=[['requested','1. Request received'],['under_review','2. Review order and payment'],['approved','3. Approve refund'],['processing','4. Send refund through payment provider'],['refunded','5. Confirm refund completed']];
@@ -5540,6 +5552,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
         <p class="muted"><strong>Estimated delivery:</strong> ${o.delivery_working_days ? `${esc(o.delivery_working_days)} working days · ${o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Date pending"}` : (o.estimated_delivery ? new Date(o.estimated_delivery + "T00:00:00").toLocaleDateString() : "Not selected")}</p>
         <span class="order-status">${esc(statusLabel(o.status))}</span>
         ${progressMarkup(o.status)}
+        ${refundProgressMarkup(o)}
         <p style="font-weight:700;margin:10px 0">${fmt(o.subtotal, o.currency)}</p>
       </article>`).join('') || '<p class="muted">No orders yet.</p>';
   }
