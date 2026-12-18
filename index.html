@@ -5189,7 +5189,11 @@ html[data-theme="dark"] #accountPanel #accountLogout {
         if(stockError)throw stockError;
         const customers=new Map();
         (stockRequests||[]).forEach(r=>{if(!customers.has(r.user_id))customers.set(r.user_id,{id:r.user_id,name:r.customer_name||('Customer '+r.user_id.slice(0,8)),email:r.customer_email||'',latest:r.created_at,unread:0});});
-        sellerMessageRows.forEach(m=>{if(!customers.has(m.user_id))customers.set(m.user_id,{id:m.user_id,name:m.sender_name||('Customer '+m.user_id.slice(0,8)),email:'',latest:m.created_at,unread:0});if(!customers.get(m.user_id).latest||new Date(m.created_at)>new Date(customers.get(m.user_id).latest))customers.get(m.user_id).latest=m.created_at;if(m.sender_role==='customer'&&!m.read_at)customers.get(m.user_id).unread++;});
+        // Only customer-authored messages may create a customer entry. Seller replies
+        // share the conversation's user_id and carry the support mailbox name; treating
+        // those replies as customer records makes the customer-service Gmail appear
+        // in the customer/complaints list.
+        sellerMessageRows.filter(m=>m.sender_role==='customer').forEach(m=>{if(!customers.has(m.user_id))customers.set(m.user_id,{id:m.user_id,name:m.sender_name||('Customer '+m.user_id.slice(0,8)),email:'',latest:m.created_at,unread:0});if(!customers.get(m.user_id).latest||new Date(m.created_at)>new Date(customers.get(m.user_id).latest))customers.get(m.user_id).latest=m.created_at;if(!m.read_at)customers.get(m.user_id).unread++;});
         const customerRows=[...customers.values()].sort((a,b)=>new Date(b.latest||0)-new Date(a.latest||0));
         if(activeSupportCustomerId&&!customers.has(activeSupportCustomerId))activeSupportCustomerId=null;
         const list=$('sellerSupportCustomerList'),active=$('sellerSupportActiveConversation');
