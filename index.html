@@ -5357,11 +5357,29 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       panel.innerHTML = '<h2>Order management</h2><p class="muted">Orders could not be loaded: ' + esc(error.message) + '</p>';
       return;
     }
+
+    // A customer-service complaint may refer to an older order that is not
+    // included in the latest 100. Fetch the exact selected order by ID so
+    // Manage Order always opens the order attached to that complaint.
+    const sellerOrders = data || [];
+    if (options.focusOrderId && !sellerOrders.some(order => String(order.id) === String(options.focusOrderId))) {
+      let focusedOrderQuery = db.from('orders').select('*').eq('id', options.focusOrderId);
+      if (ownerKey !== 'owner1') focusedOrderQuery = focusedOrderQuery.eq('storefront_owner', ownerKey);
+      const { data: focusedOrder, error: focusedOrderError } = await focusedOrderQuery.maybeSingle();
+      if (focusedOrderError) {
+        panel.innerHTML = '<h2>Order management</h2><p class="muted">The selected order could not be loaded: ' + esc(focusedOrderError.message) + '</p>';
+        panel.style.display = 'block';
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      if (focusedOrder) sellerOrders.unshift(focusedOrder);
+    }
+
     panel.innerHTML = `
       <h2>Order management</h2>
       <p class="muted">${ownerKey === 'owner1' ? 'Showing orders from both your storefront and Raynord’s storefront.' : 'Showing only orders placed through the Raynord storefront link.'} Update delivery status here; changes appear for the customer.</p>
       ${ownerKey === 'raynord' ? '<p class="raynord-storefront-tag"><strong>Storefront:</strong> RAYNORD · Orders from Raynord’s link only</p>' : ''}
-      ${(data || []).map(o => `
+      ${(sellerOrders || []).map(o => `
         <article class="seller-order" data-order="${esc(o.id)}">
           <h3>Order #${esc(o.id.slice(0,8).toUpperCase())}</h3>
            ${ownerKey === 'raynord' ? '<p class="raynord-order-store"><strong>Storefront:</strong> RAYNORD</p>' : ''}
