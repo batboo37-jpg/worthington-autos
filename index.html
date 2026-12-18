@@ -5217,6 +5217,10 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       }
     }
   }
+  $('supportContent').addEventListener('change',e=>{
+    if(e.target.id==='supportContactReason')supportContactReason=e.target.value;
+    if(e.target.id==='supportOrderSelect')selectedSupportOrderId=e.target.value;
+  });
   $('supportContent').addEventListener('click',async e=>{
     const select=e.target.closest('[data-select-support-customer]');
     if(select){activeSupportCustomerId=select.dataset.selectSupportCustomer;await loadSupportMessages({initial:true});return;}
