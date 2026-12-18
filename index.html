@@ -4965,7 +4965,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
 
   // ===== CUSTOMER SERVICE MESSAGING =====
   let supportRefreshBusy=false,supportSending=false,supportQueuedOptions=null;
-  let supportOwnerOnline=false, customerSupportOrders=[], selectedSupportOrderId='', supportContactReason='';
+  let supportOwnerOnline=false, customerSupportOrders=[], selectedSupportOrderId='', supportContactReason='', supportContactMode='message';
   const supportContactReasons=['Order complaint','Payment issue','Delivery or tracking','Refund or cancellation','Product information','Account or website problem','Other'];
   async function refreshOwnerSupportPresence(){
     if(user?.app_metadata?.role!=='seller')return;
@@ -4986,7 +4986,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   }
   function customerSupportIntakeMarkup(){
     const orderOptions='<option value="">General enquiry — no order selected</option>'+customerSupportOrders.map(o=>{const label='Order #'+o.id.slice(0,8).toUpperCase()+' · '+statusLabel(o.status)+' · '+new Date(o.created_at).toLocaleDateString();return '<option value="'+esc(o.id)+'" '+(selectedSupportOrderId===o.id?'selected':'')+'>'+esc(label)+'</option>';}).join('');
-    return '<section class="support-intake" style="margin:0 0 14px;padding:13px;border:1px solid var(--line,#dbe2ea);border-radius:12px"><strong>'+(supportOwnerOnline?'What can we help you with?':'Our customer-service team is currently offline')+'</strong><p class="muted" style="margin:5px 0 10px">'+(supportOwnerOnline?'You can attach an order so our team has the right context.':'Please tell us why you are contacting us. We will review your message and reply when available.')+'</p><label for="supportContactReason">Reason for contacting us</label><select id="supportContactReason" style="width:100%;margin:5px 0 10px"><option value="">Select a reason…</option>'+supportContactReasons.map(x=>'<option value="'+esc(x)+'" '+(supportContactReason===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select><label for="supportOrderSelect">Related order (optional)</label><select id="supportOrderSelect" style="width:100%;margin:5px 0 0">'+orderOptions+'</select></section>';
+    return '<section class="support-intake" style="margin:0 0 14px;padding:13px;border:1px solid var(--line,#dbe2ea);border-radius:12px"><strong>'+(supportOwnerOnline?'Customer care is online':'Customer care is currently offline')+'</strong><p class="muted" style="margin:5px 0 10px">'+(supportOwnerOnline?'Choose live chat to speak with our team, or send a message for a reply later.':'Leave a message and our team will respond when available.')+'</p>'+(supportOwnerOnline?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><button type="button" class="btn primary" data-support-mode="live">Talk live with customer care</button><button type="button" class="btn outline" data-support-mode="message">Leave a message</button></div>':'<button type="button" class="btn outline" data-support-mode="message" style="margin:0 0 12px">Leave a message</button>')+'<p class="muted" id="supportContactModeNote" style="margin:0 0 10px">'+(supportContactMode==='live'&&supportOwnerOnline?'Live chat selected. Type your message below.':'You can send a message at any time.')+'</p><label for="supportContactReason">Reason for contacting us (optional)</label><select id="supportContactReason" style="width:100%;margin:5px 0 10px"><option value="">Choose a reason (optional)…</option>'+supportContactReasons.map(x=>'<option value="'+esc(x)+'" '+(supportContactReason===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select><label for="supportOrderSelect">Related order (optional)</label><select id="supportOrderSelect" style="width:100%;margin:5px 0 0">'+orderOptions+'</select></section>';
   }
   function ensureSupportDashboardNotices(){
     const seller=user?.app_metadata?.role==='seller';
@@ -5222,6 +5222,14 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     if(e.target.id==='supportOrderSelect')selectedSupportOrderId=e.target.value;
   });
   $('supportContent').addEventListener('click',async e=>{
+    const mode=e.target.closest('[data-support-mode]');
+    if(mode){
+      supportContactMode=mode.dataset.supportMode;
+      const note=$('supportContactModeNote');
+      if(note)note.textContent=supportContactMode==='live'&&supportOwnerOnline?'Live chat selected. Type your message below.':'Message mode selected. Our team will reply when available.';
+      const input=$('customerSupportText');if(input){input.placeholder=supportContactMode==='live'?'Type your message to customer care…':'Write your message for customer care…';input.focus();}
+      return;
+    }
     const select=e.target.closest('[data-select-support-customer]');
     if(select){activeSupportCustomerId=select.dataset.selectSupportCustomer;await loadSupportMessages({initial:true});return;}
     const button=e.target.closest('[data-attend-request]');
@@ -5261,7 +5269,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       if(!supportOwnerKey){alert('Your owner access needs to be refreshed. Please sign out and sign back in.');return;}
       const contactReason=customer?($('supportContactReason')?.value||''):null;
       const orderId=customer?($('supportOrderSelect')?.value||null):null;
-      if(customer&&!supportOwnerOnline&&!contactReason)throw new Error('Please select a reason for contacting customer service.');
+      // Contact reason is optional; customers may start a chat or leave a message without choosing one.
       const {error}=await db.from('support_messages').insert({user_id:target,storefront_owner:supportOwnerKey,sender_role:customer?'customer':'seller',sender_name:customer?(user.user_metadata?.full_name||user.email?.split('@')[0]||'Customer'):(user.user_metadata?.owner_key==='raynord'?'Raynord Customer Service':'WORTHINGTON AUTOS Customer Service'),message,image_url:imageUrl,order_id:orderId,contact_reason:contactReason});
       if(error)throw error;
       field.value='';
