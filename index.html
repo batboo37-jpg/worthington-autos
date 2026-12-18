@@ -3603,10 +3603,10 @@ html[data-theme="dark"] #accountPanel #accountLogout {
           <p class="stock-state ${inStock ? '' : 'out'}">${inStock ? '✓ In stock' : '✕ Out of stock'}</p>
           <div style="margin-top:14px">
             <strong style="display:block;margin-bottom:9px">Choose colour</strong>
-            <div id="detailColorOptions" style="display:flex;flex-wrap:wrap;gap:9px">
-              ${colors.map(c => '<button type="button" class="detail-color-option' + (initialColor === c ? ' selected' : '') + '" data-detail-color="' + esc(c) + '" aria-pressed="' + (initialColor === c ? 'true' : 'false') + '">' + esc(c) + '</button>').join('')}
-            </div>
-            <input type="hidden" id="detailColor" value="${esc(initialColor)}">
+            <select id="detailColor" class="detail-color-select" aria-label="Choose vehicle colour" style="width:100%;max-width:420px">
+              <option value="">Select a colour</option>
+              ${colors.map(c => '<option value="' + esc(c) + '"' + (initialColor === c ? ' selected' : '') + '>' + esc(c) + '</option>').join('')}
+            </select>
           </div>
           ${inStock ? '' : '<label for="availabilityNote" style="display:block;margin-top:14px;font-weight:700">Message (optional)</label><textarea id="availabilityNote" rows="3" maxlength="500" placeholder="Tell us if you have a preferred timeframe..." style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:6px"></textarea>'}
           <button class="btn add-gold" style="width:100%;margin-top:16px" id="detailAdd" ${!initialColor ? 'disabled' : ''}>${inStock ? 'Add to cart' : 'Request this item'}</button>
@@ -3704,16 +3704,8 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       swipeStartX = null;
     }, { passive:true });
     showGalleryImage(0);
-    $('detailColorOptions').addEventListener('click', e => {
-      const option = e.target.closest('[data-detail-color]');
-      if (!option) return;
-      $('detailColor').value = option.dataset.detailColor;
-      $('detailColorOptions').querySelectorAll('[data-detail-color]').forEach(button => {
-        const selected = button === option;
-        button.classList.toggle('selected', selected);
-        button.setAttribute('aria-pressed', selected ? 'true' : 'false');
-      });
-      $('detailAdd').disabled = false;
+    $('detailColor').addEventListener('change', () => {
+      $('detailAdd').disabled = !$('detailColor').value;
     });
     $('detailAdd').addEventListener('click', async () => {
       if (!user) { requireAccount(inStock ? 'Please log in or create an account before adding items to your cart.' : 'Please log in or create an account to request this item.'); return; }
@@ -5613,20 +5605,13 @@ html[data-theme="dark"] .product .price {
 }
 </style>
 
-<style id="detail-colour-choice-swatches">
-.detail-color-option{
-  display:inline-flex;align-items:center;justify-content:center;
-  min-height:42px;padding:9px 14px;border:1px solid var(--line);
+<style id="detail-colour-dropdown">
+.detail-color-select{
+  min-height:46px;padding:11px 42px 11px 13px;border:1px solid var(--line);
   border-radius:11px;background:var(--white);color:var(--ink);
-  font-size:13px;font-weight:700;cursor:pointer;transition:.18s;
+  font-size:15px;font-weight:600;cursor:pointer;
 }
-.detail-color-option:hover{border-color:var(--gold);background:#fffbeb}
-.detail-color-option.selected{
-  border:2px solid var(--gold);background:#fff7e5;color:#172538;
-  box-shadow:0 0 0 2px rgba(216,173,98,.16);
-}
-html[data-theme="dark"] .detail-color-option{background:#17283d;color:#e5edf7;border-color:#40536b}
-html[data-theme="dark"] .detail-color-option.selected{background:#49391f;color:#ffe3a1;border-color:#d8ad62}
+.detail-color-select:focus{outline:2px solid var(--gold);outline-offset:2px}
 </style>
 </body>
 </html>
