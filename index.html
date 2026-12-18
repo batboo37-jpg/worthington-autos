@@ -3481,8 +3481,8 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     const cards = list.map(p => {
       const img = getGallery(p)[0] || '';
       const stats = getProductReviewStats(p.id);
-      return `<article class="product">
-        <div class="product-photo" data-details="${esc(p.id)}">
+      return `<article class="product" data-product-card="${esc(p.id)}" tabindex="0" aria-label="View details for ${esc(p.title)}">
+        <div class="product-photo">
           <span class="product-category">${esc(p.category)}</span>
           ${img ? `<img src="${esc(img)}" alt="${esc(p.title)}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x400/e2e8f0/64748b?text=Photo+unavailable';this.style.objectFit='cover'">` : ''}
         </div>
@@ -3490,10 +3490,9 @@ html[data-theme="dark"] #accountPanel #accountLogout {
           <h3>${esc(p.title)}</h3>
           <div class="meta">${esc([p.year, p.make, p.model].filter(Boolean).join(' · '))}</div>
           <div class="price">${displayPrice(p)}</div>
-          <button class="product-rating" type="button" data-details="${esc(p.id)}" aria-label="${stats.count ? stats.average.toFixed(1) + ' out of 5 from ' + stats.count + ' reviews' : 'No ratings yet'}"><span class="rating-stars">${'★'.repeat(Math.round(stats.average))}${'☆'.repeat(5-Math.round(stats.average))}</span><span>${stats.count ? stats.average.toFixed(1) + ' · ' + stats.count + ' review' + (stats.count===1?'':'s') : '0 reviews'}</span></button>
+          <button class="product-rating" type="button" aria-label="${stats.count ? stats.average.toFixed(1) + ' out of 5 from ' + stats.count + ' reviews' : 'No ratings yet'}"><span class="rating-stars">${'★'.repeat(Math.round(stats.average))}${'☆'.repeat(5-Math.round(stats.average))}</span><span>${stats.count ? stats.average.toFixed(1) + ' · ' + stats.count + ' review' + (stats.count===1?'':'s') : '0 reviews'}</span></button>
           <span class="stock-pill ${p.is_in_stock === false ? 'out' : ''}">${p.is_in_stock === false ? 'Out of stock' : 'In stock'}</span>
           <div class="product-actions">
-            <button class="btn details-btn" data-details="${esc(p.id)}">View details</button>
             <select class="card-color" data-card-color="${esc(p.id)}" aria-label="Choose colour for ${esc(p.title)}">
               <option value="" selected disabled>Choose colour</option>
               ${(Array.isArray(p.color_options) && p.color_options.length ? p.color_options : ['Standard']).map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('')}
@@ -3520,12 +3519,6 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   }
 
   $('productGrid').addEventListener('click', e => {
-    const detail = e.target.closest('[data-details]');
-    if (detail) {
-      const color = detail.closest('.product')?.querySelector('[data-card-color]')?.value || '';
-      showDetails(detail.dataset.details, color);
-      return;
-    }
     const request = e.target.closest('[data-request]');
     if (request) {
       const color = request.closest('.product')?.querySelector('[data-card-color]')?.value || '';
@@ -3538,7 +3531,20 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       if (!user) { requireAccount('Please log in or create an account before adding items to your cart.'); return; }
       if (!color) { alert('Please choose a colour first.'); return; }
       addToCart(add.dataset.add, color);
+      return;
     }
+    // Product cards open details from any non-control area; controls keep their own actions.
+    if (e.target.closest('button, select, input, textarea, a, label, [contenteditable="true"]')) return;
+    const card = e.target.closest('[data-product-card]');
+    if (card) showDetails(card.dataset.productCard, card.querySelector('[data-card-color]')?.value || '');
+  });
+  $('productGrid').addEventListener('keydown', e => {
+    if (!['Enter', ' '].includes(e.key) || e.target !== e.currentTarget && !e.target.matches('[data-product-card]')) return;
+    if (e.target.closest('button, select, input, textarea, a, label')) return;
+    const card = e.target.closest('[data-product-card]');
+    if (!card) return;
+    e.preventDefault();
+    showDetails(card.dataset.productCard, card.querySelector('[data-card-color]')?.value || '');
   });
 
   const RECENTLY_VIEWED_KEY = 'worthingtonAutosRecentlyViewed';
