@@ -2904,7 +2904,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
 
   <section id="how-it-works" class="seller-panel">
     <h2>How ordering works</h2>
-    <p>Browse a vehicle, submit an order, pay 10% deposit via crypto (QR / wallet / NOWPayments terminal). Remaining 90% is due on delivery. Orders stay Pending Approval until the seller confirms payment.</p>
+    <p>Browse a vehicle, submit an order, pay a 20% deposit via crypto (QR / wallet / NOWPayments terminal). Remaining 80% is due on delivery. Orders stay Pending Approval until the seller confirms payment.</p>
   </section>
 
 
@@ -2971,7 +2971,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   </section>
 
   <div class="notice">
-    <strong>Note:</strong> A 10% deposit is collected via crypto. The remaining balance is due on delivery. Orders remain pending until the seller approves the payment.
+    <strong>Note:</strong> A 20% deposit is collected via crypto. The remaining 80% balance is due on delivery. Orders remain pending until the seller approves the payment.
   </div>
 </main>
 
@@ -3050,7 +3050,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
         <div class="field"><label for="orderAddress">Full delivery address *</label><button class="btn outline" id="useCurrentAddressBtn" type="button" style="margin:6px 0 9px">Use my current location to fill address</button><p class="muted" id="addressLookupStatus" style="display:none!important" aria-hidden="true"></p><textarea id="orderAddress" autocomplete="street-address" placeholder="House number, street, city, state..." required></textarea></div>
         <div class="field"><label for="deliveryDays">Estimated delivery period *</label><select id="deliveryDays" required><option value="">Choose delivery period</option><option value="7">7 working days</option><option value="12">12 working days</option></select><p class="muted" id="deliveryEstimate">Choose a delivery period to see the estimated date.</p></div>
         <div id="orderTotals"></div>
-        <p class="muted">10% deposit due to confirm; 90% due on delivery.</p>
+        <p class="muted">20% deposit due to confirm; 80% due on delivery.</p>
         <button class="btn primary" style="width:100%" id="continuePaymentBtn" type="button">Continue to payment</button>
       </div>
 
@@ -3093,7 +3093,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
 
       <div id="payConfirmStep" class="hidden">
         <div class="pay-confirm-header">
-          <h3>Complete your 10% deposit</h3>
+          <h3>Complete your 20% deposit</h3>
           <p class="muted" id="payConfirmIntro">Your order is now <strong>Pending Approval</strong>.</p>
         </div>
         <div id="payAmountBox" class="total" style="text-align:center;margin:12px 0 8px"></div>
@@ -4419,12 +4419,12 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   async function showCheckout() {
     if (!user) { openAuth('login'); return; }
     if (!cart.length) return;
-    const total = cartTotal(), deposit = total * 0.10, balance = total - deposit, cur = cart[0].currency || 'USD';
+    const total = cartTotal(), deposit = total * 0.20, balance = total - deposit, cur = cart[0].currency || 'USD';
     $('checkoutSummary').innerHTML = `<div class="cart-line"><span>${cart.reduce((n, x) => n + x.qty, 0)} item(s)</span><strong>${fmt(total, cur)}</strong></div>`;
     $('orderTotals').innerHTML = `
       <div class="cart-line"><span>Order total</span><strong>${fmt(total, cur)}</strong></div>
-      <div class="cart-line"><span>10% deposit</span><strong>${fmt(deposit, cur)}</strong></div>
-      <div class="cart-line"><span>90% on delivery</span><strong>${fmt(balance, cur)}</strong></div>`;
+      <div class="cart-line"><span>20% deposit</span><strong>${fmt(deposit, cur)}</strong></div>
+      <div class="cart-line"><span>80% on delivery</span><strong>${fmt(balance, cur)}</strong></div>`;
     $('orderEmail').value = user.email || '';
     $('orderName').value = user.user_metadata?.full_name || '';
     $('orderMessage').className = 'message';
@@ -4645,7 +4645,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     btn.textContent = 'Submitting…';
 
     const total = cartTotal();
-    const deposit = Math.round(total * 0.1 * 100) / 100;
+    const deposit = Math.round(total * 0.2 * 100) / 100;
     const cur = cart[0]?.currency || 'USD';
     const coin = $('paymentMethod').value;
 
@@ -4668,7 +4668,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       delivery_working_days: Number($('deliveryDays').value),
       storefront_owner: STOREFRONT_OWNER_KEY,
       estimated_delivery: calculateWorkingDayDate(Number($('deliveryDays').value)),
-      payment_terms: 'Preferred method: ' + coin + '; 10% deposit via QR/wallet or terminal',
+      payment_terms: 'Preferred method: ' + coin + '; 20% deposit via QR/wallet or terminal',
       status: 'pending_deposit'
     };
 
