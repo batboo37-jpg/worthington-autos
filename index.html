@@ -539,6 +539,14 @@ html[data-theme="dark"] .password-toggle{background:#16263a;color:#e5edf7;border
 .seller-order button { margin: 8px 6px 0 0; }
 
 /* Reviews */
+.review-author{display:flex;align-items:center;gap:8px;margin-top:9px;min-width:0;color:#26364a;font-size:13px}
+.review-avatar{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:50%;background:#f5e7c8;color:#76521a;font-size:12px;font-weight:900}
+.review-author strong{overflow-wrap:anywhere;font-weight:800}
+.review-author .review-own{margin-left:2px;padding:3px 7px;border-radius:999px;background:#e8f7ef;color:#087443;font-size:10px}
+html[data-theme="dark"] .review-author{color:#e5edf7}
+html[data-theme="dark"] .review-avatar{background:#49391f;color:#ffe3a1}
+html[data-theme="dark"] .review-author .review-own{background:#123d30;color:#9ce7c1}
+
 .review-summary {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px;
   background: #f8fafc; border-radius: 14px; margin-bottom: 12px;
@@ -3433,7 +3441,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       if (shuffledHomepageProducts.every((item, index) => index === 0 || !sameListing(item, shuffledHomepageProducts[index - 1]))) break;
     }
     homepageProductOrder = new Map(shuffledHomepageProducts.map((item, index) => [item.id, index]));
-    const { data: reviewRows, error: reviewError } = await db.from('product_reviews').select('id,vehicle_id,user_id,rating,comment,created_at').in('vehicle_id', products.map(p => p.id)).order('created_at', { ascending: false }).limit(2000);
+    const { data: reviewRows, error: reviewError } = await db.from('product_reviews').select('id,vehicle_id,user_id,reviewer_name,rating,comment,created_at').in('vehicle_id', products.map(p => p.id)).order('created_at', { ascending: false }).limit(2000);
     productReviews = reviewError ? [] : (reviewRows || []);
     renderProducts();
     if (user?.app_metadata?.role === 'seller') renderSellerInventory();
@@ -3769,7 +3777,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     const list = $('reviewsList'), summary = $('reviewsSummary'), averageEl = $('reviewsAverage'), formWrap = $('reviewFormWrap');
     if (!list || !summary || !averageEl || !formWrap) return;
     const { data, error } = await db.from('product_reviews')
-      .select('id,vehicle_id,user_id,rating,comment,created_at')
+      .select('id,vehicle_id,user_id,reviewer_name,rating,comment,created_at')
       .eq('vehicle_id', vehicleId).order('created_at', { ascending: false }).limit(100);
     if (error) {
       summary.textContent = 'Reviews are temporarily unavailable.';
@@ -3782,7 +3790,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     averageEl.textContent = rows.length ? average.toFixed(1) + ' / 5 ★' : 'No rating';
     list.innerHTML = rows.length ? rows.map(r => {
       const date = r.created_at ? new Date(r.created_at).toLocaleDateString() : '';
-      return '<article class="review-item"><div class="review-item-top"><span class="rating-stars" aria-label="' + Number(r.rating) + ' out of 5 stars">' + '★'.repeat(Number(r.rating)) + '☆'.repeat(5-Number(r.rating)) + '</span><time>' + esc(date) + '</time></div><p>' + esc(r.comment) + '</p>' + (user?.id === r.user_id ? '<small class="review-own">Your review · you can update it below</small>' : '') + '</article>';
+      const reviewer = String(r.reviewer_name || '').trim() || (r.user_id ? 'Customer ' + String(r.user_id).slice(0, 6).toUpperCase() : 'WORTHINGTON Customer'); return '<article class="review-item"><div class="review-item-top"><span class="rating-stars" aria-label="' + Number(r.rating) + ' out of 5 stars">' + '★'.repeat(Number(r.rating)) + '☆'.repeat(5-Number(r.rating)) + '</span><time>' + esc(date) + '</time></div><div class="review-author"><span class="review-avatar" aria-hidden="true">' + esc(reviewer.charAt(0).toUpperCase()) + '</span><strong>' + esc(reviewer) + '</strong>' + (user?.id === r.user_id ? '<small class="review-own">You</small>' : '') + '</div><p>' + esc(r.comment) + '</p></article>';
     }).join('') : '';
     const own = rows.find(r => user?.id && r.user_id === user.id);
     if (!user) {
@@ -3797,9 +3805,9 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       const rating = Number($('reviewRating').value), comment = $('reviewComment').value.trim(), button = event.currentTarget.querySelector('button[type="submit"]'), status = $('reviewStatus');
       if (!Number.isInteger(rating) || rating < 1 || rating > 5 || comment.length < 3) { status.textContent = 'Please choose a star rating and write at least 3 characters.'; return; }
       button.disabled = true; status.textContent = 'Saving your review…';
-      const { error: saveError } = await db.from('product_reviews').upsert({ vehicle_id: vehicleId, user_id: user.id, rating, comment, updated_at: new Date().toISOString() }, { onConflict: 'vehicle_id,user_id' });
+      const { error: saveError } = await db.from('product_reviews').upsert({ vehicle_id: vehicleId, user_id: user.id, reviewer_name: String(user.user_metadata?.full_name || '').trim() || user.email?.split('@')[0] || 'Customer', rating, comment, updated_at: new Date().toISOString() }, { onConflict: 'vehicle_id,user_id' });
       if (saveError) { status.textContent = 'Your review could not be saved. Please try again.'; button.disabled = false; return; }
-      const { data: refreshed } = await db.from('product_reviews').select('id,vehicle_id,user_id,rating,comment,created_at').eq('vehicle_id', vehicleId).order('created_at', { ascending: false }).limit(100);
+      const { data: refreshed } = await db.from('product_reviews').select('id,vehicle_id,user_id,reviewer_name,rating,comment,created_at').eq('vehicle_id', vehicleId).order('created_at', { ascending: false }).limit(100);
       productReviews = productReviews.filter(r => r.vehicle_id !== vehicleId).concat(refreshed || []);
       renderProducts();
       await renderProductReviews(vehicleId);
