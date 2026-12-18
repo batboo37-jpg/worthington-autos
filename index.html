@@ -200,8 +200,7 @@ main { max-width: 1400px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 40px) 8
 .product h3 { font-size: 16px; line-height: 1.35; margin: 0 0 6px; font-weight: 700; }
 .meta { color: var(--muted); font-size: 13px; }
 .price { font-size: 22px; font-weight: 900; margin: 14px 0; color: var(--navy); }
-.product-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.product-actions .card-color { grid-column: 1 / -1; width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 11px; background: #fff; color: var(--navy); font-size: 13px; font-weight: 600; }
+.product-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .product-actions .btn { min-width: 0; padding: 11px 10px; }
 .product-actions .btn:disabled { opacity: .55; cursor: not-allowed; }
 .btn {
@@ -617,9 +616,8 @@ body { background: radial-gradient(ellipse at 8% 0%, #e7efff 0, transparent 34%)
 .price,.detail-price { color:#9a6a12; }
 .stock-pill { background:#e9f8f0; color:#08784b; border:1px solid #bce9d1; }
 .stock-pill.out { background:#fff0f0; color:#b42318; border-color:#ffd1cd; }
-.product-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.product-actions { display:grid; grid-template-columns:1fr; gap:9px; }
 .product-actions .details-btn { grid-column:1; }
-.product-actions .card-color { grid-column:2; grid-row:1; width:100%; min-width:0; padding:11px 10px; border:1px solid #e1c77e; border-radius:12px; background:#fffaf0; color:#5c4517; font-weight:700; font-size:12px; }
 .product-actions .add-gold { grid-column:1 / -1; }
 .btn.details-btn { background:linear-gradient(135deg,#111827,#26364b); color:#fff; border:1px solid #0b1422; }
 .btn.details-btn:hover { background:#000; transform:translateY(-2px); }
@@ -634,7 +632,6 @@ body { background: radial-gradient(ellipse at 8% 0%, #e7efff 0, transparent 34%)
 @media(max-width:560px) {
   .product-info { padding:14px; }
   .product-actions { gap:7px; }
-  .product-actions .card-color { font-size:11px; padding:10px 6px; }
   .product-actions .btn { font-size:12px; padding:11px 7px; }
 }
 /* Balanced navigation, polished dialogs and consistent page styling */
@@ -747,7 +744,6 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
  .product h3{font-size:12px;line-height:1.35}
  .price{font-size:15px}
  .product-actions{gap:6px}
- .product-actions .btn,.product-actions .card-color{font-size:10px;padding:9px 5px}
  .topbar{gap:8px;padding-top:10px;padding-bottom:10px}
  .topbar .logo{font-size:12px;letter-spacing:.02em}
  .nav-actions{gap:5px}
@@ -766,7 +762,6 @@ main,.container,.page,.content,.section,.seller-panel,.modal-card{min-width:0;ma
  .product-photo{height:190px}
  .product-info{padding:13px}
  .product h3{font-size:14px}
- .product-actions .btn,.product-actions .card-color{font-size:12px;padding:10px 7px}
  .nav-actions{grid-template-columns:1fr 1fr}
  .nav-actions .nav-btn:last-child{grid-column:1/-1}
  .trust-strip{grid-template-columns:1fr}
@@ -1213,12 +1208,10 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
 .product .price { margin:5px 0 8px; font-size:clamp(15px,1.35vw,19px); }
 .product-actions { gap:6px; }
 .product-actions .btn,
-.product-actions .card-color { padding:8px 6px !important; min-height:34px; font-size:11px; }
 .categories .category { padding:12px 10px; min-height:0; }
 @media (max-width:390px) {
   .grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
   .product-info { padding:8px !important; }
-  .product-actions .btn,.product-actions .card-color { font-size:10px; padding:7px 4px !important; }
 }
 
 
@@ -1241,7 +1234,6 @@ html[data-theme="light"] body { background:var(--bg); color:var(--ink); }
   #productGrid > .product .product-actions { grid-template-columns:minmax(0,1fr); }
   #productGrid > .product .product-actions > * { grid-column:1 / -1 !important; grid-row:auto !important; min-width:0; }
   #productGrid > .product .product-actions .btn,
-  #productGrid > .product .product-actions .card-color { font-size:9px; padding:6px 3px !important; }
 }
 
 
@@ -4911,7 +4903,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
         galleryUrls.push(url);
       }
 
-      const colors = [...new Set($('pColors').value.split(/[,;\\n]+/).map(c => c.trim()).filter(Boolean))];
+      const colors = [...new Set($('pColors').value.split(/[,;\n]+/).map(c => c.trim()).filter(Boolean))];
       const rec = {
         title: $('pTitle').value.trim(),
         category: $('pCategory').value,
