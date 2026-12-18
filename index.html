@@ -4070,6 +4070,12 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   $('sideSellerOrders')?.addEventListener('click', async e => {
     e.preventDefault();
     prepareSellerMenuDestination();
+    // Remember the owner's active workspace so returning from another app
+    // or a browser tab restore returns to Order Management, not the homepage.
+    try { sessionStorage.setItem('waOwnerWorkspace', 'orders'); } catch (_) {}
+    const url = new URL(window.location.href);
+    url.searchParams.set('view', 'ownerOrders');
+    history.replaceState({ ...(history.state || {}), waPage: 'ownerOrders' }, '', url.pathname + url.search + url.hash);
     await loadSellerOrders();
     const panel = $('sellerOrders');
     if (panel) {
@@ -5668,7 +5674,17 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     if (!savedPage) {
       try { savedPage = sessionStorage.getItem('waCurrentView'); } catch (_) {}
     }
-    if (savedPage && ['how-it-works','trackOrders','about','account','customerService'].includes(savedPage)) {
+    if (savedPage === 'ownerOrders' && user?.app_metadata?.role === 'seller') {
+      // Restore the owner workspace after iOS/browser suspends and reloads the tab.
+      prepareSellerMenuDestination();
+      showSitePage('home', { skipScroll: true });
+      await loadSellerOrders();
+      const restoredOrdersPanel = $('sellerOrders');
+      if (restoredOrdersPanel) {
+        restoredOrdersPanel.style.display = 'block';
+        restoredOrdersPanel.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }
+    } else if (savedPage && ['how-it-works','trackOrders','about','account','customerService'].includes(savedPage)) {
       showSitePage(savedPage, { skipScroll: true });
     } else {
       showSitePage('home', { skipScroll: true });
