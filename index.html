@@ -5171,6 +5171,8 @@ html[data-theme="dark"] #accountPanel #accountLogout {
         const {data:orders,error:ordersError}=await db.from('orders').select('id,status,created_at,subtotal,currency,items,storefront_owner').eq('user_id',user.id).eq('storefront_owner',STOREFRONT_OWNER_KEY).order('created_at',{ascending:false}).limit(30);
         if(ordersError)console.warn('Could not load orders for support:',ordersError.message);
         customerSupportOrders=orders||[];
+        // Attach the order selected in the customer's support message so the same refund progress is visible in the service conversation.
+        messages.forEach(m=>{m.supportOrder=customerSupportOrders.find(o=>o.id===m.order_id)||null;});
         if(selectedSupportOrderId&&!customerSupportOrders.some(o=>o.id===selectedSupportOrderId))selectedSupportOrderId='';
         const {data:requests}=await db.from('availability_requests').select('id,status,selected_color,created_at,vehicles(title)').eq('user_id',user.id).eq('storefront_owner',STOREFRONT_OWNER_KEY).order('created_at',{ascending:false}).limit(5);
         customerStockRequests=requests||[];
