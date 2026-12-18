@@ -3487,7 +3487,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
           <button class="product-rating" type="button" aria-label="${stats.count ? stats.average.toFixed(1) + ' out of 5 from ' + stats.count + ' reviews' : 'No ratings yet'}"><span class="rating-stars">${'★'.repeat(Math.round(stats.average))}${'☆'.repeat(5-Math.round(stats.average))}</span><span>${stats.count ? stats.average.toFixed(1) + ' · ' + stats.count + ' review' + (stats.count===1?'':'s') : '0 reviews'}</span></button>
           <span class="stock-pill ${p.is_in_stock === false ? 'out' : ''}">${p.is_in_stock === false ? 'Out of stock' : 'In stock'}</span>
           <div class="product-actions">
-            <button class="btn add-gold" data-open-details="${esc(p.id)}">${p.is_in_stock === false ? 'Request this item' : 'Choose colour & add'}</button>
+            <button class="btn add-gold" data-open-details="${esc(p.id)}">${p.is_in_stock === false ? 'Request this item' : 'Add to cart'}</button>
           </div>
         </div>
       </article>`;
