@@ -2831,7 +2831,9 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       <div><label>Model</label><input id="pModel" placeholder="Camry"></div>
       <div><label>Year</label><input id="pYear" type="number" min="1886" max="2100"></div>
       <div><label>Price (USD) *</label><input id="pPrice" type="number" min="1" step=".01" required></div>
-      <div class="wide"><label>Available colours</label><input id="pColors" placeholder="Black, White, Silver, Blue"><small class="muted">Separate colours with commas. Enter Standard if colour selection does not apply.</small></div>
+      <div class="wide"><label>Available colours</label><input id="pColors" list="vehicleColorSuggestions" placeholder="Select or enter: Black, White, Silver, Blue" autocomplete="off"><datalist id="vehicleColorSuggestions">
+          <option value="Black"><option value="White"><option value="Silver"><option value="Gray"><option value="Charcoal"><option value="Red"><option value="Blue"><option value="Navy Blue"><option value="Green"><option value="Dark Green"><option value="Yellow"><option value="Orange"><option value="Brown"><option value="Beige"><option value="Cream"><option value="Gold"><option value="Champagne"><option value="Bronze"><option value="Purple"><option value="Pink"><option value="Burgundy"><option value="Maroon"><option value="Pearl White"><option value="Two-tone"><option value="Other">
+        </datalist><small class="muted">Add as many colours as you want, separated by commas (for example: Black, Pearl White, Red, Navy Blue). You can also type custom colours. Enter Standard if colour selection does not apply.</small></div>
       <div class="wide"><label style="display:flex;align-items:center;gap:10px"><input id="pInStock" type="checkbox" checked style="width:auto"> This product is in stock</label><small class="muted">You control this status. Customers will see “Out of stock” when unchecked.</small></div>
 
       <!-- MAIN PHOTO UPLOAD -->
@@ -3493,11 +3495,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
           <button class="product-rating" type="button" aria-label="${stats.count ? stats.average.toFixed(1) + ' out of 5 from ' + stats.count + ' reviews' : 'No ratings yet'}"><span class="rating-stars">${'★'.repeat(Math.round(stats.average))}${'☆'.repeat(5-Math.round(stats.average))}</span><span>${stats.count ? stats.average.toFixed(1) + ' · ' + stats.count + ' review' + (stats.count===1?'':'s') : '0 reviews'}</span></button>
           <span class="stock-pill ${p.is_in_stock === false ? 'out' : ''}">${p.is_in_stock === false ? 'Out of stock' : 'In stock'}</span>
           <div class="product-actions">
-            <select class="card-color" data-card-color="${esc(p.id)}" aria-label="Choose colour for ${esc(p.title)}">
-              <option value="" selected disabled>Choose colour</option>
-              ${(Array.isArray(p.color_options) && p.color_options.length ? p.color_options : ['Standard']).map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('')}
-            </select>
-            <button class="btn add-gold" ${p.is_in_stock === false ? 'data-request="' + esc(p.id) + '"' : 'data-add="' + esc(p.id) + '"'}>${p.is_in_stock === false ? 'Request this item' : 'Add to cart'}</button>
+            <button class="btn add-gold" data-open-details="${esc(p.id)}">${p.is_in_stock === false ? 'Request this item' : 'Choose colour & add'}</button>
           </div>
         </div>
       </article>`;
@@ -3519,24 +3517,15 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   }
 
   $('productGrid').addEventListener('click', e => {
-    const request = e.target.closest('[data-request]');
-    if (request) {
-      const color = request.closest('.product')?.querySelector('[data-card-color]')?.value || '';
-      showDetails(request.dataset.request, color);
+    const openDetails = e.target.closest('[data-open-details]');
+    if (openDetails) {
+      showDetails(openDetails.dataset.openDetails);
       return;
     }
-    const add = e.target.closest('[data-add]');
-    if (add) {
-      const color = add.closest('.product')?.querySelector('[data-card-color]')?.value || '';
-      if (!user) { requireAccount('Please log in or create an account before adding items to your cart.'); return; }
-      if (!color) { alert('Please choose a colour first.'); return; }
-      addToCart(add.dataset.add, color);
-      return;
-    }
-    // Product cards open details from any non-control area; controls keep their own actions.
+    // Product cards open details from any non-control area.
     if (e.target.closest('button, select, input, textarea, a, label, [contenteditable="true"]')) return;
     const card = e.target.closest('[data-product-card]');
-    if (card) showDetails(card.dataset.productCard, card.querySelector('[data-card-color]')?.value || '');
+    if (card) showDetails(card.dataset.productCard);
   });
   $('productGrid').addEventListener('keydown', e => {
     if (!['Enter', ' '].includes(e.key) || e.target !== e.currentTarget && !e.target.matches('[data-product-card]')) return;
@@ -3544,7 +3533,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     const card = e.target.closest('[data-product-card]');
     if (!card) return;
     e.preventDefault();
-    showDetails(card.dataset.productCard, card.querySelector('[data-card-color]')?.value || '');
+    showDetails(card.dataset.productCard);
   });
 
   const RECENTLY_VIEWED_KEY = 'worthingtonAutosRecentlyViewed';
@@ -4922,7 +4911,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
         galleryUrls.push(url);
       }
 
-      const colors = $('pColors').value.split(',').map(c => c.trim()).filter(Boolean);
+      const colors = [...new Set($('pColors').value.split(/[,;\\n]+/).map(c => c.trim()).filter(Boolean))];
       const rec = {
         title: $('pTitle').value.trim(),
         category: $('pCategory').value,
