@@ -5043,7 +5043,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       const time=m.created_at?new Date(m.created_at).toLocaleString():'';
       const image=m.image_url?'<a class="support-image-link" href="'+esc(m.image_url)+'" target="_blank" rel="noopener"><img class="support-image" src="'+esc(m.image_url)+'" alt="Image attached to customer service message" loading="lazy"></a>':'';
       const body=(m.contact_reason?'<p class="muted"><strong>Reason:</strong> '+esc(m.contact_reason)+'</p>':'')+(m.message?'<p>'+esc(m.message)+'</p>':'');
-      const linkedOrder=m.supportOrder?'<div class="support-linked-order" style="margin-top:8px;padding:10px;border:1px solid var(--line,#dbe2ea);border-radius:10px"><strong>Linked order #'+esc(m.supportOrder.id.slice(0,8).toUpperCase())+'</strong><p class="muted">'+esc(statusLabel(m.supportOrder.status))+' · '+esc(fmt(m.supportOrder.subtotal,m.supportOrder.currency||'USD'))+'</p>'+orderItemsMarkup(m.supportOrder.items)+'<p class="muted">'+esc(m.supportOrder.customer_name||'')+' · '+esc(m.supportOrder.customer_email||'')+'</p>'+(m.supportOrder.delivery_address?'<p class="muted">Delivery: '+esc(m.supportOrder.delivery_address)+', '+esc(m.supportOrder.delivery_country||'')+'</p>':'')+(m.supportOrder.tracking_number?'<p class="muted">Tracking: '+esc(m.supportOrder.tracking_number)+'</p>':'')+'</div>':'';
+      const linkedOrder=m.supportOrder?'<div class="support-linked-order" style="margin-top:8px;padding:10px;border:1px solid var(--line,#dbe2ea);border-radius:10px"><strong>Linked order #'+esc(m.supportOrder.id.slice(0,8).toUpperCase())+'</strong><p class="muted">'+esc(statusLabel(m.supportOrder.status))+' · '+esc(fmt(m.supportOrder.subtotal,m.supportOrder.currency||'USD'))+'</p>'+orderItemsMarkup(m.supportOrder.items)+'<p class="muted">'+esc(m.supportOrder.customer_name||'')+' · '+esc(m.supportOrder.customer_email||'')+'</p>'+(m.supportOrder.delivery_address?'<p class="muted">Delivery: '+esc(m.supportOrder.delivery_address)+', '+esc(m.supportOrder.delivery_country||'')+'</p>':'')+(m.supportOrder.tracking_number?'<p class="muted">Tracking: '+esc(m.supportOrder.tracking_number)+'</p>':'')+(seller?'<button type="button" class="btn primary" data-open-support-order="'+esc(m.supportOrder.id)+'" style="margin-top:9px">Open this order in Order Management</button>':'')+'</div>':'';
       return '<article class="support-bubble '+(fromService?'from-service':'from-customer')+'"><div class="support-bubble-head"><strong>'+label+'</strong><time>'+esc(time)+'</time></div>'+body+linkedOrder+image+'</article>';
     }).join('')||'<article class="support-bubble from-service"><div class="support-bubble-head"><strong>'+(seller?customerServiceLabel(getSellerOwnerKey()):'WORTHINGTON AUTOS · CUSTOMER SERVICE')+'</strong></div><p>'+(seller?'Choose a customer to view this storefront’s support conversation.':'Welcome to WORTHINGTON AUTOS Customer Service. Please leave your question or enquiry here. Our team will review your message and reply as soon as possible.')+'</p></article>';
   }
@@ -5222,6 +5222,8 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     if(e.target.id==='supportOrderSelect')selectedSupportOrderId=e.target.value;
   });
   $('supportContent').addEventListener('click',async e=>{
+    const orderLink=e.target.closest('[data-open-support-order]');
+    if(orderLink){const orderId=orderLink.dataset.openSupportOrder;prepareSellerMenuDestination();await loadSellerOrders({focusOrderId:orderId});return;}
     const mode=e.target.closest('[data-support-mode]');
     if(mode){
       supportContactMode=mode.dataset.supportMode;
@@ -5309,7 +5311,16 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     </div>`;
   }
 
-  async function loadSellerOrders() {
+  function refundStatusLabel(status) {
+    return ({not_requested:'No refund started',requested:'Refund requested',under_review:'Under review',approved:'Refund approved',processing:'Refund being processed',refunded:'Refund completed',rejected:'Refund declined'})[status] || 'No refund started';
+  }
+  function refundManagementMarkup(o) {
+    const stages=[['requested','1. Request received'],['under_review','2. Review order and payment'],['approved','3. Approve refund'],['processing','4. Send refund through payment provider'],['refunded','5. Confirm refund completed']];
+    const current=['requested','under_review','approved','processing','refunded'].indexOf(o.refund_status||'not_requested');
+    const statuses=[['not_requested','No refund started'],['requested','Refund requested'],['under_review','Under review'],['approved','Refund approved'],['processing','Refund being processed'],['refunded','Refund completed'],['rejected','Refund declined']];
+    return '<section class="order-refund-panel" style="margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)"><h4 style="margin:0 0 6px">Refund management</h4><p class="muted" style="margin-bottom:9px">Current status: <strong>'+esc(refundStatusLabel(o.refund_status))+'</strong></p><ol style="padding-left:20px;margin:0 0 12px">'+stages.map((s,i)=>'<li style="margin:4px 0;color:'+(current>=i?'var(--green)':'var(--muted)')+';font-weight:'+(current===i?'700':'400')+'">'+s[1]+'</li>').join('')+'</ol><p class="muted" style="font-size:12px;margin-bottom:10px">Complete each action before moving to the next stage. Mark “Refund completed” only after the payment provider confirms the money has been returned.</p><label>Refund stage<select data-refund-status style="width:100%;margin:5px 0 10px">'+statuses.map(x=>'<option value="'+x[0]+'" '+((o.refund_status||'not_requested')===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select></label><label>Refund amount ('+esc(o.currency||'USD')+')<input data-refund-amount type="number" min="0" max="'+Number(o.subtotal||0)+'" step="0.01" value="'+(o.refund_amount==null?'':esc(String(o.refund_amount)))+'" placeholder="Enter amount to refund" style="width:100%;margin:5px 0 10px"></label><label>Refund method<input data-refund-method value="'+esc(o.refund_method||'')+'" placeholder="Original payment method / USDT / BTC" style="width:100%;margin:5px 0 10px"></label><label>Payment reference / transaction ID<input data-refund-reference value="'+esc(o.refund_reference||'')+'" placeholder="Enter provider reference after payment" style="width:100%;margin:5px 0 10px"></label><label>Reason / internal notes<textarea data-refund-notes rows="2" maxlength="1500" placeholder="Record the reason and actions taken" style="width:100%;margin:5px 0 10px">'+esc(o.refund_notes||o.refund_reason||'')+'</textarea></label><button type="button" class="btn primary" data-save-refund>Save refund progress</button><span class="muted" data-refund-save-status style="display:block;margin-top:7px"></span></section>';
+  }
+  async function loadSellerOrders(options = {}) {
     let panel = $('sellerOrders');
     if (!panel) {
       panel = document.createElement('div');
@@ -5356,10 +5367,29 @@ html[data-theme="dark"] #accountPanel #accountLogout {
           </label>
           <button class="btn primary" data-save-order>Save update</button>
           <span class="muted" data-save-status></span>
+          ${refundManagementMarkup(o)}
         </article>`).join('') || '<p class="muted">No orders yet through this storefront link.</p>'}`;
+    if(options.focusOrderId){
+      const target=panel.querySelector('[data-order="'+CSS.escape(options.focusOrderId)+'"]');
+      panel.style.display='block';panel.scrollIntoView({behavior:'smooth',block:'start'});
+      if(target){target.style.outline='3px solid var(--gold)';target.style.outlineOffset='3px';target.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{target.style.outline='';target.style.outlineOffset='';},5000);}
+      else {const notice=document.createElement('p');notice.className='message show error';notice.textContent='That order is not available in this owner account.';panel.prepend(notice);}
+    }
   }
 
   document.addEventListener('click', async e => {
+    const refundBtn=e.target.closest('[data-save-refund]');
+    if(refundBtn){
+      const card=refundBtn.closest('[data-order]'),ownerKey=getSellerOwnerKey(),statusEl=card.querySelector('[data-refund-save-status]');
+      if(!ownerKey){statusEl.textContent='Owner access could not be verified. Sign in again.';return;}
+      const amountField=card.querySelector('[data-refund-amount]'),rawAmount=amountField.value.trim(),amount=rawAmount===''?null:Number(rawAmount),orderTotal=Number(amountField.max||0);
+      if(amount!==null&&(!Number.isFinite(amount)||amount<0||amount>orderTotal)){statusEl.textContent='Enter a valid refund amount no greater than the order total.';return;}
+      const update={refund_status:card.querySelector('[data-refund-status]').value,refund_amount:amount,refund_method:card.querySelector('[data-refund-method]').value.trim()||null,refund_reference:card.querySelector('[data-refund-reference]').value.trim()||null,refund_notes:card.querySelector('[data-refund-notes]').value.trim()||null,refund_updated_at:new Date().toISOString()};
+      refundBtn.disabled=true;refundBtn.textContent='Saving…';statusEl.textContent='';
+      try{let query=db.from('orders').update(update).eq('id',card.dataset.order);if(ownerKey!=='owner1')query=query.eq('storefront_owner',ownerKey);const {error}=await query;if(error)throw error;statusEl.textContent='Refund progress saved.';await loadSellerOrders({focusOrderId:card.dataset.order});}
+      catch(err){statusEl.textContent='Could not save refund progress: '+(err.message||'Please try again.');refundBtn.disabled=false;refundBtn.textContent='Save refund progress';}
+      return;
+    }
     const btn = e.target.closest('[data-save-order]');
     if (!btn) return;
     const card = btn.closest('[data-order]');
