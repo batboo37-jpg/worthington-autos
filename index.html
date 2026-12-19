@@ -5913,7 +5913,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   async function loadCustomerOrders() {
     if (!user) return;
     const { data } = await db.from('orders')
-      .select('*').eq('user_id', user.id).is('customer_hidden_at', null).is('owner_deleted_at', null).order('created_at', { ascending: false }).limit(30);
+      .select('*').eq('user_id', user.id).is('customer_hidden_at', null).order('created_at', { ascending: false }).limit(30);
     const target = $('customerOrders');
     if (!target) return;
     target.innerHTML = (data || []).map(o => `
@@ -6053,7 +6053,10 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     if (savedPage === 'ownerOrders' && user?.app_metadata?.role === 'seller') {
       // Restore the owner workspace after iOS/browser suspends and reloads the tab.
       prepareSellerMenuDestination();
-      showSitePage('home', { skipScroll: true });
+      // Do not call showSitePage('home') here: it clears the saved workspace
+      // and URL state, which can send an iOS-reloaded owner back to Home.
+      document.body.classList.remove('site-page-view', 'account-view');
+      document.querySelectorAll('main > .page-visible').forEach(el => el.classList.remove('page-visible'));
       await loadSellerOrders();
       const restoredOrdersPanel = $('sellerOrders');
       if (restoredOrdersPanel) {
@@ -6063,7 +6066,8 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       persistWorkspaceView('ownerOrders');
     } else if (savedPage === 'ownerAvailability' && user?.app_metadata?.role === 'seller') {
       prepareSellerMenuDestination();
-      showSitePage('home', { skipScroll: true });
+      document.body.classList.remove('site-page-view', 'account-view');
+      document.querySelectorAll('main > .page-visible').forEach(el => el.classList.remove('page-visible'));
       await loadAvailabilityRequests();
       persistWorkspaceView('ownerAvailability');
     } else if (savedPage && ['how-it-works','trackOrders','about','account','customerService'].includes(savedPage)) {
