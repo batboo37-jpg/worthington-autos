@@ -3970,10 +3970,11 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       $('detailAdd').disabled = !$('detailColor').value;
     });
     $('detailAdd').addEventListener('click', async () => {
-      if (!user) { requireAccount(inStock ? 'Please log in or create an account before adding items to your cart.' : 'Please log in or create an account to request this item.'); return; }
+      // Public visitors may browse product details and add in-stock items to a local cart.
+      // Authentication is required only for stock requests and order placement.
+      if (!user && !inStock) { requireAccount('Please log in or create an account to request this item.'); return; }
       if (!$('detailColor').value) { alert('Please choose a colour first.'); return; }
       if (!inStock) {
-        if (!user) { openAuth('login'); return; }
         const requestButton = $('detailAdd');
         const requestStatus = $('availabilityRequestStatus');
         requestButton.disabled = true;
