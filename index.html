@@ -2572,6 +2572,8 @@ html[data-theme="dark"] #authBackdrop .field input {background:#0c192b !importan
 html[data-theme="dark"] #authBackdrop #forgotPasswordBtn,
 html[data-theme="dark"] #authBackdrop #resendConfirmBtn {background:#1b3049 !important;color:#e8f2ff !important;border-color:#49627e !important}
 
+
+.customer-account-stats{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}.customer-account-stat{flex:1 1 110px;padding:12px;border:1px solid var(--line,#dce3ed);border-radius:12px;background:var(--white,#fff)}.customer-account-stat strong{display:block;font-size:22px;color:var(--ink,#172033)}.customer-account-stat span{font-size:11px;color:var(--muted,#64748b);font-weight:700}.customer-account-card{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;margin:9px 0;border:1px solid var(--line,#dce3ed);border-radius:13px;background:var(--white,#fff)}.customer-account-main{min-width:0;flex:1}.customer-account-main strong,.customer-account-main small{display:block;overflow-wrap:anywhere}.customer-account-main small{color:var(--muted,#64748b);margin-top:4px}.customer-account-status{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;margin-top:7px}.customer-account-status:before{content:"";width:8px;height:8px;border-radius:50%;background:#94a3b8}.customer-account-status.online:before{background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.12)}.customer-account-status.archived{color:#b45309}.customer-account-actions{display:flex;gap:7px;flex-wrap:wrap}.customer-account-actions button{padding:8px 11px;font-size:12px}html[data-theme="dark"] .customer-account-stat,html[data-theme="dark"] .customer-account-card{background:#142136;border-color:#33465d}@media(max-width:560px){.customer-account-card{align-items:flex-start;flex-direction:column}.customer-account-actions{width:100%}.customer-account-actions button{flex:1}}
 </style>
 <style id="address-and-support-text-visibility-fix">
 
@@ -2927,6 +2929,13 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       </div>
       <div id="ownerManagementStatus" class="status" role="status"></div>
     </div>
+    <section id="customerAccountsPanel" class="seller-panel hidden" style="margin:16px 0;padding:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0 0 5px">Registered customers</h3><p class="muted" style="margin:0">View customer accounts, online activity and last seen. Archived profiles can be restored.</p></div><button class="btn primary" id="refreshCustomerAccounts" type="button">Refresh list</button></div>
+      <div id="customerAccountStats" class="customer-account-stats"></div>
+      <div class="field" style="margin:14px 0"><input id="customerAccountSearch" type="search" placeholder="Search by name or email" aria-label="Search registered customers"></div>
+      <div id="customerAccountsStatus" class="muted" role="status" aria-live="polite">Select Refresh list to load customer accounts.</div>
+      <div id="customerAccountsList" class="customer-accounts-list"></div>
+    </section>
     <div id="ownerOrderNotice" class="message hidden" role="status" style="margin:12px 0"></div>
     
     <form id="sellerForm" class="form-grid">
@@ -3310,6 +3319,8 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   function renderOwnerControls() {
     const owner = isMarketplaceOwner();
     const links = $('storefrontLinksPanel'), manager = $('ownerManagementPanel');
+    const customers = $('customerAccountsPanel');
+    if (customers) customers.classList.toggle('hidden', !isPrimaryOwner());
     if (links) links.classList.toggle('hidden', !owner);
     if (manager) manager.classList.toggle('hidden', !isPrimaryOwner());
     const first = $('owner1StorefrontLink'), second = $('raynordStorefrontLink');
@@ -3354,6 +3365,77 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     }
   }
   $('grantSecondaryOwner')?.addEventListener('click', () => manageSecondaryOwner('grant'));
+
+  let customerAccountRows = [];
+  function startCustomerHeartbeat() {
+    if (!user) return;
+    if (window.waCustomerHeartbeatTimer) clearInterval(window.waCustomerHeartbeatTimer);
+    const send = async () => {
+      if (!user || document.visibilityState === 'hidden') return;
+      try { await db.functions.invoke('manage-customer-accounts', { body: { action: 'heartbeat' } }); }
+      catch (err) { console.warn('Customer activity update failed:', err.message); }
+    };
+    send();
+    window.waCustomerHeartbeatTimer = setInterval(send, 45000);
+    document.removeEventListener('visibilitychange', window.waCustomerVisibilityHandler);
+    window.waCustomerVisibilityHandler = () => { if (document.visibilityState === 'visible') send(); };
+    document.addEventListener('visibilitychange', window.waCustomerVisibilityHandler);
+  }
+  async function loadCustomerAccounts() {
+    if (!isPrimaryOwner()) return;
+    const status = $('customerAccountsStatus'), list = $('customerAccountsList'), refresh = $('refreshCustomerAccounts');
+    if (status) status.textContent = 'Loading registered customers…';
+    if (refresh) refresh.disabled = true;
+    try {
+      const { data, error } = await db.functions.invoke('manage-customer-accounts', { body: { action: 'list' } });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      customerAccountRows = Array.isArray(data?.users) ? data.users : [];
+      renderCustomerAccounts();
+      if (status) status.textContent = customerAccountRows.length + ' registered customer account(s). Online status is based on recent website activity.';
+    } catch (err) { if (status) status.textContent = err.message || 'Could not load customer accounts.'; }
+    finally { if (refresh) refresh.disabled = false; }
+  }
+  function renderCustomerAccounts() {
+    const list = $('customerAccountsList'), stats = $('customerAccountStats');
+    if (!list) return;
+    const query = ($('customerAccountSearch')?.value || '').trim().toLowerCase();
+    const active = customerAccountRows.filter(x => x.active && !x.deleted).length;
+    const archived = customerAccountRows.filter(x => x.deleted).length;
+    if (stats) stats.innerHTML = '<div class="customer-account-stat"><strong>'+customerAccountRows.length+'</strong><span>ALL CUSTOMERS</span></div><div class="customer-account-stat"><strong>'+active+'</strong><span>ACTIVE NOW</span></div><div class="customer-account-stat"><strong>'+archived+'</strong><span>ARCHIVED</span></div>';
+    const rows = customerAccountRows.filter(x => (x.name+' '+x.email).toLowerCase().includes(query));
+    if (!rows.length) { list.innerHTML = '<p class="muted">No matching customer accounts found.</p>'; return; }
+    list.innerHTML = rows.map(x => {
+      const last = x.last_seen ? new Date(x.last_seen).toLocaleString() : 'No activity recorded yet';
+      const state = x.deleted ? 'Archived' : x.active ? 'Active now' : 'Offline';
+      const stateClass = x.deleted ? 'archived' : x.active ? 'online' : '';
+      return '<article class="customer-account-card"><div class="customer-account-main"><strong>'+esc(x.name || 'Customer')+'</strong><small>'+esc(x.email)+'</small><span class="customer-account-status '+stateClass+'">'+state+'</span><small>Joined: '+esc(x.created_at ? new Date(x.created_at).toLocaleDateString() : 'Unknown')+' · Last seen: '+esc(last)+'</small></div><div class="customer-account-actions">'+(x.deleted?'<button class="btn primary" type="button" data-customer-restore="'+esc(x.id)+'">Restore profile</button>':'<button class="btn outline" type="button" data-customer-delete="'+esc(x.id)+'">Delete profile</button>')+'</div></article>';
+    }).join('');
+    list.querySelectorAll('[data-customer-delete]').forEach(button => button.addEventListener('click', async () => {
+      const row = customerAccountRows.find(x => x.id === button.dataset.customerDelete);
+      if (!row || !confirm('Archive '+(row.email || 'this customer')+'? They will no longer be able to sign in. You can restore the profile later.')) return;
+      await changeCustomerAccount(row.id, 'delete');
+    }));
+    list.querySelectorAll('[data-customer-restore]').forEach(button => button.addEventListener('click', async () => {
+      const row = customerAccountRows.find(x => x.id === button.dataset.customerRestore);
+      if (!row || !confirm('Restore '+(row.email || 'this customer')+' and allow sign-in again?')) return;
+      await changeCustomerAccount(row.id, 'restore');
+    }));
+  }
+  async function changeCustomerAccount(userId, action) {
+    const status = $('customerAccountsStatus');
+    if (status) status.textContent = action === 'delete' ? 'Archiving customer profile…' : 'Restoring customer profile…';
+    try {
+      const { data, error } = await db.functions.invoke('manage-customer-accounts', { body: { action, user_id: userId } });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      if (status) status.textContent = data?.message || 'Customer account updated.';
+      await loadCustomerAccounts();
+    } catch (err) { if (status) status.textContent = err.message || 'Could not update customer account.'; }
+  }
+  $('refreshCustomerAccounts')?.addEventListener('click', loadCustomerAccounts);
+  $('customerAccountSearch')?.addEventListener('input', renderCustomerAccounts);
+
   $('revokeSecondaryOwner')?.addEventListener('click', () => manageSecondaryOwner('revoke'));
   let activeSupportCustomerId = null;
   let mainFile = null;          // File object for main photo
@@ -4531,6 +4613,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   });
 
   function afterLogin() {
+    startCustomerHeartbeat();
     syncSideAccountControls();
     $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideSellerOrders').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
@@ -5743,6 +5826,8 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   db.auth.onAuthStateChange((event, session) => {
     const previousUserId = user?.id || null;
     user = session?.user || null;
+    if (user) startCustomerHeartbeat();
+    else if (window.waCustomerHeartbeatTimer) { clearInterval(window.waCustomerHeartbeatTimer); window.waCustomerHeartbeatTimer = null; }
     if (previousUserId !== (user?.id || null)) restoreCart();
     if (event === 'PASSWORD_RECOVERY') {
       showPasswordRecoveryForm();
@@ -5772,6 +5857,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       else if (refreshError) console.warn('Could not refresh owner permissions:', refreshError.message);
     }
     user = restoredSession?.user || null;
+    if (user) startCustomerHeartbeat();
     restoreCart();
     // Some browsers restore the recovery session after the initial auth event.
     // The redirect flag lets us reveal the form once that session is available.
