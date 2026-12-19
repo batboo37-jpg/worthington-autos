@@ -5903,7 +5903,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   async function loadCustomerOrders() {
     if (!user) return;
     const { data } = await db.from('orders')
-      .select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(30);
+      .select('*').eq('user_id', user.id).is('owner_deleted_at', null).order('created_at', { ascending: false }).limit(30);
     const target = $('customerOrders');
     if (!target) return;
     target.innerHTML = (data || []).map(o => `
