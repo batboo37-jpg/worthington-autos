@@ -4614,6 +4614,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
 
   function afterLogin() {
     startCustomerHeartbeat();
+    if (isPrimaryOwner()) loadCustomerAccounts();
     syncSideAccountControls();
     $('sellerPanel').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
     $('sideSellerOrders').classList.toggle('hidden', user?.app_metadata?.role !== 'seller');
@@ -5826,7 +5827,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   db.auth.onAuthStateChange((event, session) => {
     const previousUserId = user?.id || null;
     user = session?.user || null;
-    if (user) startCustomerHeartbeat();
+    if (user) { startCustomerHeartbeat(); if (isPrimaryOwner()) loadCustomerAccounts(); }
     else if (window.waCustomerHeartbeatTimer) { clearInterval(window.waCustomerHeartbeatTimer); window.waCustomerHeartbeatTimer = null; }
     if (previousUserId !== (user?.id || null)) restoreCart();
     if (event === 'PASSWORD_RECOVERY') {
@@ -5857,7 +5858,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       else if (refreshError) console.warn('Could not refresh owner permissions:', refreshError.message);
     }
     user = restoredSession?.user || null;
-    if (user) startCustomerHeartbeat();
+    if (user) { startCustomerHeartbeat(); if (isPrimaryOwner()) loadCustomerAccounts(); }
     restoreCart();
     // Some browsers restore the recovery session after the initial auth event.
     // The redirect flag lets us reveal the form once that session is available.
