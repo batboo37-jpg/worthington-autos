@@ -2473,6 +2473,105 @@ html[data-theme="dark"] #supportBackdrop .dialog-head {
   #supportBackdrop #supportContent { width:calc(100% - 30px); }
 }
 
+
+/* Premium WORTH AUTOS authentication experience */
+#authBackdrop {
+  background:radial-gradient(ellipse at 15% 10%,rgba(59,130,246,.24),transparent 38%),linear-gradient(135deg,#081629 0%,#102b4c 52%,#0b1a31 100%) !important;
+  align-items:flex-start !important;
+}
+#authBackdrop > .dialog {
+  width:min(100%,760px) !important;
+  min-height:100vh !important;
+  margin:0 auto !important;
+  padding:0 0 max(36px,env(safe-area-inset-bottom)) !important;
+  background:linear-gradient(180deg,#f8fbff 0%,#eef3fa 100%) !important;
+  color:#14243a !important;
+  box-shadow:0 24px 80px rgba(0,0,0,.3) !important;
+}
+#authBackdrop .auth-brand {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:8px;padding:34px 18px 25px;
+  background:linear-gradient(125deg,#0a1b31 0%,#123c68 58%,#17618a 100%);
+  color:#fff;position:relative;overflow:hidden;
+}
+#authBackdrop .auth-brand:after {
+  content:"";position:absolute;width:260px;height:260px;border:1px solid rgba(255,255,255,.12);
+  border-radius:50%;right:-105px;top:-155px;box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025);
+}
+#authBackdrop .auth-brand-mark {
+  width:54px;height:54px;display:grid;place-items:center;border-radius:17px;
+  background:linear-gradient(145deg,#f4d28d,#c18a36);color:#10243d;
+  font-size:18px;font-weight:950;letter-spacing:-1px;box-shadow:0 8px 22px rgba(0,0,0,.22);
+}
+#authBackdrop .auth-brand-name {
+  font-size:clamp(27px,5vw,36px);font-weight:950;letter-spacing:2px;line-height:1.1;
+  color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.2);
+}
+#authBackdrop .auth-brand-name span {color:#f0c879}
+#authBackdrop .auth-brand-tagline {
+  font-size:10px;font-weight:800;letter-spacing:3px;color:#d4e5f8;
+}
+#authBackdrop .dialog-head {
+  position:relative !important;top:auto !important;justify-content:center !important;
+  margin:0 auto 20px !important;padding:24px 22px 8px !important;
+  background:transparent !important;border:0 !important;box-shadow:none !important;
+}
+#authBackdrop .dialog-head h2 {
+  margin:0;text-align:center;font-size:clamp(21px,4vw,27px);font-weight:850;color:#142b49;
+}
+#authBackdrop .dialog-head .close {
+  position:absolute;right:18px;top:16px;border:1px solid #d9e2ee;
+  border-radius:999px;background:#fff;color:#243b58;padding:8px 13px;
+}
+#authBackdrop .auth-tabs {
+  background:#e3ebf5 !important;border:1px solid #d6e1ee;border-radius:14px !important;
+  padding:5px !important;margin-bottom:20px !important;
+}
+#authBackdrop .auth-tabs button {
+  min-height:46px;border-radius:10px !important;font-size:14px;font-weight:800;
+  color:#52657d !important;transition:background .2s ease, color .2s ease;
+}
+#authBackdrop .auth-tabs button.active {
+  color:#fff !important;background:linear-gradient(120deg,#123b68,#17618a) !important;
+  box-shadow:0 5px 14px rgba(18,59,104,.22) !important;
+}
+#authBackdrop #authForm, #authBackdrop #recoveryForm {margin-top:0 !important}
+#authBackdrop .field {margin-bottom:17px}
+#authBackdrop .field label {display:block;margin-bottom:8px;color:#253c59;font-size:13px;font-weight:800}
+#authBackdrop .field input {
+  min-height:49px;padding:12px 14px;border:1px solid #d5dfeb;border-radius:12px;
+  background:#fff;color:#172b45;box-shadow:0 2px 7px rgba(15,35,60,.035);
+}
+#authBackdrop .field input:focus {
+  border-color:#2672a8;box-shadow:0 0 0 4px rgba(38,114,168,.12);
+}
+#authBackdrop #authSubmit, #authBackdrop #recoveryForm .btn.primary {
+  min-height:51px;border:0;border-radius:12px !important;
+  background:linear-gradient(110deg,#123b68,#176b98) !important;
+  color:#fff;font-size:15px;font-weight:850;letter-spacing:.2px;
+  box-shadow:0 8px 18px rgba(18,59,104,.2);
+}
+#authBackdrop #forgotPasswordBtn, #authBackdrop #resendConfirmBtn {
+  min-height:45px;border-radius:12px !important;border:1px solid #cbd8e7 !important;
+  color:#24466b !important;background:#fff !important;font-weight:750;
+}
+#authBackdrop #authMessage {border-radius:12px}
+@media(max-width:600px) {
+  #authBackdrop .auth-brand {padding:30px 16px 23px}
+  #authBackdrop .dialog-head {padding-top:23px !important}
+  #authBackdrop .dialog-head .close {right:14px;top:10px}
+}
+html[data-theme="dark"] #authBackdrop > .dialog {
+  background:linear-gradient(180deg,#101e31 0%,#14243a 100%) !important;color:#edf4fc !important;
+}
+html[data-theme="dark"] #authBackdrop .dialog-head h2 {color:#f2f7ff !important}
+html[data-theme="dark"] #authBackdrop .auth-tabs {background:#0c192b !important;border-color:#334b67 !important}
+html[data-theme="dark"] #authBackdrop .auth-tabs button.active {background:linear-gradient(120deg,#245a89,#247ca5) !important}
+html[data-theme="dark"] #authBackdrop .field label {color:#e2ecf8 !important}
+html[data-theme="dark"] #authBackdrop .field input {background:#0c192b !important;border-color:#405873 !important;color:#f4f8ff !important}
+html[data-theme="dark"] #authBackdrop #forgotPasswordBtn,
+html[data-theme="dark"] #authBackdrop #resendConfirmBtn {background:#1b3049 !important;color:#e8f2ff !important;border-color:#49627e !important}
+
 </style>
 <style id="address-and-support-text-visibility-fix">
 
@@ -3017,6 +3116,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
 
 <div class="backdrop" id="authBackdrop">
   <div class="dialog small">
+    <div class="auth-brand" aria-label="WORTH AUTOS customer account"><div class="auth-brand-mark" aria-hidden="true">WA</div><div class="auth-brand-name">WORTH <span>AUTOS</span></div><div class="auth-brand-tagline">YOUR JOURNEY. OUR COMMITMENT.</div></div>
     <div class="dialog-head"><h2 id="authTitle">Welcome to WORTH AUTOS</h2><button class="close" data-close="authBackdrop">Close</button></div>
     <div class="auth-tabs">
       <button id="loginTab" class="active">Log in</button>
