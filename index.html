@@ -5774,16 +5774,6 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       }
       return;
     }
-    const customerHideBtn = e.target.closest('[data-customer-hide-order]');
-    if (customerHideBtn) {
-      const orderId = customerHideBtn.dataset.customerHideOrder;
-      if (!user || user.app_metadata?.role === 'seller') return;
-      if (!confirm('Remove this order from your own order history? The owner’s record will remain unchanged.')) return;
-      customerHideBtn.disabled = true; customerHideBtn.textContent = 'Removing…';
-      const { data, error } = await db.functions.invoke('manage-customer-accounts', { body: { action: 'customer_hide_order', order_id: orderId } });
-      if (error || data?.error) { alert(error?.message || data?.error || 'Could not remove this order.'); customerHideBtn.disabled = false; customerHideBtn.textContent = 'Remove from my orders'; return; }
-      await loadCustomerOrders(); return;
-    }
     const restoreBtn = e.target.closest('[data-restore-order]');
     const restoreByIdBtn = e.target.closest('#restoreOrderById');
     if (restoreBtn || restoreByIdBtn) {
@@ -5913,7 +5903,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   async function loadCustomerOrders() {
     if (!user) return;
     const { data } = await db.from('orders')
-      .select('*').eq('user_id', user.id).is('customer_hidden_at', null).order('created_at', { ascending: false }).limit(30);
+      .select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(30);
     const target = $('customerOrders');
     if (!target) return;
     target.innerHTML = (data || []).map(o => `
@@ -5927,7 +5917,6 @@ html[data-theme="dark"] #accountPanel #accountLogout {
         ${progressMarkup(o.status)}
         ${refundProgressMarkup(o)}
         <p style="font-weight:700;margin:10px 0">${fmt(o.subtotal, o.currency)}</p>
-        <button class="btn outline" type="button" data-customer-hide-order="${esc(o.id)}" style="margin-top:10px;border-color:#dc6b6b;color:#b42318">Remove from my orders</button>
       </article>`).join('') || '<p class="muted">No orders yet.</p>';
   }
 
