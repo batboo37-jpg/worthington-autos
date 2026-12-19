@@ -2942,7 +2942,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       </div>
       <div id="customerAccountStats" class="customer-account-stats"></div>
       <div id="registeredCustomersDirectory" class="hidden" style="margin-top:14px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong>Registered names</strong><button class="btn outline" id="refreshCustomerAccounts" type="button">Refresh list</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong>Registered names</strong><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn outline" id="archiveAllCustomers" type="button" style="border-color:#dc6b6b;color:#b42318">Archive all customers</button><button class="btn outline" id="refreshCustomerAccounts" type="button">Refresh list</button></div></div>
         <div class="field" style="margin:12px 0"><input id="customerAccountSearch" type="search" placeholder="Search by name or email" aria-label="Search registered customers"></div>
         <div id="customerAccountsStatus" class="muted" role="status" aria-live="polite">Loading customer directory…</div>
         <div id="customerAccountsList" class="customer-accounts-list"></div>
@@ -5692,6 +5692,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     panel.innerHTML = `
       <h2>Order management</h2>
       <p class="muted">${ownerKey === 'owner1' ? 'Showing orders from both your storefront and Raynord’s storefront.' : 'Showing only orders placed through the Raynord storefront link.'} Update delivery status here; changes appear for the customer.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn outline" id="deleteAllOwnerOrders" type="button" style="border-color:#dc6b6b;color:#b42318">Delete all orders</button></div>
       ${ownerKey === 'raynord' ? '<p class="raynord-storefront-tag"><strong>Storefront:</strong> RAYNORD · Orders from Raynord’s link only</p>' : ''}
       ${(sellerOrders || []).map(o => `
         <article class="seller-order" data-order="${esc(o.id)}">
@@ -5723,6 +5724,27 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   }
 
   document.addEventListener('click', async e => {
+    const deleteAllOrdersBtn = e.target.closest('#deleteAllOwnerOrders');
+    if (deleteAllOrdersBtn) {
+      const ownerKey = getSellerOwnerKey();
+      if (ownerKey !== 'owner1') { alert('Only the primary owner can delete all orders.'); return; }
+      const count = $('sellerOrders')?.querySelectorAll('[data-order]').length || 0;
+      if (!count) { alert('There are no orders in the current order list.'); return; }
+      if (!confirm('Permanently delete ALL orders across both storefronts? This action cannot be undone.')) return;
+      if (!confirm('Final confirmation: delete every order from WORTH AUTOS?')) return;
+      deleteAllOrdersBtn.disabled = true; deleteAllOrdersBtn.textContent = 'Deleting all…';
+      try {
+        const { data, error } = await db.functions.invoke('manage-customer-accounts', { body: { action: 'delete_all_orders' } });
+        if (error) throw error;
+        if (data?.error) throw new Error(data.error);
+        await loadSellerOrders();
+        alert(data?.message || 'All orders have been deleted.');
+      } catch (err) {
+        alert('Could not delete all orders: ' + (err.message || 'Please try again.'));
+        deleteAllOrdersBtn.disabled = false; deleteAllOrdersBtn.textContent = 'Delete all orders';
+      }
+      return;
+    }
     const deleteOrderBtn = e.target.closest('[data-delete-order]');
     if (deleteOrderBtn) {
       const card = deleteOrderBtn.closest('[data-order]');
@@ -5742,6 +5764,26 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       } catch (err) {
         if (status) status.textContent = 'Could not delete order: '+(err.message || 'Please try again.');
         deleteOrderBtn.disabled = false; deleteOrderBtn.textContent = 'Delete order';
+      }
+      return;
+    }
+    const archiveAllBtn = e.target.closest('#archiveAllCustomers');
+    if (archiveAllBtn) {
+      if (!isPrimaryOwner()) { alert('Only the primary owner can archive customer accounts.'); return; }
+      const total = customerAccountRows.filter(x => !x.deleted).length;
+      if (!total) { alert('There are no active customer accounts to archive.'); return; }
+      if (!confirm('Archive all ' + total + ' active customer accounts? Their sign-in will be disabled, but their order history will remain. You can restore accounts individually later.')) return;
+      archiveAllBtn.disabled = true; archiveAllBtn.textContent = 'Archiving…';
+      try {
+        const { data, error } = await db.functions.invoke('manage-customer-accounts', { body: { action: 'archive_all_customers' } });
+        if (error) throw error;
+        if (data?.error) throw new Error(data.error);
+        await loadCustomerAccounts();
+        alert(data?.message || 'Customer accounts archived.');
+      } catch (err) {
+        alert('Could not archive all customers: ' + (err.message || 'Please try again.'));
+      } finally {
+        archiveAllBtn.disabled = false; archiveAllBtn.textContent = 'Archive all customers';
       }
       return;
     }
