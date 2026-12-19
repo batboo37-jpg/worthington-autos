@@ -4072,10 +4072,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     prepareSellerMenuDestination();
     // Remember the owner's active workspace so returning from another app
     // or a browser tab restore returns to Order Management, not the homepage.
-    try { sessionStorage.setItem('waOwnerWorkspace', 'orders'); } catch (_) {}
-    const url = new URL(window.location.href);
-    url.searchParams.set('view', 'ownerOrders');
-    history.replaceState({ ...(history.state || {}), waPage: 'ownerOrders' }, '', url.pathname + url.search + url.hash);
+    persistWorkspaceView('ownerOrders');
     await loadSellerOrders();
     const panel = $('sellerOrders');
     if (panel) {
@@ -4086,20 +4083,43 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   $('sideAvailabilityRequests')?.addEventListener('click', async e => {
     e.preventDefault();
     prepareSellerMenuDestination();
+    persistWorkspaceView('ownerAvailability');
     await loadAvailabilityRequests();
   });
   $('sideCustomerService').addEventListener('click', e => { e.preventDefault(); showSitePage('customerService'); });
   let currentSitePage = new URLSearchParams(window.location.search).get('view') || 'home';
   history.replaceState({ ...(history.state || {}), waPage: currentSitePage }, '', location.href);
 
+  function persistWorkspaceView(page) {
+    const url = new URL(window.location.href);
+    if (page === 'home') {
+      url.searchParams.delete('view');
+      try { sessionStorage.removeItem('waCurrentView'); sessionStorage.removeItem('waOwnerWorkspace'); } catch (_) {}
+      try { localStorage.removeItem('waCurrentView'); localStorage.removeItem('waOwnerWorkspace'); } catch (_) {}
+    } else {
+      url.searchParams.set('view', page);
+      try { sessionStorage.setItem('waCurrentView', page); } catch (_) {}
+      try { localStorage.setItem('waCurrentView', page); } catch (_) {}
+      if (page === 'ownerOrders') {
+        try { sessionStorage.setItem('waOwnerWorkspace', 'orders'); localStorage.setItem('waOwnerWorkspace', 'orders'); } catch (_) {}
+      } else if (page === 'ownerAvailability') {
+        try { sessionStorage.setItem('waOwnerWorkspace', 'availability'); localStorage.setItem('waOwnerWorkspace', 'availability'); } catch (_) {}
+      }
+    }
+    currentSitePage = page;
+    history.replaceState({ ...(history.state || {}), waPage: page }, '', url.pathname + url.search + url.hash);
+  }
+
   function saveCurrentPage(page) {
     const url = new URL(window.location.href);
     if (page === 'home') {
       url.searchParams.delete('view');
       try { sessionStorage.removeItem('waCurrentView'); } catch (_) {}
+      try { localStorage.removeItem('waCurrentView'); } catch (_) {}
     } else {
       url.searchParams.set('view', page);
       try { sessionStorage.setItem('waCurrentView', page); } catch (_) {}
+      try { localStorage.setItem('waCurrentView', page); } catch (_) {}
     }
     currentSitePage = page;
     history.pushState({ ...(history.state || {}), waPage: page }, '', url.pathname + url.search + url.hash);
@@ -5541,7 +5561,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
         await loadSupportMessages({initial:true});
       });
     }
-    $('closeAvailabilityRequests').addEventListener('click', () => { panel.remove(); });
+    $('closeAvailabilityRequests').addEventListener('click', () => { panel.remove(); persistWorkspaceView('home'); });
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -5672,7 +5692,14 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     } else if (user) { $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
     let savedPage = new URLSearchParams(window.location.search).get('view');
     if (!savedPage) {
-      try { savedPage = sessionStorage.getItem('waCurrentView'); } catch (_) {}
+      try { savedPage = sessionStorage.getItem('waCurrentView') || localStorage.getItem('waCurrentView'); } catch (_) {}
+    }
+    if (!savedPage && user?.app_metadata?.role === 'seller') {
+      try {
+        const ownerWorkspace = sessionStorage.getItem('waOwnerWorkspace') || localStorage.getItem('waOwnerWorkspace');
+        if (ownerWorkspace === 'orders') savedPage = 'ownerOrders';
+        else if (ownerWorkspace === 'availability') savedPage = 'ownerAvailability';
+      } catch (_) {}
     }
     if (savedPage === 'ownerOrders' && user?.app_metadata?.role === 'seller') {
       // Restore the owner workspace after iOS/browser suspends and reloads the tab.
@@ -5684,6 +5711,12 @@ html[data-theme="dark"] #accountPanel #accountLogout {
         restoredOrdersPanel.style.display = 'block';
         restoredOrdersPanel.scrollIntoView({ behavior: 'auto', block: 'start' });
       }
+      persistWorkspaceView('ownerOrders');
+    } else if (savedPage === 'ownerAvailability' && user?.app_metadata?.role === 'seller') {
+      prepareSellerMenuDestination();
+      showSitePage('home', { skipScroll: true });
+      await loadAvailabilityRequests();
+      persistWorkspaceView('ownerAvailability');
     } else if (savedPage && ['how-it-works','trackOrders','about','account','customerService'].includes(savedPage)) {
       showSitePage(savedPage, { skipScroll: true });
     } else {
