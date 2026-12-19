@@ -3436,7 +3436,8 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     const last = row.last_seen ? new Date(row.last_seen).toLocaleString() : 'No activity recorded yet';
     const state = row.deleted ? 'Archived' : row.active ? 'Active now' : 'Offline';
     const stateClass = row.deleted ? 'archived' : row.active ? 'online' : '';
-    content.innerHTML = '<div class="customer-detail-card"><h3 style="margin:0 0 12px">'+esc(row.name || 'Customer')+'</h3><p><strong>Email:</strong> '+esc(row.email || 'Not available')+'</p><p><strong>Account status:</strong> <span class="customer-account-status '+stateClass+'">'+state+'</span></p><p><strong>Registered:</strong> '+esc(row.created_at ? new Date(row.created_at).toLocaleString() : 'Unknown')+'</p><p><strong>Last seen:</strong> '+esc(last)+'</p><p><strong>Email verified:</strong> '+(row.email_confirmed?'Yes':'No')+'</p><div class="customer-detail-actions">'+(row.deleted?'<button class="btn primary" id="restoreSelectedCustomer" type="button">Restore profile</button>':'<button class="btn outline" id="deleteSelectedCustomer" type="button">Delete / archive profile</button>')+'</div></div>';
+    content.innerHTML = '<div class="customer-detail-card"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px"><h3 style="margin:0 0 12px">'+esc(row.name || 'Customer')+'</h3><button class="btn outline" id="closeCustomerDetail" type="button" aria-label="Close customer details" title="Close" style="min-width:38px;padding:6px 11px;font-size:20px;line-height:1">×</button></div><p><strong>Email:</strong> '+esc(row.email || 'Not available')+'</p><p><strong>Account status:</strong> <span class="customer-account-status '+stateClass+'">'+state+'</span></p><p><strong>Registered:</strong> '+esc(row.created_at ? new Date(row.created_at).toLocaleString() : 'Unknown')+'</p><p><strong>Last seen:</strong> '+esc(last)+'</p><p><strong>Email verified:</strong> '+(row.email_confirmed?'Yes':'No')+'</p><div class="customer-detail-actions">'+(row.deleted?'<button class="btn primary" id="restoreSelectedCustomer" type="button">Restore profile</button>':'<button class="btn outline" id="deleteSelectedCustomer" type="button">Delete / archive profile</button>')+'</div></div>';
+    $('closeCustomerDetail')?.addEventListener('click', closeCustomerDetail);
     $('deleteSelectedCustomer')?.addEventListener('click', async () => {
       if (!confirm('Archive '+(row.email || 'this customer')+'? Their sign-in will be disabled, but their order history will be preserved. You can restore the profile later.')) return;
       await changeCustomerAccount(row.id, 'delete');
@@ -3451,10 +3452,16 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     $('registeredCustomersDirectory')?.classList.remove('hidden');
     await loadCustomerAccounts();
   });
-  $('backToCustomerDirectory')?.addEventListener('click', () => {
+  function closeCustomerDetail() {
     $('customerAccountDetail')?.classList.add('hidden');
     $('registeredCustomersDirectory')?.classList.remove('hidden');
     selectedCustomerAccountId = null;
+  }
+  $('backToCustomerDirectory')?.addEventListener('click', closeCustomerDetail);
+  document.addEventListener('pointerdown', event => {
+    const detail = $('customerAccountDetail');
+    if (!detail || detail.classList.contains('hidden')) return;
+    if (!detail.contains(event.target)) closeCustomerDetail();
   });
   async function changeCustomerAccount(userId, action) {
     const status = $('customerAccountsStatus');
