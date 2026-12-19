@@ -3455,8 +3455,21 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     });
   }
   $('openRegisteredCustomers')?.addEventListener('click', async () => {
-    $('customerAccountDetail')?.classList.add('hidden');
-    $('registeredCustomersDirectory')?.classList.remove('hidden');
+    const directory = $('registeredCustomersDirectory');
+    const detail = $('customerAccountDetail');
+    const toggle = $('openRegisteredCustomers');
+    const isOpen = directory && !directory.classList.contains('hidden');
+    if (isOpen || (detail && !detail.classList.contains('hidden'))) {
+      directory?.classList.add('hidden');
+      detail?.classList.add('hidden');
+      selectedCustomerAccountId = null;
+      if (toggle) toggle.textContent = 'Registered Customers';
+      keepCustomerPanelPosition();
+      return;
+    }
+    detail?.classList.add('hidden');
+    directory?.classList.remove('hidden');
+    if (toggle) toggle.textContent = 'Hide Registered Customers';
     keepCustomerPanelPosition();
     await loadCustomerAccounts();
   });
@@ -3464,6 +3477,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     $('customerAccountDetail')?.classList.add('hidden');
     $('registeredCustomersDirectory')?.classList.remove('hidden');
     selectedCustomerAccountId = null;
+    if ($('openRegisteredCustomers')) $('openRegisteredCustomers').textContent = 'Hide Registered Customers';
     keepCustomerPanelPosition();
   }
   $('backToCustomerDirectory')?.addEventListener('click', closeCustomerDetail);
