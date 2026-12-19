@@ -2728,7 +2728,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
 <body>
 <header class="topbar">
   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu">☰</button>
-  <div class="logo">WORTHINGTON <b>AUTOS</b></div>
+  <div class="logo">WORTH <b>AUTOS</b></div>
   <form class="search" id="searchForm">
     <input id="searchInput" placeholder="Search cars, bikes, trucks..." aria-label="Search">
     <button type="submit">Search</button>
@@ -2754,7 +2754,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
 <div class="side-overlay" id="sideOverlay"></div>
 <aside class="side-menu" id="sideMenu">
   <div class="side-menu-head">
-    <div class="logo">WORTHINGTON <b>AUTOS</b></div>
+    <div class="logo">WORTH <b>AUTOS</b></div>
     <button class="close" id="sideClose" type="button">✕</button>
   </div>
   <p class="side-kicker">YOUR MARKETPLACE</p>
@@ -2779,7 +2779,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   <div class="intro-cover">
   <section class="hero">
     <div>
-      <div class="eyebrow">THE WORTHINGTON COLLECTION · GLOBAL VEHICLE MARKETPLACE</div>
+      <div class="eyebrow">THE WORTH AUTOS COLLECTION · GLOBAL VEHICLE MARKETPLACE</div>
       <h1>Drive your next chapter.</h1>
       <p>Discover cars, motorcycles and trucks in one refined marketplace.</p>
       <div class="hero-actions">
@@ -3795,7 +3795,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     averageEl.textContent = rows.length ? average.toFixed(1) + ' / 5 ★' : 'No rating';
     list.innerHTML = rows.length ? rows.map(r => {
       const date = r.created_at ? new Date(r.created_at).toLocaleDateString() : '';
-      const reviewer = String(r.reviewer_name || '').trim() || (r.user_id ? 'Customer ' + String(r.user_id).slice(0, 6).toUpperCase() : 'WORTHINGTON Customer'); return '<article class="review-item"><div class="review-item-top"><span class="rating-stars" aria-label="' + Number(r.rating) + ' out of 5 stars">' + '★'.repeat(Number(r.rating)) + '☆'.repeat(5-Number(r.rating)) + '</span><time>' + esc(date) + '</time></div><div class="review-author"><span class="review-avatar" aria-hidden="true">' + esc(reviewer.charAt(0).toUpperCase()) + '</span><strong>' + esc(reviewer) + '</strong>' + (user?.id === r.user_id ? '<small class="review-own">You</small>' : '') + '</div><p>' + esc(r.comment) + '</p></article>';
+      const reviewer = String(r.reviewer_name || '').trim() || (r.user_id ? 'Customer ' + String(r.user_id).slice(0, 6).toUpperCase() : 'WORTH AUTOS Customer'); return '<article class="review-item"><div class="review-item-top"><span class="rating-stars" aria-label="' + Number(r.rating) + ' out of 5 stars">' + '★'.repeat(Number(r.rating)) + '☆'.repeat(5-Number(r.rating)) + '</span><time>' + esc(date) + '</time></div><div class="review-author"><span class="review-avatar" aria-hidden="true">' + esc(reviewer.charAt(0).toUpperCase()) + '</span><strong>' + esc(reviewer) + '</strong>' + (user?.id === r.user_id ? '<small class="review-own">You</small>' : '') + '</div><p>' + esc(r.comment) + '</p></article>';
     }).join('') : '';
     const own = rows.find(r => user?.id && r.user_id === user.id);
     if (!user) {
