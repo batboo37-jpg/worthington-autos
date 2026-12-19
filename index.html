@@ -2810,6 +2810,12 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   border-color:#a95d68 !important;
   -webkit-text-fill-color:#ffe7e9 !important;
 }
+
+.customer-directory-name{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:13px 15px;margin:7px 0;border:1px solid var(--line,#dce3ed);border-radius:12px;background:var(--white,#fff);color:var(--ink,#172033);text-align:left;font-weight:800}
+.customer-directory-name:hover{border-color:#c49a52;transform:translateY(-1px)}
+.customer-directory-name small{display:block;color:var(--muted,#64748b);font-weight:500;margin-top:3px;overflow-wrap:anywhere}
+.customer-detail-card{padding:16px;border:1px solid var(--line,#dce3ed);border-radius:14px;background:var(--white,#fff)}
+.customer-detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 </style>
 
 <style id="support-reply-layout-fix">
@@ -2930,11 +2936,21 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       <div id="ownerManagementStatus" class="status" role="status"></div>
     </div>
     <section id="customerAccountsPanel" class="seller-panel hidden" style="margin:16px 0;padding:18px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0 0 5px">Registered customers</h3><p class="muted" style="margin:0">View customer accounts, online activity and last seen. Archived profiles can be restored.</p></div><button class="btn primary" id="refreshCustomerAccounts" type="button">Refresh list</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div><h3 style="margin:0 0 5px">Customer account management</h3><p class="muted" style="margin:0">Open the registered-customer directory to manage individual profiles.</p></div>
+        <button class="btn primary" id="openRegisteredCustomers" type="button">Registered Customers</button>
+      </div>
       <div id="customerAccountStats" class="customer-account-stats"></div>
-      <div class="field" style="margin:14px 0"><input id="customerAccountSearch" type="search" placeholder="Search by name or email" aria-label="Search registered customers"></div>
-      <div id="customerAccountsStatus" class="muted" role="status" aria-live="polite">Select Refresh list to load customer accounts.</div>
-      <div id="customerAccountsList" class="customer-accounts-list"></div>
+      <div id="registeredCustomersDirectory" class="hidden" style="margin-top:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong>Registered names</strong><button class="btn outline" id="refreshCustomerAccounts" type="button">Refresh list</button></div>
+        <div class="field" style="margin:12px 0"><input id="customerAccountSearch" type="search" placeholder="Search by name or email" aria-label="Search registered customers"></div>
+        <div id="customerAccountsStatus" class="muted" role="status" aria-live="polite">Loading customer directory…</div>
+        <div id="customerAccountsList" class="customer-accounts-list"></div>
+      </div>
+      <div id="customerAccountDetail" class="hidden" style="margin-top:14px">
+        <button class="btn outline" id="backToCustomerDirectory" type="button">← Back to registered names</button>
+        <div id="customerAccountDetailContent" style="margin-top:12px"></div>
+      </div>
     </section>
     <div id="ownerOrderNotice" class="message hidden" role="status" style="margin:12px 0"></div>
     
@@ -3396,6 +3412,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     } catch (err) { if (status) status.textContent = err.message || 'Could not load customer accounts.'; }
     finally { if (refresh) refresh.disabled = false; }
   }
+  let selectedCustomerAccountId = null;
   function renderCustomerAccounts() {
     const list = $('customerAccountsList'), stats = $('customerAccountStats');
     if (!list) return;
@@ -3404,24 +3421,41 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     const archived = customerAccountRows.filter(x => x.deleted).length;
     if (stats) stats.innerHTML = '<div class="customer-account-stat"><strong>'+customerAccountRows.length+'</strong><span>ALL CUSTOMERS</span></div><div class="customer-account-stat"><strong>'+active+'</strong><span>ACTIVE NOW</span></div><div class="customer-account-stat"><strong>'+archived+'</strong><span>ARCHIVED</span></div>';
     const rows = customerAccountRows.filter(x => (x.name+' '+x.email).toLowerCase().includes(query));
-    if (!rows.length) { list.innerHTML = '<p class="muted">No matching customer accounts found.</p>'; return; }
-    list.innerHTML = rows.map(x => {
-      const last = x.last_seen ? new Date(x.last_seen).toLocaleString() : 'No activity recorded yet';
-      const state = x.deleted ? 'Archived' : x.active ? 'Active now' : 'Offline';
-      const stateClass = x.deleted ? 'archived' : x.active ? 'online' : '';
-      return '<article class="customer-account-card"><div class="customer-account-main"><strong>'+esc(x.name || 'Customer')+'</strong><small>'+esc(x.email)+'</small><span class="customer-account-status '+stateClass+'">'+state+'</span><small>Joined: '+esc(x.created_at ? new Date(x.created_at).toLocaleDateString() : 'Unknown')+' · Last seen: '+esc(last)+'</small></div><div class="customer-account-actions">'+(x.deleted?'<button class="btn primary" type="button" data-customer-restore="'+esc(x.id)+'">Restore profile</button>':'<button class="btn outline" type="button" data-customer-delete="'+esc(x.id)+'">Delete profile</button>')+'</div></article>';
-    }).join('');
-    list.querySelectorAll('[data-customer-delete]').forEach(button => button.addEventListener('click', async () => {
-      const row = customerAccountRows.find(x => x.id === button.dataset.customerDelete);
-      if (!row || !confirm('Archive '+(row.email || 'this customer')+'? They will no longer be able to sign in. You can restore the profile later.')) return;
-      await changeCustomerAccount(row.id, 'delete');
-    }));
-    list.querySelectorAll('[data-customer-restore]').forEach(button => button.addEventListener('click', async () => {
-      const row = customerAccountRows.find(x => x.id === button.dataset.customerRestore);
-      if (!row || !confirm('Restore '+(row.email || 'this customer')+' and allow sign-in again?')) return;
-      await changeCustomerAccount(row.id, 'restore');
-    }));
+    if (!rows.length) { list.innerHTML = '<p class="muted">No matching registered customers found.</p>'; return; }
+    list.innerHTML = rows.map(x => '<button type="button" class="customer-directory-name" data-open-customer="'+esc(x.id)+'"><span>'+esc(x.name || 'Customer')+'<small>'+esc(x.email)+'</small></span><span aria-hidden="true">›</span></button>').join('');
+    list.querySelectorAll('[data-open-customer]').forEach(button => button.addEventListener('click', () => openCustomerAccount(button.dataset.openCustomer)));
   }
+  function openCustomerAccount(userId) {
+    const row = customerAccountRows.find(x => x.id === userId);
+    if (!row) return;
+    selectedCustomerAccountId = userId;
+    $('registeredCustomersDirectory')?.classList.add('hidden');
+    $('customerAccountDetail')?.classList.remove('hidden');
+    const content = $('customerAccountDetailContent');
+    if (!content) return;
+    const last = row.last_seen ? new Date(row.last_seen).toLocaleString() : 'No activity recorded yet';
+    const state = row.deleted ? 'Archived' : row.active ? 'Active now' : 'Offline';
+    const stateClass = row.deleted ? 'archived' : row.active ? 'online' : '';
+    content.innerHTML = '<div class="customer-detail-card"><h3 style="margin:0 0 12px">'+esc(row.name || 'Customer')+'</h3><p><strong>Email:</strong> '+esc(row.email || 'Not available')+'</p><p><strong>Account status:</strong> <span class="customer-account-status '+stateClass+'">'+state+'</span></p><p><strong>Registered:</strong> '+esc(row.created_at ? new Date(row.created_at).toLocaleString() : 'Unknown')+'</p><p><strong>Last seen:</strong> '+esc(last)+'</p><p><strong>Email verified:</strong> '+(row.email_confirmed?'Yes':'No')+'</p><div class="customer-detail-actions">'+(row.deleted?'<button class="btn primary" id="restoreSelectedCustomer" type="button">Restore profile</button>':'<button class="btn outline" id="deleteSelectedCustomer" type="button">Delete / archive profile</button>')+'</div></div>';
+    $('deleteSelectedCustomer')?.addEventListener('click', async () => {
+      if (!confirm('Archive '+(row.email || 'this customer')+'? Their sign-in will be disabled, but their order history will be preserved. You can restore the profile later.')) return;
+      await changeCustomerAccount(row.id, 'delete');
+    });
+    $('restoreSelectedCustomer')?.addEventListener('click', async () => {
+      if (!confirm('Restore '+(row.email || 'this customer')+' and allow sign-in again?')) return;
+      await changeCustomerAccount(row.id, 'restore');
+    });
+  }
+  $('openRegisteredCustomers')?.addEventListener('click', async () => {
+    $('customerAccountDetail')?.classList.add('hidden');
+    $('registeredCustomersDirectory')?.classList.remove('hidden');
+    await loadCustomerAccounts();
+  });
+  $('backToCustomerDirectory')?.addEventListener('click', () => {
+    $('customerAccountDetail')?.classList.add('hidden');
+    $('registeredCustomersDirectory')?.classList.remove('hidden');
+    selectedCustomerAccountId = null;
+  });
   async function changeCustomerAccount(userId, action) {
     const status = $('customerAccountsStatus');
     if (status) status.textContent = action === 'delete' ? 'Archiving customer profile…' : 'Restoring customer profile…';
@@ -3431,6 +3465,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       if (data?.error) throw new Error(data.error);
       if (status) status.textContent = data?.message || 'Customer account updated.';
       await loadCustomerAccounts();
+      if (selectedCustomerAccountId) openCustomerAccount(selectedCustomerAccountId);
     } catch (err) { if (status) status.textContent = err.message || 'Could not update customer account.'; }
   }
   $('refreshCustomerAccounts')?.addEventListener('click', loadCustomerAccounts);
@@ -5643,7 +5678,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
               ${orderStages.map(x => `<option value="${x[0]}" ${o.status===x[0]?'selected':''}>${x[1]}</option>`).join('')}
             </select>
           </label>
-          <button class="btn primary" data-save-order>Save update</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" data-save-order type="button">Save update</button><button class="btn outline" data-delete-order type="button" style="border-color:#dc6b6b;color:#b42318">Delete order</button></div>
           <span class="muted" data-save-status></span>
           ${refundManagementMarkup(o)}
         </article>`).join('') || '<p class="muted">No orders yet through this storefront link.</p>'}`;
@@ -5656,6 +5691,28 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   }
 
   document.addEventListener('click', async e => {
+    const deleteOrderBtn = e.target.closest('[data-delete-order]');
+    if (deleteOrderBtn) {
+      const card = deleteOrderBtn.closest('[data-order]');
+      const ownerKey = getSellerOwnerKey();
+      const orderId = card?.dataset.order;
+      if (!ownerKey || !orderId) return;
+      if (!confirm('Permanently delete order #'+orderId.slice(0,8).toUpperCase()+'? This cannot be undone. Consider preserving completed orders for your records.')) return;
+      deleteOrderBtn.disabled = true; deleteOrderBtn.textContent = 'Deleting…';
+      const status = card.querySelector('[data-save-status]');
+      try {
+        const { data, error } = await db.functions.invoke('manage-customer-accounts', { body: { action: 'delete_order', order_id: orderId } });
+        if (error) throw error;
+        if (data?.error) throw new Error(data.error);
+        card.remove();
+        const panel = $('sellerOrders');
+        if (panel && !panel.querySelector('[data-order]')) panel.insertAdjacentHTML('beforeend','<p class="muted">No orders remain in this view.</p>');
+      } catch (err) {
+        if (status) status.textContent = 'Could not delete order: '+(err.message || 'Please try again.');
+        deleteOrderBtn.disabled = false; deleteOrderBtn.textContent = 'Delete order';
+      }
+      return;
+    }
     const refundBtn=e.target.closest('[data-save-refund]');
     if(refundBtn){
       const card=refundBtn.closest('[data-order]'),ownerKey=getSellerOwnerKey(),statusEl=card.querySelector('[data-refund-save-status]');
