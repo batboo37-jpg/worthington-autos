@@ -5660,7 +5660,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       panel.innerHTML = '<h2>Order management</h2><p class="muted">Your owner access could not be verified. Please sign out and sign back in with your owner account.</p>';
       return;
     }
-    let ordersQuery = db.from('orders').select('*');
+    let ordersQuery = db.from('orders').select('*').is('owner_deleted_at', null);
     // Owner 1 is the primary administrator and sees both storefronts.
     // Raynord remains restricted to orders from the Raynord storefront.
     if (ownerKey !== 'owner1') ordersQuery = ordersQuery.eq('storefront_owner', ownerKey);
@@ -5692,8 +5692,9 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     panel.innerHTML = `
       <h2>Order management</h2>
       <p class="muted">${ownerKey === 'owner1' ? 'Showing orders from both your storefront and Raynord’s storefront.' : 'Showing only orders placed through the Raynord storefront link.'} Update delivery status here; changes appear for the customer.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn outline" id="deleteAllOwnerOrders" type="button" style="border-color:#dc6b6b;color:#b42318">Delete all orders</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn outline" id="deleteAllOwnerOrders" type="button" style="border-color:#dc6b6b;color:#b42318">Move all to Deleted Orders</button></div>
       ${ownerKey === 'raynord' ? '<p class="raynord-storefront-tag"><strong>Storefront:</strong> RAYNORD · Orders from Raynord’s link only</p>' : ''}
+      <div style="margin:14px 0;padding:14px;border:1px solid #cbd5e1;border-radius:14px;background:#f8fafc"><h3 style="margin:0 0 8px">Restore an order</h3><p class="muted">Enter the full order ID, or restore an order from the Deleted Orders list below.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="restoreOrderIdInput" placeholder="Full order ID" style="flex:1;min-width:220px;padding:11px;border:1px solid #cbd5e1;border-radius:9px"><button class="btn primary" id="restoreOrderById" type="button">Restore by ID</button></div></div>
       ${(sellerOrders || []).map(o => `
         <article class="seller-order" data-order="${esc(o.id)}">
           <h3>Order #${esc(o.id.slice(0,8).toUpperCase())}</h3>
@@ -5711,10 +5712,18 @@ html[data-theme="dark"] #accountPanel #accountLogout {
               ${orderStages.map(x => `<option value="${x[0]}" ${o.status===x[0]?'selected':''}>${x[1]}</option>`).join('')}
             </select>
           </label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" data-save-order type="button">Save update</button><button class="btn outline" data-delete-order type="button" style="border-color:#dc6b6b;color:#b42318">Delete order</button></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" data-save-order type="button">Save update</button><button class="btn outline" data-delete-order type="button" style="border-color:#dc6b6b;color:#b42318">Move to Deleted Orders</button></div>
           <span class="muted" data-save-status></span>
           ${refundManagementMarkup(o)}
         </article>`).join('') || '<p class="muted">No orders yet through this storefront link.</p>'}`;
+    let deletedQuery = db.from('orders').select('id,customer_name,subtotal,currency,created_at,storefront_owner').not('owner_deleted_at', 'is', null).order('owner_deleted_at', { ascending: false }).limit(100);
+    if (ownerKey !== 'owner1') deletedQuery = deletedQuery.eq('storefront_owner', ownerKey);
+    const { data: deletedOrders, error: deletedError } = await deletedQuery;
+    if (deletedError) console.warn('Deleted orders could not be loaded:', deletedError.message);
+    const deletedSection = document.createElement('section');
+    deletedSection.style.cssText = 'margin-top:18px;padding:16px;border:1px solid #fecaca;border-radius:16px;background:#fff7f7';
+    deletedSection.innerHTML = '<h3 style="margin-bottom:10px">Deleted Orders (' + (deletedOrders || []).length + ')</h3>' + ((deletedOrders || []).map(o => '<article style="padding:10px 0;border-top:1px solid #fecaca;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><strong>Order #' + esc(String(o.id).slice(0,8).toUpperCase()) + '</strong><br><small>' + esc(o.customer_name || 'Customer') + ' · ' + fmt(o.subtotal, o.currency) + '</small><br><small>Full ID: ' + esc(o.id) + '</small></span><button class="btn primary" type="button" data-restore-order="' + esc(o.id) + '">Restore order</button></article>').join('') || '<p class="muted">No deleted orders.</p>');
+    panel.appendChild(deletedSection);
     if(options.focusOrderId){
       const target=panel.querySelector('[data-order="'+CSS.escape(options.focusOrderId)+'"]');
       panel.style.display='block';panel.scrollIntoView({behavior:'smooth',block:'start'});
@@ -5730,15 +5739,15 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       if (ownerKey !== 'owner1') { alert('Only the primary owner can delete all orders.'); return; }
       const count = $('sellerOrders')?.querySelectorAll('[data-order]').length || 0;
       if (!count) { alert('There are no orders in the current order list.'); return; }
-      if (!confirm('Permanently delete ALL orders across both storefronts? This action cannot be undone.')) return;
-      if (!confirm('Final confirmation: delete every order from WORTH AUTOS?')) return;
+      if (!confirm('Move ALL active orders to Deleted Orders? Customers will no longer see them, but you can restore them later.')) return;
+      if (!confirm('Final confirmation: move every active order to Deleted Orders?')) return;
       deleteAllOrdersBtn.disabled = true; deleteAllOrdersBtn.textContent = 'Deleting all…';
       try {
         const { data, error } = await db.functions.invoke('manage-customer-accounts', { body: { action: 'delete_all_orders' } });
         if (error) throw error;
         if (data?.error) throw new Error(data.error);
         await loadSellerOrders();
-        alert(data?.message || 'All orders have been deleted.');
+        alert(data?.message || 'Orders moved to Deleted Orders.');
       } catch (err) {
         alert('Could not delete all orders: ' + (err.message || 'Please try again.'));
         deleteAllOrdersBtn.disabled = false; deleteAllOrdersBtn.textContent = 'Delete all orders';
@@ -5751,20 +5760,41 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       const ownerKey = getSellerOwnerKey();
       const orderId = card?.dataset.order;
       if (!ownerKey || !orderId) return;
-      if (!confirm('Permanently delete order #'+orderId.slice(0,8).toUpperCase()+'? This cannot be undone. Consider preserving completed orders for your records.')) return;
-      deleteOrderBtn.disabled = true; deleteOrderBtn.textContent = 'Deleting…';
+      if (!confirm('Move order #'+orderId.slice(0,8).toUpperCase()+' to Deleted Orders? You can restore it later.')) return;
+      deleteOrderBtn.disabled = true; deleteOrderBtn.textContent = 'Moving…';
       const status = card.querySelector('[data-save-status]');
       try {
         const { data, error } = await db.functions.invoke('manage-customer-accounts', { body: { action: 'delete_order', order_id: orderId } });
         if (error) throw error;
         if (data?.error) throw new Error(data.error);
-        card.remove();
-        const panel = $('sellerOrders');
-        if (panel && !panel.querySelector('[data-order]')) panel.insertAdjacentHTML('beforeend','<p class="muted">No orders remain in this view.</p>');
+        await loadSellerOrders();
       } catch (err) {
         if (status) status.textContent = 'Could not delete order: '+(err.message || 'Please try again.');
-        deleteOrderBtn.disabled = false; deleteOrderBtn.textContent = 'Delete order';
+        deleteOrderBtn.disabled = false; deleteOrderBtn.textContent = 'Move to Deleted Orders';
       }
+      return;
+    }
+    const customerHideBtn = e.target.closest('[data-customer-hide-order]');
+    if (customerHideBtn) {
+      const orderId = customerHideBtn.dataset.customerHideOrder;
+      if (!user || user.app_metadata?.role === 'seller') return;
+      if (!confirm('Remove this order from your own order history? The owner’s record will remain unchanged.')) return;
+      customerHideBtn.disabled = true; customerHideBtn.textContent = 'Removing…';
+      const { data, error } = await db.functions.invoke('manage-customer-accounts', { body: { action: 'customer_hide_order', order_id: orderId } });
+      if (error || data?.error) { alert(error?.message || data?.error || 'Could not remove this order.'); customerHideBtn.disabled = false; customerHideBtn.textContent = 'Remove from my orders'; return; }
+      await loadCustomerOrders(); return;
+    }
+    const restoreBtn = e.target.closest('[data-restore-order]');
+    const restoreByIdBtn = e.target.closest('#restoreOrderById');
+    if (restoreBtn || restoreByIdBtn) {
+      const orderId = restoreBtn?.dataset.restoreOrder || $('restoreOrderIdInput')?.value.trim();
+      if (!orderId) { alert('Enter the full order ID first.'); return; }
+      const button = restoreBtn || restoreByIdBtn; button.disabled = true; button.textContent = 'Restoring…';
+      try {
+        const { data, error } = await db.functions.invoke('manage-customer-accounts', { body: { action: 'restore_order', order_id: orderId } });
+        if (error) throw error; if (data?.error) throw new Error(data.error);
+        await loadSellerOrders(); alert(data?.message || 'Order restored.');
+      } catch (err) { alert('Could not restore order: ' + (err.message || 'Please try again.')); button.disabled = false; button.textContent = restoreBtn ? 'Restore order' : 'Restore by ID'; }
       return;
     }
     const archiveAllBtn = e.target.closest('#archiveAllCustomers');
@@ -5883,7 +5913,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   async function loadCustomerOrders() {
     if (!user) return;
     const { data } = await db.from('orders')
-      .select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(30);
+      .select('*').eq('user_id', user.id).is('customer_hidden_at', null).is('owner_deleted_at', null).order('created_at', { ascending: false }).limit(30);
     const target = $('customerOrders');
     if (!target) return;
     target.innerHTML = (data || []).map(o => `
@@ -5897,6 +5927,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
         ${progressMarkup(o.status)}
         ${refundProgressMarkup(o)}
         <p style="font-weight:700;margin:10px 0">${fmt(o.subtotal, o.currency)}</p>
+        <button class="btn outline" type="button" data-customer-hide-order="${esc(o.id)}" style="margin-top:10px;border-color:#dc6b6b;color:#b42318">Remove from my orders</button>
       </article>`).join('') || '<p class="muted">No orders yet.</p>';
   }
 
