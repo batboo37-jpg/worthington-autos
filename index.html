@@ -3413,6 +3413,12 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     finally { if (refresh) refresh.disabled = false; }
   }
   let selectedCustomerAccountId = null;
+  function keepCustomerPanelPosition() {
+    const panel = $('customerAccountsPanel');
+    if (!panel) return;
+    const top = panel.getBoundingClientRect().top + window.scrollY;
+    requestAnimationFrame(() => window.scrollTo({ top: Math.max(0, top - 12), behavior: 'auto' }));
+  }
   function renderCustomerAccounts() {
     const list = $('customerAccountsList'), stats = $('customerAccountStats');
     if (!list) return;
@@ -3431,6 +3437,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     selectedCustomerAccountId = userId;
     $('registeredCustomersDirectory')?.classList.add('hidden');
     $('customerAccountDetail')?.classList.remove('hidden');
+    keepCustomerPanelPosition();
     const content = $('customerAccountDetailContent');
     if (!content) return;
     const last = row.last_seen ? new Date(row.last_seen).toLocaleString() : 'No activity recorded yet';
@@ -3450,18 +3457,22 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   $('openRegisteredCustomers')?.addEventListener('click', async () => {
     $('customerAccountDetail')?.classList.add('hidden');
     $('registeredCustomersDirectory')?.classList.remove('hidden');
+    keepCustomerPanelPosition();
     await loadCustomerAccounts();
   });
   function closeCustomerDetail() {
     $('customerAccountDetail')?.classList.add('hidden');
     $('registeredCustomersDirectory')?.classList.remove('hidden');
     selectedCustomerAccountId = null;
+    keepCustomerPanelPosition();
   }
   $('backToCustomerDirectory')?.addEventListener('click', closeCustomerDetail);
-  document.addEventListener('pointerdown', event => {
+  document.addEventListener('click', event => {
     const detail = $('customerAccountDetail');
+    const directory = $('registeredCustomersDirectory');
     if (!detail || detail.classList.contains('hidden')) return;
-    if (!detail.contains(event.target)) closeCustomerDetail();
+    if (detail.contains(event.target) || directory?.contains(event.target)) return;
+    closeCustomerDetail();
   });
   async function changeCustomerAccount(userId, action) {
     const status = $('customerAccountsStatus');
