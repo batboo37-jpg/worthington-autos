@@ -15,8 +15,8 @@
     document.documentElement.dataset.theme = savedTheme || (systemDark ? 'dark' : 'light');
   })();
 </script>
-<title>WORTHINGTON AUTOS | Global Vehicle Marketplace</title>
-<meta name="description" content="Explore cars, motorcycles and trucks at WORTHINGTON AUTOS.">
+<title>WORTH AUTOS | Global Vehicle Marketplace</title>
+<meta name="description" content="Explore cars, motorcycles and trucks at WORTH AUTOS.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -595,7 +595,7 @@ html[data-theme="dark"] .review-author .review-own{background:#123d30;color:#9ce
   .qr-code { width: 180px; height: 180px; }
 }
 
-/* WORTHINGTON AUTOS — premium showroom visual refresh */
+/* WORTH AUTOS — premium showroom visual refresh */
 :root {
   --gold: #e4b64f;
   --gold-light: #ffdf8a;
@@ -2740,14 +2740,14 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   </div>
 </header>
 
-<div class="header-motion" aria-label="WORTHINGTON AUTOS featured vehicle collection">
+<div class="header-motion" aria-label="WORTH AUTOS featured vehicle collection">
   <div class="header-motion-track" aria-hidden="true">
-    <div class="header-motion-card"><span class="motion-icon">🚘</span><strong>WORTHINGTON AUTOS</strong><span>Premium vehicles. Exceptional choice.</span></div>
+    <div class="header-motion-card"><span class="motion-icon">🚘</span><strong>WORTH AUTOS</strong><span>Premium vehicles. Exceptional choice.</span></div>
     <div class="header-motion-card"><span class="motion-icon">🏍️</span><strong>EXPLORE THE COLLECTION</strong><span>Cars · Motorcycles · Trucks</span></div>
-    <div class="header-motion-card"><span class="motion-icon">🚚</span><strong>YOUR NEXT VEHICLE</strong><span>Find it at WORTHINGTON AUTOS.</span></div>
-    <div class="header-motion-card"><span class="motion-icon">🚘</span><strong>WORTHINGTON AUTOS</strong><span>Premium vehicles. Exceptional choice.</span></div>
+    <div class="header-motion-card"><span class="motion-icon">🚚</span><strong>YOUR NEXT VEHICLE</strong><span>Find it at WORTH AUTOS.</span></div>
+    <div class="header-motion-card"><span class="motion-icon">🚘</span><strong>WORTH AUTOS</strong><span>Premium vehicles. Exceptional choice.</span></div>
     <div class="header-motion-card"><span class="motion-icon">🏍️</span><strong>EXPLORE THE COLLECTION</strong><span>Cars · Motorcycles · Trucks</span></div>
-    <div class="header-motion-card"><span class="motion-icon">🚚</span><strong>YOUR NEXT VEHICLE</strong><span>Find it at WORTHINGTON AUTOS.</span></div>
+    <div class="header-motion-card"><span class="motion-icon">🚚</span><strong>YOUR NEXT VEHICLE</strong><span>Find it at WORTH AUTOS.</span></div>
   </div>
 </div>
 
@@ -2769,7 +2769,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   <a href="#" id="sideAccountLink">♙ <span>Log in / Sign up</span></a>
   <a href="#" id="sideLogoutLink" class="hidden">↪ <span>Log out</span></a>
   <div class="side-menu-bottom">
-    <span>WORTHINGTON AUTOS</span>
+    <span>WORTH AUTOS</span>
     <small>Drive your next chapter.</small>
   </div>
 </aside>
@@ -2925,7 +2925,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
 
   <section id="accountPanel" class="seller-panel hidden">
     <h2>My account</h2>
-    <p class="muted">Your WORTHINGTON AUTOS account details.</p>
+    <p class="muted">Your WORTH AUTOS account details.</p>
     <div class="cart-line"><span>Account name</span><strong id="accountName">—</strong></div>
     <div class="cart-line"><span>Email address</span><strong id="accountEmail">—</strong></div>
     <div class="cart-line"><span>Account type</span><strong id="accountType">Customer</strong></div>
@@ -2975,7 +2975,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   </section>
 
   <section id="about" class="seller-panel">
-    <h2>About WORTHINGTON AUTOS</h2>
+    <h2>About WORTH AUTOS</h2>
     <p>One dedicated vehicle seller offering a catalogue of cars, motorcycles and trucks.</p>
   </section>
 
@@ -2990,7 +2990,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   </div>
 </main>
 
-<footer>© <span id="year"></span> WORTHINGTON AUTOS · Global vehicle marketplace</footer>
+<footer>© <span id="year"></span> WORTH AUTOS · Global vehicle marketplace</footer>
 
 <button id="backToTopButton" type="button" aria-label="Back to top" title="Back to top">↑</button>
 
@@ -3017,7 +3017,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
 
 <div class="backdrop" id="authBackdrop">
   <div class="dialog small">
-    <div class="dialog-head"><h2 id="authTitle">Welcome to WORTHINGTON AUTOS</h2><button class="close" data-close="authBackdrop">Close</button></div>
+    <div class="dialog-head"><h2 id="authTitle">Welcome to WORTH AUTOS</h2><button class="close" data-close="authBackdrop">Close</button></div>
     <div class="auth-tabs">
       <button id="loginTab" class="active">Log in</button>
       <button id="signupTab">Create account</button>
@@ -3200,7 +3200,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   const isMarketplaceOwner = () => user?.app_metadata?.role === 'seller' && ['primary','secondary'].includes(user?.app_metadata?.owner_level);
   const isPrimaryOwner = () => isMarketplaceOwner() && user?.app_metadata?.owner_level === 'primary' && user?.app_metadata?.owner_key === 'owner1';
   const storefrontOwnerLabel = key => key === 'raynord' ? 'Raynord' : 'Owner 1';
-  const customerServiceLabel = key => key === 'raynord' ? 'RAYNORD · CUSTOMER SERVICE' : 'WORTHINGTON AUTOS · CUSTOMER SERVICE';
+  const customerServiceLabel = key => key === 'raynord' ? 'RAYNORD · CUSTOMER SERVICE' : 'WORTH AUTOS · CUSTOMER SERVICE';
   function storefrontLink(key) {
     const url = new URL(location.href);
     url.searchParams.set('store', key);
@@ -3612,7 +3612,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
           <h2>${esc(p.title)}</h2>
           <div class="meta">${esc([p.year, p.make, p.model].filter(Boolean).join(' · '))}</div>
           <div class="detail-price">${displayPrice(p)}</div>
-          <p>${esc(p.description || 'Contact WORTHINGTON AUTOS for more details.')}</p>
+          <p>${esc(p.description || 'Contact WORTH AUTOS for more details.')}</p>
           <p class="stock-state ${inStock ? '' : 'out'}">${inStock ? '✓ In stock' : '✕ Out of stock'}</p>
           <div style="margin-top:14px">
             <strong style="display:block;margin-bottom:9px">Choose colour</strong>
@@ -3748,7 +3748,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
         requestStatus.textContent = 'Request received. Opening customer service…';
         requestStatus.className = 'status ok';
         requestButton.textContent = 'Request sent';
-        const stockMessage = 'Hello WORTHINGTON AUTOS, I would like to enquire about this out-of-stock vehicle: '+p.title+'. Selected colour: '+$('detailColor').value+'.'+(($('availabilityNote')?.value.trim())?' Note: '+$('availabilityNote').value.trim():'');
+        const stockMessage = 'Hello WORTH AUTOS, I would like to enquire about this out-of-stock vehicle: '+p.title+'. Selected colour: '+$('detailColor').value+'.'+(($('availabilityNote')?.value.trim())?' Note: '+$('availabilityNote').value.trim():'');
         const { error: supportError } = await db.from('support_messages').insert({
           user_id: user.id,
           storefront_owner: STOREFRONT_OWNER_KEY,
@@ -5078,13 +5078,13 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     return (messages||[]).map(m=>{
       const fromService=m.sender_role==='seller';
       const serviceKey=seller?(getSellerOwnerKey()):STOREFRONT_OWNER_KEY;
-      const label=fromService?(seller?customerServiceLabel(serviceKey):'WORTHINGTON AUTOS · CUSTOMER SERVICE'):(seller?(m.sender_name||'CUSTOMER'):(user?.user_metadata?.full_name||m.sender_name||'YOU'));
+      const label=fromService?(seller?customerServiceLabel(serviceKey):'WORTH AUTOS · CUSTOMER SERVICE'):(seller?(m.sender_name||'CUSTOMER'):(user?.user_metadata?.full_name||m.sender_name||'YOU'));
       const time=m.created_at?new Date(m.created_at).toLocaleString():'';
       const image=m.image_url?'<a class="support-image-link" href="'+esc(m.image_url)+'" target="_blank" rel="noopener"><img class="support-image" src="'+esc(m.image_url)+'" alt="Image attached to customer service message" loading="lazy"></a>':'';
       const body=(m.contact_reason?'<p class="muted"><strong>Reason:</strong> '+esc(m.contact_reason)+'</p>':'')+(m.message?'<p>'+esc(m.message)+'</p>':'');
       const linkedOrder=m.supportOrder?'<div class="support-linked-order" style="margin-top:8px;padding:10px;border:1px solid var(--line,#dbe2ea);border-radius:10px"><strong>Linked order #'+esc(m.supportOrder.id.slice(0,8).toUpperCase())+'</strong><p class="muted">'+esc(statusLabel(m.supportOrder.status))+' · '+esc(fmt(m.supportOrder.subtotal,m.supportOrder.currency||'USD'))+'</p>'+orderItemsMarkup(m.supportOrder.items)+'<p class="muted">'+esc(m.supportOrder.customer_name||'')+' · '+esc(m.supportOrder.customer_email||'')+'</p>'+(m.supportOrder.delivery_address?'<p class="muted">Delivery: '+esc(m.supportOrder.delivery_address)+', '+esc(m.supportOrder.delivery_country||'')+'</p>':'')+(m.supportOrder.tracking_number?'<p class="muted">Tracking: '+esc(m.supportOrder.tracking_number)+'</p>':'')+(seller?'<button type="button" class="btn primary" data-open-support-order="'+esc(m.supportOrder.id)+'" style="margin-top:9px">Open this order in Order Management</button>':refundProgressMarkup(m.supportOrder))+'</div>':'';
       return '<article class="support-bubble '+(fromService?'from-service':'from-customer')+'"><div class="support-bubble-head"><strong>'+label+'</strong><time>'+esc(time)+'</time></div>'+body+linkedOrder+image+'</article>';
-    }).join('')||'<article class="support-bubble from-service"><div class="support-bubble-head"><strong>'+(seller?customerServiceLabel(getSellerOwnerKey()):'WORTHINGTON AUTOS · CUSTOMER SERVICE')+'</strong></div><p>'+(seller?'Choose a customer to view this storefront’s support conversation.':'Welcome to WORTHINGTON AUTOS Customer Service. Please leave your question or enquiry here. Our team will review your message and reply as soon as possible.')+'</p></article>';
+    }).join('')||'<article class="support-bubble from-service"><div class="support-bubble-head"><strong>'+(seller?customerServiceLabel(getSellerOwnerKey()):'WORTH AUTOS · CUSTOMER SERVICE')+'</strong></div><p>'+(seller?'Choose a customer to view this storefront’s support conversation.':'Welcome to WORTH AUTOS Customer Service. Please leave your question or enquiry here. Our team will review your message and reply as soon as possible.')+'</p></article>';
   }
   function supportScrollToNewest(el){
     if(!el)return;
@@ -5340,7 +5340,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       const contactReason=customer?($('supportContactReason')?.value||''):null;
       const orderId=customer?($('supportOrderSelect')?.value||null):null;
       // Contact reason is optional; customers may start a chat or leave a message without choosing one.
-      const {error}=await db.from('support_messages').insert({user_id:target,storefront_owner:supportOwnerKey,sender_role:customer?'customer':'seller',sender_name:customer?(user.user_metadata?.full_name||user.email?.split('@')[0]||'Customer'):(user.user_metadata?.owner_key==='raynord'?'Raynord Customer Service':'WORTHINGTON AUTOS Customer Service'),message,image_url:imageUrl,order_id:orderId,contact_reason:contactReason});
+      const {error}=await db.from('support_messages').insert({user_id:target,storefront_owner:supportOwnerKey,sender_role:customer?'customer':'seller',sender_name:customer?(user.user_metadata?.full_name||user.email?.split('@')[0]||'Customer'):(user.user_metadata?.owner_key==='raynord'?'Raynord Customer Service':'WORTH AUTOS Customer Service'),message,image_url:imageUrl,order_id:orderId,contact_reason:contactReason});
       if(error)throw error;
       field.value='';
       if(customer){selectedSupportOrderId=orderId||'';supportContactReason=contactReason||'';}
