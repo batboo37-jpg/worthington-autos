@@ -5993,8 +5993,8 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     if (user?.app_metadata?.role === 'seller') {
       startOwnerSupportPresence();
       startOwnerOrderNotifications();
-      const oldOrdersPanel = $('sellerOrders');
-      if (oldOrdersPanel) oldOrdersPanel.remove();
+      // A token refresh (often triggered when returning to the browser)
+      // must not destroy the owner's open Order Management workspace.
       loadProducts();
     } else if (user) { stopOwnerOrderNotifications(); $('trackOrders').classList.remove('hidden'); loadCustomerOrders(); }
     else { stopOwnerOrderNotifications(); $('trackOrders').classList.add('hidden'); renderOwnerControls(); }
