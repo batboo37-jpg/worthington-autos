@@ -5275,9 +5275,13 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     catch(err){console.warn('Could not check customer-service availability:',err.message);supportOwnerOnline=false;}
     return supportOwnerOnline;
   }
+  function customerSupportOrderSelectMarkup(){
+    const orderOptions='<option value="">General enquiry — no order selected</option>'+customerSupportOrders.map(o=>{const label='Order #'+o.id.slice(0,8).toUpperCase()+' · '+statusLabel(o.status)+' · '+new Date(o.created_at).toLocaleDateString();return '<option value="'+esc(o.id)+'" '+(selectedSupportOrderId===o.id?'selected':'')+'>'+esc(label)+'</option>';}).join('');
+    return '<section style="margin:12px 0;padding:13px;border:1px solid #d8ad62;border-radius:12px;background:rgba(216,173,98,.08)"><label for="supportOrderSelect" style="display:block;font-weight:800;margin-bottom:5px">Is your complaint about a particular order? Select it here (optional).</label><p class="muted" style="margin:0 0 8px">Choose the order you need help with so our customer-service team can find it faster. If your message is not about an order, leave “General enquiry” selected.</p><select id="supportOrderSelect" style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px">'+orderOptions+'</select></section>';
+  }
   function customerSupportIntakeMarkup(){
     const orderOptions='<option value="">General enquiry — no order selected</option>'+customerSupportOrders.map(o=>{const label='Order #'+o.id.slice(0,8).toUpperCase()+' · '+statusLabel(o.status)+' · '+new Date(o.created_at).toLocaleDateString();return '<option value="'+esc(o.id)+'" '+(selectedSupportOrderId===o.id?'selected':'')+'>'+esc(label)+'</option>';}).join('');
-    return '<section class="support-intake" style="margin:0 0 14px;padding:13px;border:1px solid var(--line,#dbe2ea);border-radius:12px"><strong>'+(supportOwnerOnline?'Customer care is online':'Customer care is currently offline')+'</strong><p class="muted" style="margin:5px 0 10px">'+(supportOwnerOnline?'Choose live chat to speak with our team, or send a message for a reply later.':'Leave a message and our team will respond when available.')+'</p>'+(supportOwnerOnline?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><button type="button" class="btn primary" data-support-mode="live">Talk live with customer care</button><button type="button" class="btn outline" data-support-mode="message">Leave a message</button></div>':'<button type="button" class="btn outline" data-support-mode="message" style="margin:0 0 12px">Leave a message</button>')+'<p class="muted" id="supportContactModeNote" style="margin:0 0 10px">'+(supportContactMode==='live'&&supportOwnerOnline?'Live chat selected. Type your message below.':'You can send a message at any time.')+'</p><label for="supportContactReason">Reason for contacting us (optional)</label><select id="supportContactReason" style="width:100%;margin:5px 0 10px"><option value="">Choose a reason (optional)…</option>'+supportContactReasons.map(x=>'<option value="'+esc(x)+'" '+(supportContactReason===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select><label for="supportOrderSelect">Select the order related to your complaint (optional)</label><select id="supportOrderSelect" style="width:100%;margin:5px 0 0">'+orderOptions+'</select></section>';
+    return '<section class="support-intake" style="margin:0 0 14px;padding:13px;border:1px solid var(--line,#dbe2ea);border-radius:12px"><strong>'+(supportOwnerOnline?'Customer care is online':'Customer care is currently offline')+'</strong><p class="muted" style="margin:5px 0 10px">'+(supportOwnerOnline?'Choose live chat to speak with our team, or send a message for a reply later.':'Leave a message and our team will respond when available.')+'</p>'+(supportOwnerOnline?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><button type="button" class="btn primary" data-support-mode="live">Talk live with customer care</button><button type="button" class="btn outline" data-support-mode="message">Leave a message</button></div>':'<button type="button" class="btn outline" data-support-mode="message" style="margin:0 0 12px">Leave a message</button>')+'<p class="muted" id="supportContactModeNote" style="margin:0 0 10px">'+(supportContactMode==='live'&&supportOwnerOnline?'Live chat selected. Type your message below.':'You can send a message at any time.')+'</p><label for="supportContactReason">Reason for contacting us (optional)</label><select id="supportContactReason" style="width:100%;margin:5px 0 10px"><option value="">Choose a reason (optional)…</option>'+supportContactReasons.map(x=>'<option value="'+esc(x)+'" '+(supportContactReason===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></section>';
   }
   function ensureSupportDashboardNotices(){
     const seller=user?.app_metadata?.role==='seller';
@@ -5462,7 +5466,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
         if(seller){
           content.innerHTML='<section class="seller-order-lookup" style="margin:0 0 14px;padding:13px;border:1px solid var(--line,#dbe2ea);border-radius:12px"><strong>Find an order for a customer complaint</strong><p class="muted" style="margin:4px 0 9px">Search using the full order ID or the first 8 characters.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="supportOrderLookupInput" autocomplete="off" placeholder="Enter order ID" style="flex:1;min-width:180px;padding:11px;border:1px solid #cbd5e1;border-radius:9px"><button type="button" class="btn primary" data-search-support-order>Search order</button></div><div id="supportOrderLookupResult" style="margin-top:9px" aria-live="polite"></div></section><div class="seller-support-layout" style="display:grid;grid-template-columns:minmax(180px,0.75fr) minmax(0,1.6fr);gap:14px;align-items:start"><aside><h3 style="margin:0 0 10px">Customers</h3><div id="sellerSupportCustomerList"></div></aside><section id="sellerSupportActiveConversation"><p class="muted">Choose a customer to open the conversation.</p></section></div>';
         }else{
-          content.innerHTML='<div id="customerSupportIntake"></div><div id="customerStockRequestStatus"></div><div id="supportMessageHistory" style="max-height:360px;overflow:auto"></div><form id="customerSupportForm" class="field"><label>Send a message</label><textarea id="customerSupportText" maxlength="4000" placeholder="How can we help?"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send message</button></form>';
+          content.innerHTML='<div id="customerSupportIntake"></div><div id="customerStockRequestStatus"></div><div id="supportMessageHistory" style="max-height:360px;overflow:auto"></div><form id="customerSupportForm" class="field"><label>Send a message</label>'+customerSupportOrderSelectMarkup()+'<textarea id="customerSupportText" maxlength="4000" placeholder="How can we help?"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send message</button></form>';
         }
       }
       if(seller){
@@ -5733,6 +5737,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     panel.innerHTML = `
       <h2>Order management</h2>
       <p class="muted">${ownerKey === 'owner1' ? 'Showing orders from both your storefront and Raynord’s storefront.' : 'Showing only orders placed through the Raynord storefront link.'} Update delivery status here; changes appear for the customer.</p>
+      <div style="margin:14px 0;padding:14px;border:1px solid #cbd5e1;border-radius:14px;background:#f8fafc"><h3 style="margin:0 0 8px">Search orders by ID</h3><p class="muted" style="margin:0 0 9px">Find any active order in this storefront using its full ID or first 8 characters.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="orderManagementSearchInput" autocomplete="off" placeholder="Enter order ID" style="flex:1;min-width:200px;padding:11px;border:1px solid #cbd5e1;border-radius:9px"><button class="btn primary" id="searchOrderManagement" type="button">Search order</button></div><div id="orderManagementSearchResult" style="margin-top:8px" aria-live="polite"></div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn outline" id="deleteAllOwnerOrders" type="button" style="border-color:#dc6b6b;color:#b42318">Move all to Deleted Orders</button></div>
       ${ownerKey === 'raynord' ? '<p class="raynord-storefront-tag"><strong>Storefront:</strong> RAYNORD · Orders from Raynord’s link only</p>' : ''}
       <div style="margin:14px 0;padding:14px;border:1px solid #cbd5e1;border-radius:14px;background:#f8fafc"><h3 style="margin:0 0 8px">Restore an order</h3><p class="muted">Enter the full order ID, or restore an order from the Deleted Orders list below.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="restoreOrderIdInput" placeholder="Full order ID" style="flex:1;min-width:220px;padding:11px;border:1px solid #cbd5e1;border-radius:9px"><button class="btn primary" id="restoreOrderById" type="button">Restore by ID</button></div></div>
@@ -5774,6 +5779,28 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   }
 
   document.addEventListener('click', async e => {
+    const orderManagementSearchBtn=e.target.closest('#searchOrderManagement');
+    if(orderManagementSearchBtn){
+      const ownerKey=getSellerOwnerKey(),field=$('orderManagementSearchInput'),result=$('orderManagementSearchResult'),term=(field?.value||'').trim().replace(/^#/,'').toLowerCase();
+      if(!ownerKey||!term){if(result)result.textContent='Enter an order ID to search.';return;}
+      orderManagementSearchBtn.disabled=true;orderManagementSearchBtn.textContent='Searching…';if(result)result.textContent='Searching active orders…';
+      try{
+        let matches=[];
+        const isFullUuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(term);
+        if(isFullUuid){
+          let query=db.from('orders').select('id').is('owner_deleted_at',null).eq('id',term);if(ownerKey!=='owner1')query=query.eq('storefront_owner',ownerKey);
+          const {data,error}=await query.maybeSingle();if(error)throw error;if(data)matches=[data];
+        }else{
+          let query=db.from('orders').select('id').is('owner_deleted_at',null).order('created_at',{ascending:false}).limit(2000);if(ownerKey!=='owner1')query=query.eq('storefront_owner',ownerKey);
+          const {data,error}=await query;if(error)throw error;matches=(data||[]).filter(o=>String(o.id).toLowerCase().startsWith(term));
+        }
+        if(!matches.length){if(result)result.textContent='No active order matched that ID in the storefronts you manage.';return;}
+        if(matches.length>1){if(result)result.textContent='More than one order matches. Enter more characters from the order ID.';return;}
+        await loadSellerOrders({focusOrderId:matches[0].id});
+      }catch(err){if(result)result.textContent=err.message||'Could not search orders.';}
+      finally{orderManagementSearchBtn.disabled=false;orderManagementSearchBtn.textContent='Search order';}
+      return;
+    }
     const deleteAllOrdersBtn = e.target.closest('#deleteAllOwnerOrders');
     if (deleteAllOrdersBtn) {
       const ownerKey = getSellerOwnerKey();
