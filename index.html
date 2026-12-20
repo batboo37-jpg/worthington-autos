@@ -5277,7 +5277,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
   }
   function customerSupportIntakeMarkup(){
     const orderOptions='<option value="">General enquiry — no order selected</option>'+customerSupportOrders.map(o=>{const label='Order #'+o.id.slice(0,8).toUpperCase()+' · '+statusLabel(o.status)+' · '+new Date(o.created_at).toLocaleDateString();return '<option value="'+esc(o.id)+'" '+(selectedSupportOrderId===o.id?'selected':'')+'>'+esc(label)+'</option>';}).join('');
-    return '<section class="support-intake" style="margin:0 0 14px;padding:13px;border:1px solid var(--line,#dbe2ea);border-radius:12px"><strong>'+(supportOwnerOnline?'Customer care is online':'Customer care is currently offline')+'</strong><p class="muted" style="margin:5px 0 10px">'+(supportOwnerOnline?'Choose live chat to speak with our team, or send a message for a reply later.':'Leave a message and our team will respond when available.')+'</p>'+(supportOwnerOnline?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><button type="button" class="btn primary" data-support-mode="live">Talk live with customer care</button><button type="button" class="btn outline" data-support-mode="message">Leave a message</button></div>':'<button type="button" class="btn outline" data-support-mode="message" style="margin:0 0 12px">Leave a message</button>')+'<p class="muted" id="supportContactModeNote" style="margin:0 0 10px">'+(supportContactMode==='live'&&supportOwnerOnline?'Live chat selected. Type your message below.':'You can send a message at any time.')+'</p><label for="supportContactReason">Reason for contacting us (optional)</label><select id="supportContactReason" style="width:100%;margin:5px 0 10px"><option value="">Choose a reason (optional)…</option>'+supportContactReasons.map(x=>'<option value="'+esc(x)+'" '+(supportContactReason===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select><label for="supportOrderSelect">Related order (optional)</label><select id="supportOrderSelect" style="width:100%;margin:5px 0 0">'+orderOptions+'</select></section>';
+    return '<section class="support-intake" style="margin:0 0 14px;padding:13px;border:1px solid var(--line,#dbe2ea);border-radius:12px"><strong>'+(supportOwnerOnline?'Customer care is online':'Customer care is currently offline')+'</strong><p class="muted" style="margin:5px 0 10px">'+(supportOwnerOnline?'Choose live chat to speak with our team, or send a message for a reply later.':'Leave a message and our team will respond when available.')+'</p>'+(supportOwnerOnline?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><button type="button" class="btn primary" data-support-mode="live">Talk live with customer care</button><button type="button" class="btn outline" data-support-mode="message">Leave a message</button></div>':'<button type="button" class="btn outline" data-support-mode="message" style="margin:0 0 12px">Leave a message</button>')+'<p class="muted" id="supportContactModeNote" style="margin:0 0 10px">'+(supportContactMode==='live'&&supportOwnerOnline?'Live chat selected. Type your message below.':'You can send a message at any time.')+'</p><label for="supportContactReason">Reason for contacting us (optional)</label><select id="supportContactReason" style="width:100%;margin:5px 0 10px"><option value="">Choose a reason (optional)…</option>'+supportContactReasons.map(x=>'<option value="'+esc(x)+'" '+(supportContactReason===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select><label for="supportOrderSelect">Select the order related to your complaint (optional)</label><select id="supportOrderSelect" style="width:100%;margin:5px 0 0">'+orderOptions+'</select></section>';
   }
   function ensureSupportDashboardNotices(){
     const seller=user?.app_metadata?.role==='seller';
@@ -5334,8 +5334,9 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       const time=m.created_at?new Date(m.created_at).toLocaleString():'';
       const image=m.image_url?'<a class="support-image-link" href="'+esc(m.image_url)+'" target="_blank" rel="noopener"><img class="support-image" src="'+esc(m.image_url)+'" alt="Image attached to customer service message" loading="lazy"></a>':'';
       const body=(m.contact_reason?'<p class="muted"><strong>Reason:</strong> '+esc(m.contact_reason)+'</p>':'')+(m.message?'<p>'+esc(m.message)+'</p>':'');
+      const resolution=m.sender_role==='customer'&&m.is_solved?'<p class="status ok" style="margin-top:7px">Complaint marked as solved</p>':'';
       const linkedOrder=m.supportOrder?'<div class="support-linked-order" style="margin-top:8px;padding:10px;border:1px solid var(--line,#dbe2ea);border-radius:10px"><strong>Linked order #'+esc(m.supportOrder.id.slice(0,8).toUpperCase())+'</strong><p class="muted">'+esc(statusLabel(m.supportOrder.status))+' · '+esc(fmt(m.supportOrder.subtotal,m.supportOrder.currency||'USD'))+'</p>'+orderItemsMarkup(m.supportOrder.items)+'<p class="muted">'+esc(m.supportOrder.customer_name||'')+' · '+esc(m.supportOrder.customer_email||'')+'</p>'+(m.supportOrder.delivery_address?'<p class="muted">Delivery: '+esc(m.supportOrder.delivery_address)+', '+esc(m.supportOrder.delivery_country||'')+'</p>':'')+(m.supportOrder.tracking_number?'<p class="muted">Tracking: '+esc(m.supportOrder.tracking_number)+'</p>':'')+(seller?'<button type="button" class="btn primary" data-open-support-order="'+esc(m.supportOrder.id)+'" style="margin-top:9px">Open this order in Order Management</button>':refundProgressMarkup(m.supportOrder))+'</div>':'';
-      return '<article class="support-bubble '+(fromService?'from-service':'from-customer')+'"><div class="support-bubble-head"><strong>'+label+'</strong><time>'+esc(time)+'</time></div>'+body+linkedOrder+image+'</article>';
+      return '<article class="support-bubble '+(fromService?'from-service':'from-customer')+'"><div class="support-bubble-head"><strong>'+label+'</strong><time>'+esc(time)+'</time></div>'+body+resolution+linkedOrder+image+'</article>';
     }).join('')||'<article class="support-bubble from-service"><div class="support-bubble-head"><strong>'+(seller?customerServiceLabel(getSellerOwnerKey()):'WORTH AUTOS · CUSTOMER SERVICE')+'</strong></div><p>'+(seller?'Choose a customer to view this storefront’s support conversation.':'Welcome to WORTH AUTOS Customer Service. Please leave your question or enquiry here. Our team will review your message and reply as soon as possible.')+'</p></article>';
   }
   function supportScrollToNewest(el){
@@ -5417,21 +5418,21 @@ html[data-theme="dark"] #accountPanel #accountLogout {
         // The inbox initially retrieves metadata only, never message bodies.
         // Full message content is requested only after the seller selects a customer.
         const {data:metadata,error:metadataError}=await db.from('support_messages')
-          .select('id,user_id,sender_role,sender_name,created_at,read_at,storefront_owner,order_id,contact_reason')
+          .select('id,user_id,sender_role,sender_name,created_at,read_at,storefront_owner,order_id,contact_reason,is_solved,solved_at')
           .eq('storefront_owner',getSellerOwnerKey())
           .order('created_at',{ascending:false}).limit(300);
         if(metadataError)throw metadataError;
         sellerMessageRows=(metadata||[]).reverse();
         if(activeSupportCustomerId){
           const {data:selectedData,error:selectedError}=await db.from('support_messages')
-            .select('id,user_id,sender_role,sender_name,message,image_url,created_at,read_at,storefront_owner,order_id,contact_reason')
+            .select('id,user_id,sender_role,sender_name,message,image_url,created_at,read_at,storefront_owner,order_id,contact_reason,is_solved,solved_at')
             .eq('user_id',activeSupportCustomerId).eq('storefront_owner',getSellerOwnerKey())
             .order('created_at',{ascending:false}).limit(150);
           if(selectedError)throw selectedError;
           messages=(selectedData||[]).reverse();
         }
       }else{
-        const {data,error}=await db.from('support_messages').select('id,user_id,sender_role,sender_name,message,image_url,created_at,read_at,storefront_owner,order_id,contact_reason')
+        const {data,error}=await db.from('support_messages').select('id,user_id,sender_role,sender_name,message,image_url,created_at,read_at,storefront_owner,order_id,contact_reason,is_solved,solved_at')
           .eq('user_id',user.id).eq('storefront_owner',STOREFRONT_OWNER_KEY).order('created_at',{ascending:false}).limit(150);
         if(error)throw error;
         messages=(data||[]).reverse();
@@ -5459,7 +5460,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       if(rebuild){
         content.dataset.supportRole=role;
         if(seller){
-          content.innerHTML='<div class="seller-support-layout" style="display:grid;grid-template-columns:minmax(180px,0.75fr) minmax(0,1.6fr);gap:14px;align-items:start"><aside><h3 style="margin:0 0 10px">Customers</h3><div id="sellerSupportCustomerList"></div></aside><section id="sellerSupportActiveConversation"><p class="muted">Choose a customer to open the conversation.</p></section></div>';
+          content.innerHTML='<section class="seller-order-lookup" style="margin:0 0 14px;padding:13px;border:1px solid var(--line,#dbe2ea);border-radius:12px"><strong>Find an order for a customer complaint</strong><p class="muted" style="margin:4px 0 9px">Search using the full order ID or the first 8 characters.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="supportOrderLookupInput" autocomplete="off" placeholder="Enter order ID" style="flex:1;min-width:180px;padding:11px;border:1px solid #cbd5e1;border-radius:9px"><button type="button" class="btn primary" data-search-support-order>Search order</button></div><div id="supportOrderLookupResult" style="margin-top:9px" aria-live="polite"></div></section><div class="seller-support-layout" style="display:grid;grid-template-columns:minmax(180px,0.75fr) minmax(0,1.6fr);gap:14px;align-items:start"><aside><h3 style="margin:0 0 10px">Customers</h3><div id="sellerSupportCustomerList"></div></aside><section id="sellerSupportActiveConversation"><p class="muted">Choose a customer to open the conversation.</p></section></div>';
         }else{
           content.innerHTML='<div id="customerSupportIntake"></div><div id="customerStockRequestStatus"></div><div id="supportMessageHistory" style="max-height:360px;overflow:auto"></div><form id="customerSupportForm" class="field"><label>Send a message</label><textarea id="customerSupportText" maxlength="4000" placeholder="How can we help?"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send message</button></form>';
         }
@@ -5482,13 +5483,15 @@ html[data-theme="dark"] #accountPanel #accountLogout {
           const selectedRequests=(stockRequests||[]).filter(r=>r.user_id===activeSupportCustomerId);
           const selectedMessages=messages;
           const selectedCustomer=customers.get(activeSupportCustomerId);
+          const customerComplaintMessages=selectedMessages.filter(m=>m.sender_role==='customer');
+          const complaintSolved=customerComplaintMessages.length>0&&!!customerComplaintMessages[customerComplaintMessages.length-1].is_solved;
           let relatedOrders=[];
           if(activeSupportCustomerId){const {data:orderRows,error:orderRowsError}=await db.from('orders').select('id,status,created_at,subtotal,currency,items,storefront_owner,customer_name,customer_email,phone,delivery_address,delivery_country,tracking_number,refund_status,refund_amount,refund_method,refund_reference,refund_notes,refund_updated_at').eq('user_id',activeSupportCustomerId).eq('storefront_owner',getSellerOwnerKey()).order('created_at',{ascending:false}).limit(30);if(orderRowsError)console.warn('Could not load customer orders in support:',orderRowsError.message);relatedOrders=orderRows||[];messages.forEach(m=>{m.supportOrder=relatedOrders.find(o=>o.id===m.order_id)||null;});
           // Convert a customer's order-linked refund complaint into the first tracked refund stage.
           const refundOrderIds=[...new Set(messages.filter(m=>m.sender_role==='customer'&&m.order_id&&/refund/i.test(m.contact_reason||'')).map(m=>m.order_id))];
           for(const refundOrderId of refundOrderIds){const order=relatedOrders.find(o=>o.id===refundOrderId);if(order&&(!order.refund_status||order.refund_status==='not_requested')){const {error:refundRequestError}=await db.from('orders').update({refund_status:'requested',refund_updated_at:new Date().toISOString(),refund_notes:order.refund_notes||'Customer requested a refund through Customer Service.'}).eq('id',refundOrderId).eq('storefront_owner',getSellerOwnerKey());if(!refundRequestError)order.refund_status='requested';}}
         }
-          active.innerHTML=activeSupportCustomerId?'<h3 style="margin:0 0 10px">Conversation · '+esc(selectedCustomer?.name||activeSupportCustomerId.slice(0,8))+'</h3><div id="sellerSelectedStockRequests">'+selectedRequests.map(r=>{const attended=r.status==='contacted';return '<article class="seller-order" style="margin:0 0 10px;padding:12px"><strong>Stock request · '+(attended?'Attended to':'Pending')+'</strong><p class="muted">'+esc(r.vehicles?.title||'Requested vehicle')+' · '+esc(r.selected_color||'Standard')+'</p>'+(r.customer_note?'<p class="muted">'+esc(r.customer_note)+'</p>':'')+(attended?'<span class="status ok">Attended to</span>':'<button class="btn primary" type="button" data-attend-request="'+esc(r.id)+'">Mark as attended to</button>')+'</article>';}).join('')+'</div><div id="sellerSelectedSupportHistory" style="max-height:300px;overflow:auto">'+supportHistoryMarkup(selectedMessages,true)+'</div><form data-reply-user="'+esc(activeSupportCustomerId)+'" class="field"><label>Reply to this customer</label><textarea name="reply" maxlength="4000" placeholder="Write your reply…"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send reply</button></form>':'<p class="muted">Choose a customer to open the conversation.</p>';
+          active.innerHTML=activeSupportCustomerId?'<h3 style="margin:0 0 10px">Conversation · '+esc(selectedCustomer?.name||activeSupportCustomerId.slice(0,8))+'</h3><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px">'+(complaintSolved?'<span class="status ok">Complaint solved</span>':'<button type="button" class="btn primary" data-solve-support="'+esc(activeSupportCustomerId)+'">Mark complaint as solved</button>')+'</div><div id="sellerSelectedStockRequests">'+selectedRequests.map(r=>{const attended=r.status==='contacted';return '<article class="seller-order" style="margin:0 0 10px;padding:12px"><strong>Stock request · '+(attended?'Attended to':'Pending')+'</strong><p class="muted">'+esc(r.vehicles?.title||'Requested vehicle')+' · '+esc(r.selected_color||'Standard')+'</p>'+(r.customer_note?'<p class="muted">'+esc(r.customer_note)+'</p>':'')+(attended?'<span class="status ok">Attended to</span>':'<button class="btn primary" type="button" data-attend-request="'+esc(r.id)+'">Mark as attended to</button>')+'</article>';}).join('')+'</div><div id="sellerSelectedSupportHistory" style="max-height:300px;overflow:auto">'+supportHistoryMarkup(selectedMessages,true)+'</div><form data-reply-user="'+esc(activeSupportCustomerId)+'" class="field"><label>Reply to this customer</label><textarea name="reply" maxlength="4000" placeholder="Write your reply…"></textarea><label class="support-attachment-label">Attach a picture (optional)<input type="file" name="attachment" accept="image/*"></label><button class="btn primary" type="submit" style="margin-top:8px">Send reply</button></form>':'<p class="muted">Choose a customer to open the conversation.</p>';
           if(initial&&activeSupportCustomerId)supportScrollToNewest(active.querySelector('#sellerSelectedSupportHistory'));
         }
       }else{
@@ -5523,6 +5526,43 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     if(e.target.id==='supportOrderSelect')selectedSupportOrderId=e.target.value;
   });
   $('supportContent').addEventListener('click',async e=>{
+    const solveButton=e.target.closest('[data-solve-support]');
+    if(solveButton){
+      const ownerKey=getSellerOwnerKey(),customerId=solveButton.dataset.solveSupport;
+      if(!ownerKey||customerId!==activeSupportCustomerId)return;
+      solveButton.disabled=true;solveButton.textContent='Saving…';
+      const {error:solveError}=await db.from('support_messages').update({is_solved:true,solved_at:new Date().toISOString()}).eq('user_id',customerId).eq('storefront_owner',ownerKey);
+      if(solveError){alert('Could not mark this complaint as solved: '+solveError.message);solveButton.disabled=false;solveButton.textContent='Mark complaint as solved';return;}
+      await loadSupportMessages({initial:true});
+      return;
+    }
+    const searchOrderButton=e.target.closest('[data-search-support-order]');
+    if(searchOrderButton){
+      const ownerKey=getSellerOwnerKey(),field=$('supportOrderLookupInput'),result=$('supportOrderLookupResult'),term=(field?.value||'').trim().replace(/^#/, '').toLowerCase();
+      if(!ownerKey||!term){if(result)result.textContent='Enter an order ID to search.';return;}
+      searchOrderButton.disabled=true;searchOrderButton.textContent='Searching…';if(result)result.textContent='Searching orders…';
+      try{
+        let orderId=null;
+        const isFullUuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(term);
+        if(isFullUuid){
+          let exact=db.from('orders').select('id').eq('id',term);if(ownerKey!=='owner1')exact=exact.eq('storefront_owner',ownerKey);
+          const {data,error}=await exact.maybeSingle();if(error)throw error;orderId=data?.id||null;
+        }else{
+          let ids=db.from('orders').select('id').order('created_at',{ascending:false}).limit(2000);if(ownerKey!=='owner1')ids=ids.eq('storefront_owner',ownerKey);
+          const {data,error}=await ids;if(error)throw error;
+          const matches=(data||[]).filter(o=>String(o.id).toLowerCase().startsWith(term));
+          if(matches.length>1)throw new Error('More than one order matches. Enter more characters.');
+          orderId=matches[0]?.id||null;
+        }
+        if(!orderId){if(result)result.textContent='No matching order found in the storefronts you manage.';return;}
+        let details=db.from('orders').select('id,customer_name,customer_email,status,subtotal,currency,items,created_at,storefront_owner').eq('id',orderId);if(ownerKey!=='owner1')details=details.eq('storefront_owner',ownerKey);
+        const {data:order,error}=await details.maybeSingle();if(error)throw error;
+        if(!order){if(result)result.textContent='This order is not available in your storefront.';return;}
+        result.innerHTML='<div style="padding:11px;border:1px solid var(--line,#dbe2ea);border-radius:10px"><strong>Order #'+esc(order.id.slice(0,8).toUpperCase())+'</strong><p class="muted">'+esc(order.customer_name||'Customer')+' · '+esc(order.customer_email||'')+'</p><p class="muted">'+esc(statusLabel(order.status))+' · '+esc(fmt(order.subtotal,order.currency||'USD'))+'</p><button type="button" class="btn primary" data-open-support-order="'+esc(order.id)+'">Open this order</button></div>';
+      }catch(err){if(result)result.textContent=err.message||'Could not search orders.';}
+      finally{searchOrderButton.disabled=false;searchOrderButton.textContent='Search order';}
+      return;
+    }
     const orderLink=e.target.closest('[data-open-support-order]');
     if(orderLink){
       e.preventDefault();
