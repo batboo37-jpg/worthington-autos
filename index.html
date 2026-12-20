@@ -531,8 +531,18 @@ html[data-theme="dark"] .password-toggle{background:#16263a;color:#e5edf7;border
   color: #dc2626; font-size: 13px; font-weight: 700;
 }
 .seller-order {
-  border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin: 14px 0; background: #fafbfc;
+  border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; margin: 10px 0; background: #fafbfc;
 }
+.seller-order-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;color:var(--ink);font-weight:800;padding:5px 0}
+.seller-order-summary span{min-width:0;overflow-wrap:anywhere}
+.seller-order-summary small{display:block;color:var(--muted);font-size:12px;font-weight:600;margin-top:3px}
+.seller-order-details{display:none}
+.seller-order.expanded{position:fixed!important;z-index:10002!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:min(760px,calc(100vw - 28px))!important;max-height:calc(100vh - 36px)!important;overflow:auto!important;margin:0!important;padding:20px!important;background:var(--white)!important;box-shadow:0 25px 80px rgba(0,0,0,.38)!important}
+.seller-order.expanded .seller-order-details{display:block}
+.seller-order.expanded .seller-order-summary{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
+.seller-order-close{flex:0 0 auto;border:0;border-radius:9px;background:#edf1f5;color:#334155;padding:8px 12px;font-weight:800}
+#sellerOrders:has(.seller-order.expanded)::before{content:"";position:fixed;inset:0;background:rgba(4,12,23,.72);z-index:10001;backdrop-filter:blur(3px)}
+body.order-detail-open{overflow:hidden}
 .seller-order select, .seller-order input {
   padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; margin: 6px 6px 6px 0;
 }
@@ -5743,6 +5753,12 @@ html[data-theme="dark"] #accountPanel #accountLogout {
       <div style="margin:14px 0;padding:14px;border:1px solid #cbd5e1;border-radius:14px;background:#f8fafc"><h3 style="margin:0 0 8px">Restore an order</h3><p class="muted">Enter the full order ID, or restore an order from the Deleted Orders list below.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="restoreOrderIdInput" placeholder="Full order ID" style="flex:1;min-width:220px;padding:11px;border:1px solid #cbd5e1;border-radius:9px"><button class="btn primary" id="restoreOrderById" type="button">Restore by ID</button></div></div>
       ${(sellerOrders || []).map(o => `
         <article class="seller-order" data-order="${esc(o.id)}">
+          <button class="seller-order-summary" type="button" data-expand-order aria-label="Open order details">
+            <span>${esc(o.customer_name || "Customer")}<small>Order #${esc(o.id.slice(0,8).toUpperCase())}</small></span>
+            <span aria-hidden="true">View details&nbsp; ›</span>
+          </button>
+          <div class="seller-order-details">
+          <div style="display:flex;justify-content:flex-end"><button class="seller-order-close" type="button" data-close-order aria-label="Close order details">✕ Close</button></div>
           <h3>Order #${esc(o.id.slice(0,8).toUpperCase())}</h3>
            ${ownerKey === 'raynord' ? '<p class="raynord-order-store"><strong>Storefront:</strong> RAYNORD</p>' : ''}
           <p class="muted"><strong>Customer:</strong> ${esc(o.customer_name || "Customer")} · ${esc(o.customer_email || "Email unavailable")}</p>
@@ -5761,6 +5777,7 @@ html[data-theme="dark"] #accountPanel #accountLogout {
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" data-save-order type="button">Save update</button><button class="btn outline" data-delete-order type="button" style="border-color:#dc6b6b;color:#b42318">Move to Deleted Orders</button></div>
           <span class="muted" data-save-status></span>
           ${refundManagementMarkup(o)}
+          </div>
         </article>`).join('') || '<p class="muted">No orders yet through this storefront link.</p>'}`;
     let deletedQuery = db.from('orders').select('id,customer_name,subtotal,currency,created_at,storefront_owner').not('owner_deleted_at', 'is', null).order('owner_deleted_at', { ascending: false }).limit(100);
     if (ownerKey !== 'owner1') deletedQuery = deletedQuery.eq('storefront_owner', ownerKey);
@@ -5773,12 +5790,18 @@ html[data-theme="dark"] #accountPanel #accountLogout {
     if(options.focusOrderId){
       const target=panel.querySelector('[data-order="'+CSS.escape(options.focusOrderId)+'"]');
       panel.style.display='block';panel.scrollIntoView({behavior:'smooth',block:'start'});
-      if(target){target.style.outline='3px solid var(--gold)';target.style.outlineOffset='3px';target.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{target.style.outline='';target.style.outlineOffset='';},5000);}
+      if(target){target.classList.add('expanded');document.body.classList.add('order-detail-open');target.scrollIntoView({behavior:'smooth',block:'center'});}
       else {const notice=document.createElement('p');notice.className='message show error';notice.textContent='That order is not available in this owner account.';panel.prepend(notice);}
     }
   }
 
   document.addEventListener('click', async e => {
+    const expandedOrder=document.querySelector('#sellerOrders .seller-order.expanded');
+    const closeOrderButton=e.target.closest('[data-close-order]');
+    const expandOrderButton=e.target.closest('[data-expand-order]');
+    if(closeOrderButton){expandedOrder?.classList.remove('expanded');document.body.classList.remove('order-detail-open');return;}
+    if(expandOrderButton){document.querySelectorAll('#sellerOrders .seller-order.expanded').forEach(card=>card.classList.remove('expanded'));expandOrderButton.closest('.seller-order')?.classList.add('expanded');document.body.classList.add('order-detail-open');return;}
+    if(expandedOrder&&!e.target.closest('.seller-order.expanded')){expandedOrder.classList.remove('expanded');document.body.classList.remove('order-detail-open');}
     const orderManagementSearchBtn=e.target.closest('#searchOrderManagement');
     if(orderManagementSearchBtn){
       const ownerKey=getSellerOwnerKey(),field=$('orderManagementSearchInput'),result=$('orderManagementSearchResult'),term=(field?.value||'').trim().replace(/^#/,'').toLowerCase();
